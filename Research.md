@@ -1,5 +1,3 @@
-# Research
-
 This page collects research notes, product assumptions, and modelling decisions for Watered.
 
 The goal is not to turn Watered into a medical app. The goal is to make clear, honest product decisions based on reasonable evidence, and to document where assumptions are still early or uncertain.
