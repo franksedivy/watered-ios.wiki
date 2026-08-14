@@ -39,6 +39,33 @@ We need language and modelling concepts that are useful without pretending to be
 ## Terminology Decision
 
 Use:
-
 ```text
 hydrationContributionRatio
+```
+Do NOT use:
+```text
+waterPercentage
+```
+
+Reason: `waterPercentage` sounds like chemical water content. That is not what Watered is modelling.
+
+`hydrationContributionRatio` means:
+How much of this drink's volume should count toward hydration progress?
+
+Examples:
+- 1.0 = 100% of the drink volume counts
+- 0.5 = 50% of the drink volume counts
+- 0.0 = none of the drink volume counts
+
+---
+
+## Current 0.1 Assumption
+For the current basic drink types, Watered will start with:
+```
+water: 1.0
+tea: 1.0
+coffee: 1.0
+juice: 1.0
+other: 1.0
+```
+These are early product assumptions, not medical advice.
