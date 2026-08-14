@@ -231,3 +231,131 @@ Example:
 Water:
 - adds water content
 - creates no hydration burden
+
+Juice:
+- adds water content
+- may have a sugar caution
+
+Beer:
+- adds water content
+- may create hydration burden because of alcohol
+
+Wine or spirits:
+- add some water content
+- may create larger hydration burden depending on alcohol content
+```
+
+This means alcoholic drinks should eventually increase the adjusted daily hydration target rather than being forced into the same ratio used for ordinary drinks.
+
+## Current Implementation Direction
+
+For `0.1 Core Model`:
+
+```text
+Implement waterContentRatio for current drink types.
+Use waterContentRatio to calculate water volume from a drink entry.
+Do not implement hydrationEffectRatio yet.
+Do not implement alcohol-specific hydrationBurden yet.
+Document alcohol as a future modelling concern.
+```
+
+## Ticket Impact
+
+Issue `#1` should capture this decision.
+
+Issue `#2` should probably be renamed from:
+
+```text
+Add Hydration Contribution Ratio To Drink Types
+```
+
+to:
+
+```text
+Add Water Content Ratio To Drink Types
+```
+
+Issue `#3` should probably be renamed from:
+
+```text
+Add Hydration Volume To DrinkEntry
+```
+
+to:
+
+```text
+Add Water Volume To DrinkEntry
+```
+
+Reason:
+
+At this stage, the model is calculating the estimated water content of a logged drink, not the full biological hydration effect.
+
+## Research Summary
+
+Mayo Clinic says water is not the only way to increase fluid intake. Tea, coffee, milk, soda, sports drinks, and vegetable and fruit juices can contribute fluid, though some drinks should be limited because of sugar, salt, or calories.
+
+NHS guidance says water, lower-fat milk, sugar-free drinks, tea, and coffee count toward daily fluid intake. NHS also advises limiting fruit juice and smoothies because of sugar.
+
+Beverage Hydration Index research suggests that some beverages behave similarly to water over a short measurement period, while drinks such as oral rehydration solution and milk may produce greater short-term fluid retention.
+
+Alcohol is different. It can increase urine output and may reduce fluid retention, but the size of the effect depends on drink strength, dose, hydration state, and context.
+
+## Product Guardrails
+
+Watered should:
+
+- be useful for everyday hydration tracking
+- make assumptions explicit
+- avoid presenting estimates as medical advice
+- separate water content from hydration effect
+- separate hydration modelling from drink quality warnings
+- treat alcohol as a future advanced model
+- allow future refinement when better modelling is available
+
+Watered should not:
+
+- claim exact clinical hydration effects
+- use negative water content ratios
+- treat all alcoholic drinks as equal
+- mix sugar, caffeine, and alcohol warnings into one vague percentage
+- imply that water content and hydration effect are the same thing
+
+## Follow-Up Ideas
+
+Potential future tickets:
+
+```text
+Research alcohol hydration burden
+Model hydration burden for alcoholic drinks
+Add drink caution metadata
+Research caffeine and hydration impact
+Research sugar-heavy drinks and product messaging
+Research electrolyte drinks and post-exercise hydration
+Add adjusted daily hydration goal
+Support custom drink types
+Support user-editable water content ratios
+```
+
+## Sources
+
+- Mayo Clinic: Water, how much should you drink every day?  
+  https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256
+
+- NHS: Water, drinks and hydration  
+  https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/
+
+- NHS: Dehydration  
+  https://www.nhs.uk/conditions/dehydration/
+
+- Mayo Clinic: Caffeine, is it dehydrating or not?  
+  https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/expert-answers/caffeinated-drinks/faq-20057965
+
+- Maughan et al.: Beverage Hydration Index  
+  https://pubmed.ncbi.nlm.nih.gov/26702122/
+
+- Shirreffs and Maughan: Restoration of fluid balance after exercise-induced dehydration  
+  https://doi.org/10.1152/jappl.1997.83.4.1152
+
+- Wijnen et al.: Post-exercise rehydration and beer alcohol content  
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC5066341/
