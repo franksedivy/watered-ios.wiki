@@ -1,6 +1,6 @@
 # Research: Hydration Contribution Model
 
-Last updated: 2026-08-19
+Last updated: `2026-08-19`
 
 ## Purpose
 
