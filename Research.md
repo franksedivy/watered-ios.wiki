@@ -1,361 +1,86 @@
-# Research
+# Research: Hydration Contribution Model
 
-This page collects research notes, product assumptions, and modelling decisions for Watered.
+Last updated: 2026-08-19
 
-Watered is not a medical app. The aim is to make useful everyday hydration decisions while being honest about assumptions, uncertainty, and future research needs.
+## Purpose
 
-## Research Principles
+This page records the research and product reasoning behind how Watered estimates hydration contribution from different drink types.
 
-Watered should:
+This is not medical advice. It is product research used to guide early app modelling decisions.
 
-- use clear language
-- avoid false precision
-- separate research from implementation
-- document assumptions before they become code
-- distinguish product modelling from medical advice
-- keep room for future refinement
+## Current Model Decision
 
-Watered should not:
-
-- present estimates as clinical facts
-- give medical guidance
-- hide important assumptions inside code
-- treat all drinks as identical when the evidence suggests otherwise
-
----
-
-# Drink Hydration Modelling
-
-Related milestone: `0.1 Core Model`  
-Related tickets: `#1`, `#2`, `#3`, `#4`, `#5`  
-Status: Initial decision recorded
-
-## Product Question
-
-How should Watered model drinks that affect hydration differently?
-
-A simple “hydration percentage” model is too vague. It mixes several different ideas:
-
-- how much water a drink physically contains
-- how much that drink contributes to hydration
-- how the body retains or excretes fluid after drinking it
-- whether the drink creates extra hydration need
-- whether the drink deserves a health or quality caution
-
-These should not all be squeezed into one value.
-
-## Key Terminology
-
-Watered should separate these concepts:
-
-### `waterContentRatio`
-
-How much of the drink volume is physically water.
-
-Examples:
-
-```text
-1.0 = 100% water by volume
-0.89 = 89% water by volume
-0.0 = no water content
-```
-
-This is the best concept for the current `0.1 Core Model`.
-
-### `hydrationEffectRatio`
-
-How much the drink behaves like water from a hydration/retention point of view.
-
-This is more complex than water content because drinks can include electrolytes, sugars, protein, caffeine, alcohol, and other components that affect fluid retention.
-
-This should not be implemented in `0.1`.
-
-### `hydrationBurden`
-
-How much extra hydration need a drink creates.
-
-This is especially relevant for alcohol. An alcoholic drink contains water, but alcohol can also increase urine output and may worsen hydration depending on context.
-
-This should not be implemented in `0.1`.
-
-## Naming Decision
-
-For the first implementation, use:
-
-```text
-waterContentRatio
-```
-
-Avoid:
-
-```text
-waterPercentage
-hydrationContributionRatio
-```
-
-Reason:
-
-`waterPercentage` sounds casual and less model-like.
-
-`hydrationContributionRatio` is ambiguous. It could mean physical water content, or it could mean hydration effect in the body. Those are not the same thing.
-
-`waterContentRatio` is clearer for the first model because it only answers:
-
-```text
-How much of this drink's volume is water?
-```
-
-## Current 0.1 Assumption
-
-For the current basic drink types, Watered will start with approximate placeholder values:
-
-```text
-water: 1.0
-tea: 1.0
-coffee: 0.99
-juice: 0.89
-other: 1.0
-```
-
-Notes:
-
-- These are early product assumptions, not medical advice.
-- Tea and coffee values assume ordinary brewed drinks without added milk or sugar.
-- Juice uses orange juice as a rough reference point from Beverage Hydration Index research.
-- `other` defaults to `1.0` for now because it is unknown and generic.
-- These values can become user-editable or product-specific later.
-
-## Juice Decision
-
-Juice should not automatically be treated as “bad for hydration” because it contains sugar.
-
-The better distinction is:
-
-```text
-juice has water content
-juice may also deserve a sugar caution
-```
-
-Beverage Hydration Index research listed orange juice as about 89% water by volume. In that study, orange juice did not behave meaningfully worse than water over the measured period.
-
-Product decision:
-
-```text
-juice.waterContentRatio = 0.89
-```
-
-Future caution idea:
-
-```text
-juice.drinkCaution = highSugar
-```
-
-This keeps hydration modelling separate from drink quality messaging.
-
-## Coffee And Tea Decision
-
-Coffee and tea can count toward daily fluid intake.
-
-NHS guidance includes tea and coffee as drinks that count toward daily fluid intake. Mayo Clinic also notes that tea and coffee can help meet daily fluid needs.
-
-Product decision:
-
-```text
-tea.waterContentRatio = 1.0
-coffee.waterContentRatio = 0.99
-```
-
-This may be refined later if Watered supports milk, sugar, espresso, or custom drink recipes.
-
-## Alcohol Decision
-
-Alcohol should not be modelled as a negative water content ratio.
-
-Avoid:
-
-```swift
-beer.waterContentRatio = -0.2
-```
-
-Reason:
-
-That makes no physical sense. Beer still contains water.
-
-Also avoid using a simple negative hydration contribution:
-
-```swift
-beer.hydrationContributionRatio = -0.2
-```
-
-Reason:
-
-That implies false precision. Alcohol’s effect depends on:
-
-- ABV
-- serving size
-- amount consumed
-- whether the person is already dehydrated
-- food intake
-- electrolytes
-- time window
-- individual body context
-
-Instead, Watered should eventually model alcohol using a separate concept:
-
-```text
-hydrationBurden
-```
-
-Meaning:
-
-```text
-How much extra hydration need does this drink create?
-```
-
-## Future Alcohol Model
-
-Possible future model:
-
-```text
-baseDailyGoal
-waterContent
-hydrationEffect
-hydrationBurden
-adjustedDailyGoal
-remainingHydration
-```
+Watered separates physical liquid consumed from estimated hydration contribution.
 
 Example:
 
-```text
-Water:
-- adds water content
-- creates no hydration burden
+- `totalVolume`: how much liquid the user drank
+- `totalWaterVolume`: estimated water contribution from those drinks
+- `hydrationProgress`: progress toward the daily hydration target
+- `remainingHydrationVolume`: estimated hydration still needed
 
-Juice:
-- adds water content
-- may have a sugar caution
+This means `1 L` of juice still counts as `1 L` consumed, but may contribute less than `1 L` toward the hydration target.
 
-Beer:
-- adds water content
-- may create hydration burden because of alcohol
+## Why Not Count Everything As 1.0?
 
-Wine or spirits:
-- add some water content
-- may create larger hydration burden depending on alcohol content
-```
+General hydration guidance says that many beverages contribute to daily fluid intake, including tea, coffee, milk, juice, and other drinks.
 
-This means alcoholic drinks should eventually increase the adjusted daily hydration target rather than being forced into the same ratio used for ordinary drinks.
+However, Watered currently wants to show a more nuanced hydration target. A drink can be mostly water while still containing sugars, solids, caffeine, alcohol, or other compounds. For `0.1`, we use approximate water-content ratios rather than treating every drink as identical to water.
 
-## Current Implementation Direction
+## Current App Ratios
 
-For `0.1 Core Model`:
+- Water: `1.0`
+- Coffee: `0.99`
+- Tea: `0.99`
+- Juice: `0.89`
+- Other: unknown
 
-```text
-Implement waterContentRatio for current drink types.
-Use waterContentRatio to calculate water volume from a drink entry.
-Do not implement hydrationEffectRatio yet.
-Do not implement alcohol-specific hydrationBurden yet.
-Document alcohol as a future modelling concern.
-```
+`Other` is unknown on purpose. The app should not silently guess hydration contribution for a custom drink.
 
-## Ticket Impact
+## Research Notes
 
-Issue `#1` should capture this decision.
+Mayo Clinic notes that fluid needs vary by person, activity, environment, and health. It also states that water is not the only source of hydration and that other liquids can count toward daily fluid intake.
 
-Issue `#2` should probably be renamed from:
+The Beverage Hydration Index research suggests that hydration effect is not only about water percentage. Some beverages may be retained differently because of nutrients or electrolytes. This means our current ratios are a simple early model, not a full physiological hydration model.
 
-```text
-Add Hydration Contribution Ratio To Drink Types
-```
+USDA FoodData Central is a useful source for beverage water-content data. It supports the idea that drinks like tea, coffee, and juice are mostly water, but not all exactly equivalent.
 
-to:
+## Product Interpretation
 
-```text
-Add Water Content Ratio To Drink Types
-```
+For `0.1`, Watered uses simple estimated water contribution.
 
-Issue `#3` should probably be renamed from:
+This gives us a model that is:
 
-```text
-Add Hydration Volume To DrinkEntry
-```
+- easy to explain
+- easy to test
+- good enough for early UI behaviour
+- flexible enough to improve later
 
-to:
+The app should avoid presenting these values as medical precision.
 
-```text
-Add Water Volume To DrinkEntry
-```
+## Future Research
 
-Reason:
+Later milestones may need deeper modelling for:
 
-At this stage, the model is calculating the estimated water content of a logged drink, not the full biological hydration effect.
+- alcohol
+- sports drinks and electrolytes
+- milk
+- smoothies
+- soups
+- user-defined drinks
+- caffeine sensitivity
+- HealthKit-informed recommendations
+- activity, weather, and body-size adjustments
 
-## Research Summary
-
-Mayo Clinic says water is not the only way to increase fluid intake. Tea, coffee, milk, soda, sports drinks, and vegetable and fruit juices can contribute fluid, though some drinks should be limited because of sugar, salt, or calories.
-
-NHS guidance says water, lower-fat milk, sugar-free drinks, tea, and coffee count toward daily fluid intake. NHS also advises limiting fruit juice and smoothies because of sugar.
-
-Beverage Hydration Index research suggests that some beverages behave similarly to water over a short measurement period, while drinks such as oral rehydration solution and milk may produce greater short-term fluid retention.
-
-Alcohol is different. It can increase urine output and may reduce fluid retention, but the size of the effect depends on drink strength, dose, hydration state, and context.
-
-## Product Guardrails
-
-Watered should:
-
-- be useful for everyday hydration tracking
-- make assumptions explicit
-- avoid presenting estimates as medical advice
-- separate water content from hydration effect
-- separate hydration modelling from drink quality warnings
-- treat alcohol as a future advanced model
-- allow future refinement when better modelling is available
-
-Watered should not:
-
-- claim exact clinical hydration effects
-- use negative water content ratios
-- treat all alcoholic drinks as equal
-- mix sugar, caffeine, and alcohol warnings into one vague percentage
-- imply that water content and hydration effect are the same thing
-
-## Follow-Up Ideas
-
-Potential future tickets:
-
-```text
-Research alcohol hydration burden
-Model hydration burden for alcoholic drinks
-Add drink caution metadata
-Research caffeine and hydration impact
-Research sugar-heavy drinks and product messaging
-Research electrolyte drinks and post-exercise hydration
-Add adjusted daily hydration goal
-Support custom drink types
-Support user-editable water content ratios
-```
+Alcohol should probably become a separate model rather than just another water-content ratio, because it may affect hydration needs differently from ordinary beverages.
 
 ## Sources
 
-- Mayo Clinic: Water, how much should you drink every day?  
+- Mayo Clinic: Water: How much should you drink every day?  
   https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256
 
-- NHS: Water, drinks and hydration  
-  https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/
+- Maughan et al., American Journal of Clinical Nutrition: Beverage Hydration Index  
+  https://ajcn.nutrition.org/article/S0002-9165%2822%2906556-X/fulltext
 
-- NHS: Dehydration  
-  https://www.nhs.uk/conditions/dehydration/
-
-- Mayo Clinic: Caffeine, is it dehydrating or not?  
-  https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/expert-answers/caffeinated-drinks/faq-20057965
-
-- Maughan et al.: Beverage Hydration Index  
-  https://pubmed.ncbi.nlm.nih.gov/26702122/
-
-- Shirreffs and Maughan: Restoration of fluid balance after exercise-induced dehydration  
-  https://doi.org/10.1152/jappl.1997.83.4.1152
-
-- Wijnen et al.: Post-exercise rehydration and beer alcohol content  
-  https://pmc.ncbi.nlm.nih.gov/articles/PMC5066341/
+- USDA FoodData Central  
+  https://fdc.nal.usda.gov/
