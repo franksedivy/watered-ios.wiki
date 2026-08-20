@@ -1,109 +1,72 @@
-This page captures research used to inform Watered's hydration model.
-These notes guide product and model decisions. They are not medical advice.
+This page captures research and assumptions used to inform Watered's hydration model.
+These notes are used for product and model decisions. They are not medical advice.
+
+## Purpose
+Watered needs to estimate how different drinks contribute toward a hydration target.
+
+The app deliberately separates:
+- raw liquid consumed
+- estimated hydration contribution
+- unknown hydration contribution
+- negative hydration impact
+
+This lets the app say that a user drank `1 L` of liquid while still calculating a different contribution toward the hydration target.
 
 ## Current App Assumptions
 Watered currently assumes:
 
-- Water contributes 100% toward hydration.
-- Tea contributes around 99% toward hydration.
-- Coffee contributes around 99% toward hydration.
-- Juice contributes around 89% toward hydration.
-- Other drinks are unknown unless explicitly modelled.
+| Drink Type | Current Assumption |
+| --- | ---: |
+| Water | 100% hydration contribution |
+| Tea | 99% hydration contribution |
+| Coffee | 99% hydration contribution |
+| Juice | 89% hydration contribution |
+| Other | Unknown |
 
-These assumptions should be revisited as research improves.
+These assumptions are intentionally simple and should be revisited as the model improves.
 
-# Hydration Contribution Model
+## Non-Alcoholic Drinks
 
-Last updated: `2026-08-19`
+### Water
+Water contributes 100% toward the hydration target.
+This is the baseline drink type.
 
-## Purpose
+### Tea
+Tea is currently modelled as contributing around 99% toward hydration.
+The working assumption is that brewed tea is mostly water, with a small percentage made up of extracted compounds such as caffeine, polyphenols, minerals, and flavour compounds.
 
-This page records the research and product reasoning behind how Watered estimates hydration contribution from different drink types.
+### Coffee
+Coffee is currently modelled as contributing around 99% toward hydration.
+The working assumption is similar to tea: brewed coffee is mostly water, with a small percentage made up of dissolved coffee compounds.
+Caffeine may have a mild diuretic effect in some contexts, but normal coffee consumption is still generally treated as hydrating enough for Watered's first model.
 
-This is not medical advice. It is product research used to guide early app modelling decisions.
+### Juice
+Juice is currently modelled as contributing around 89% toward hydration.
+The working assumption is that typical fruit or vegetable juices are mostly water, but not fully equivalent to plain water by volume because they also contain sugars, acids, flavour compounds, and plant solids.
 
-## Current Model Decision
-
-Watered separates physical liquid consumed from estimated hydration contribution.
+This means:
+- `1 L` of juice still counts as `1 L` of raw liquid consumed.
+- The estimated hydration contribution is lower than `1 L`.
 
 Example:
+- drink volume: `1000 ml`
+- juice contribution ratio: `0.89`
+- estimated hydration contribution: `890 ml`
 
-- `totalVolume`: how much liquid the user drank
-- `totalWaterVolume`: estimated water contribution from those drinks
-- `hydrationProgress`: progress toward the daily hydration target
-- `remainingHydrationVolume`: estimated hydration still needed
+### Other
+`Other` is intentionally unknown.
+Watered should not silently assume that a custom or uncategorised drink contributes 100% toward hydration.
 
-This means `1 L` of juice still counts as `1 L` consumed, but may contribute less than `1 L` toward the hydration target.
+In the model:
+- unknown hydration contribution is represented as `nil`
+- unknown does not mean zero
+- unknown does not mean negative
 
-## Why Not Count Everything As 1.0?
-
-General hydration guidance says that many beverages contribute to daily fluid intake, including tea, coffee, milk, juice, and other drinks.
-
-However, Watered currently wants to show a more nuanced hydration target. A drink can be mostly water while still containing sugars, solids, caffeine, alcohol, or other compounds. For `0.1`, we use approximate water-content ratios rather than treating every drink as identical to water.
-
-## Current App Ratios
-
-- Water: `1.0`
-- Coffee: `0.99`
-- Tea: `0.99`
-- Juice: `0.89`
-- Other: unknown
-
-`Other` is unknown on purpose. The app should not silently guess hydration contribution for a custom drink.
-
-## Research Notes
-
-Mayo Clinic notes that fluid needs vary by person, activity, environment, and health. It also states that water is not the only source of hydration and that other liquids can count toward daily fluid intake.
-
-The Beverage Hydration Index research suggests that hydration effect is not only about water percentage. Some beverages may be retained differently because of nutrients or electrolytes. This means our current ratios are a simple early model, not a full physiological hydration model.
-
-USDA FoodData Central is a useful source for beverage water-content data. It supports the idea that drinks like tea, coffee, and juice are mostly water, but not all exactly equivalent.
-
-## Product Interpretation
-
-For `0.1`, Watered uses simple estimated water contribution.
-
-This gives us a model that is:
-
-- easy to explain
-- easy to test
-- good enough for early UI behaviour
-- flexible enough to improve later
-
-The app should avoid presenting these values as medical precision.
-
-## Future Research
-
-Later milestones may need deeper modelling for:
-
-- alcohol
-- sports drinks and electrolytes
-- milk
-- smoothies
-- soups
-- user-defined drinks
-- caffeine sensitivity
-- HealthKit-informed recommendations
-- activity, weather, and body-size adjustments
-
-Alcohol should probably become a separate model rather than just another water-content ratio, because it may affect hydration needs differently from ordinary beverages.
-
-## Sources
-
-- Mayo Clinic: Water: How much should you drink every day?  
-  https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256
-
-- Maughan et al., American Journal of Clinical Nutrition: Beverage Hydration Index  
-  https://ajcn.nutrition.org/article/S0002-9165%2822%2906556-X/fulltext
-
-- USDA FoodData Central  
-  https://fdc.nal.usda.gov/
-
-# Alcohol And Hydration
-Status: research note for ticket #17.
+## Alcohol And Hydration
+Status: research note for ticket `#17`.
+Alcohol needs special treatment because it may not fit the simple water-content ratio model used for non-alcoholic drinks.
 
 ### Core Finding
-
 Alcohol can increase urine output because ethanol can suppress vasopressin, also known as antidiuretic hormone or ADH.
 ADH normally helps the kidneys conserve water. When alcohol suppresses that response, the body may produce more dilute urine.
 However, the hydration effect of an alcoholic drink depends on both:
@@ -112,7 +75,7 @@ However, the hydration effect of an alcoholic drink depends on both:
 
 This means low-strength, high-volume drinks such as beer may still produce a net fluid gain, while stronger drinks such as wine and spirits may contribute little or negatively to hydration.
 
-## Research Questions
+## Alcohol Research Questions
 
 ### What evidence supports alcohol reducing hydration through increased urine output?
 
@@ -150,10 +113,10 @@ Beer is low-strength compared with wine or spirits and contains a large amount o
 
 Example using 5% ABV beer:
 
-- drink volume: 330 ml
-- alcohol volume: 330 ml multiplied by 0.05 = 16.5 ml alcohol
-- estimated water loss: 16.5 ml multiplied by 10 = 165 ml
-- estimated hydration contribution: 330 ml minus 165 ml = 165 ml
+- drink volume: `330 ml`
+- alcohol volume: `330 ml multiplied by 0.05 = 16.5 ml alcohol`
+- estimated water loss: `16.5 ml multiplied by 10 = 165 ml`
+- estimated hydration contribution: `330 ml minus 165 ml = 165 ml`
 
 Cider can probably follow the same initial treatment as beer when ABV is similar, although cider-specific hydration evidence should be treated as inferred rather than directly established.
 
@@ -163,10 +126,10 @@ For the first model, wine should probably be slightly negative.
 
 Example using 13% ABV wine:
 
-- drink volume: 175 ml
-- alcohol volume: 175 ml multiplied by 0.13 = 22.75 ml alcohol
-- estimated water loss: 22.75 ml multiplied by 10 = 227.5 ml
-- estimated hydration contribution: 175 ml minus 227.5 ml = -52.5 ml
+- drink volume: `175 ml`
+- alcohol volume: `175 ml multiplied by 0.13 = 22.75 ml alcohol`
+- estimated water loss: `22.75 ml multiplied by 10 = 227.5 ml`
+- estimated hydration contribution: `175 ml minus 227.5 ml = -52.5 ml`
 
 This aligns with the idea that wine is more concentrated than beer and may produce a short-term diuretic effect.
 
@@ -178,14 +141,14 @@ Spirits have high alcohol concentration and low fluid volume, so they should be 
 
 Example using 40% ABV spirits:
 
-- drink volume: 25 ml
-- alcohol volume: 25 ml multiplied by 0.40 = 10 ml alcohol
-- estimated water loss: 10 ml multiplied by 10 = 100 ml
-- estimated hydration contribution: 25 ml minus 100 ml = -75 ml
+- drink volume: `25 ml`
+- alcohol volume: `25 ml multiplied by 0.40 = 10 ml alcohol`
+- estimated water loss: `10 ml multiplied by 10 = 100 ml`
+- estimated hydration contribution: `25 ml minus 100 ml = -75 ml`
 
 Mixed drinks should be handled separately later because the mixer may contribute meaningful fluid.
 
-## First Model Recommendation
+## First Alcohol Model Recommendation
 
 Alcohol should not be represented with the same simple water-content ratio concept used for non-alcoholic drinks.
 
@@ -200,16 +163,33 @@ Suggested first defaults:
 
 | Drink Type | Assumed ABV | First Model Hydration Impact |
 | --- | ---: | --- |
-| Beer | 5% | positive but reduced |
-| Cider | 5% | positive but reduced |
-| Wine | 13% | slightly negative |
-| Spirits | 40% | negative |
+| Beer | 5% | Positive but reduced |
+| Cider | 5% | Positive but reduced |
+| Wine | 13% | Slightly negative |
+| Spirits | 40% | Negative |
 
 Possible first formula:
 
-hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)
+`hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
 
 This keeps the model simple while allowing alcohol to increase remaining hydration when appropriate.
+
+## Modelling Implications
+
+The current `waterContentRatio` approach works for simple non-alcoholic drinks.
+
+It may not be sufficient for alcohol.
+
+Alcohol may require a richer concept, such as:
+
+- hydration contribution ratio
+- hydration impact
+- alcohol hydration rule
+- net hydration contribution
+
+The important model requirement is that hydration contribution must be able to go below zero.
+
+That means Watered should not assume every logged drink moves the user closer to the hydration target.
 
 ## Open Questions
 
@@ -219,6 +199,8 @@ This keeps the model simple while allowing alcohol to increase remaining hydrati
 - Should users eventually be able to customise ABV?
 - Should Watered show alcohol assumptions in the app, or only in documentation?
 - How should the UI communicate negative hydration contribution without sounding judgemental?
+- Should alcohol affect hydration progress immediately, or should the app eventually model timing?
+- Should alcohol be included in `DrinkType`, or represented through a richer drink model later?
 
 ## Sources
 
