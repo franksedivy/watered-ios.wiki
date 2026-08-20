@@ -1,4 +1,3 @@
-# Research Notes
 This page captures research used to inform Watered's hydration model.
 These notes guide product and model decisions. They are not medical advice.
 
