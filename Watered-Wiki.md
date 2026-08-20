@@ -1,5 +1,3 @@
-# Watered Wiki
-
 Welcome to the Watered project Wiki.
 
 Watered is an iOS hydration tracker built as a Swift and SwiftUI learning project. The app is being built model-first: core behaviour first, richer UI later.
