@@ -40,6 +40,20 @@ Tests display formatting for volume and progress.
 ### HydrationSummaryViewData
 Tests that model values are turned into display-ready text without moving calculations into SwiftUI.
 
+## Alcohol Model Tests
+
+The test suite now covers the first alcohol hydration model.
+
+Current alcohol tests prove that:
+
+- beer has positive but reduced hydration contribution
+- wine has negative hydration contribution
+- spirits have negative hydration contribution
+- raw liquid totals still include alcoholic drinks at full volume
+- hydration totals use net hydration contribution
+- negative alcohol contribution increases remaining hydration
+- drink breakdown rows can display hydration impact text
+
 ## Testing Principle
 Each test should tell one plain story:
 Given some input, when one behaviour runs, then one expected result is true.
