@@ -1,5 +1,4 @@
 Watered deliberately separates raw liquid intake from hydration contribution.
-
 This matters because not every drink contributes to hydration equally.
 
 ## Core Concepts
@@ -44,3 +43,21 @@ juice hydration contribution = 890 ml
 hydration progress = 890 / 2000
 hydration progress = 0.445
 displayed progress = 45%
+```
+
+### Unknown Hydration Contribution
+Some drinks may not have a known hydration contribution.
+For example, `Other` currently returns `nil`.
+This is deliberate.
+`nil` means Watered does not know the hydration contribution.
+It does not mean zero.
+
+### Units
+Watered uses Foundation's `Measurement<UnitVolume>` for volume values.
+`LiquidUnit` defines the app-supported units.
+Current units:
+```milliliters
+US fluid ounces
+imperial fluid ounces```
+`VolumeCalculation` centralises the internal calculation unit.
+Display units are handled separately by `VolumeFormatter`.
