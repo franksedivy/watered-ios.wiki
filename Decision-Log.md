@@ -123,3 +123,23 @@ Longer term, Watered may also support:
 - monthly alcohol consumption summaries
 - alcohol-free streaks
 ```
+
+## Alcohol Hydration Modelling Status
+
+The first alcohol hydration model was implemented in ticket `#17`.
+
+Watered now models drink hydration through `HydrationContributionRule`.
+
+Current rule types:
+
+- `ratio(Double)` for simple hydration contribution ratios
+- `alcohol(defaultABV: Double)` for alcoholic drinks
+- `unknown` when Watered should not guess
+
+Alcoholic drinks are no longer forced into a simple water-content ratio.
+
+The first alcohol formula is:
+
+`hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
+
+This allows alcoholic drinks to have positive, zero, or negative hydration contribution.
