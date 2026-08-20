@@ -122,7 +122,6 @@ Longer term, Watered may also support:
 - weekly alcohol consumption summaries
 - monthly alcohol consumption summaries
 - alcohol-free streaks
-```
 
 ## Alcohol Hydration Modelling Status
 
