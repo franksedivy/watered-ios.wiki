@@ -1,4 +1,4 @@
-Hydration Contribution Model
+# Hydration Contribution Model
 
 Last updated: `2026-08-19`
 
