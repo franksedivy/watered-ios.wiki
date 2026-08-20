@@ -1,5 +1,3 @@
-# Hydration Model
-
 Watered deliberately separates raw liquid intake from hydration contribution.
 
 This matters because not every drink contributes to hydration equally.
