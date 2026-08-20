@@ -64,3 +64,16 @@ imperial fluid ounces
 
 `VolumeCalculation` centralises the internal calculation unit.
 Display units are handled separately by `VolumeFormatter`.
+
+## Negative Hydration Contribution
+
+Hydration contribution can now be negative. This is mainly used for alcoholic drinks.
+A negative hydration contribution means the drink increases the remaining hydration target.
+
+Example:
+- daily goal: `500 ml`
+- spirits logged: `25 ml`
+- hydration contribution: `-75 ml`
+- remaining hydration: `575 ml`
+
+The raw liquid total still includes the full drink volume. The hydration target uses the calculated hydration contribution.
