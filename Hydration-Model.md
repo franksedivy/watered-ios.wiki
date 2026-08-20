@@ -56,8 +56,11 @@ It does not mean zero.
 Watered uses Foundation's `Measurement<UnitVolume>` for volume values.
 `LiquidUnit` defines the app-supported units.
 Current units:
-```milliliters
+```text
+milliliters
 US fluid ounces
-imperial fluid ounces```
+imperial fluid ounces
+```
+
 `VolumeCalculation` centralises the internal calculation unit.
 Display units are handled separately by `VolumeFormatter`.
