@@ -24,5 +24,5 @@ How much did that drink contribute toward the hydration target?
 ```
 The Today screen should lead with raw liquid consumed, while progress should use estimated hydration contribution.
 
-##Unknown Beats Guessing
+## Unknown Beats Guessing
 When Watered does not know a drink's hydration contribution, the model should return nil. It should not silently guess. This is why Other currently has unknown hydration contribution.
