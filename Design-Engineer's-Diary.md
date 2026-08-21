@@ -8,6 +8,9 @@ Until this summer.
 
 I recovered the good ol’ Sketch file, looked at what was suddenly possible with AI and thought: screw this, I’m going to make this thing.
 
+<img width="187" height="406" alt="image" src="https://github.com/user-attachments/assets/ffe7a442-8441-4e57-9b58-61cb242ac641" />
+
+
 ## Week 1 — Starting underneath the UI
 
 The first job was simply getting Watered out of my head and into a real software project.
