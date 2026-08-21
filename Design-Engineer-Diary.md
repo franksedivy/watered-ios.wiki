@@ -12,20 +12,15 @@ I recovered the good ol’ Sketch file, looked at what was suddenly possible wit
 
 The first job was simply getting Watered out of my head and into a real software project.
 
-I created the Xcode project, connected it to GitHub and started model-first. The goal wasn’t to make anything beautiful. It was to establish the smallest useful version of the system underneath the eventual product.
+Xcode still lingered on my machine from the old days so a quick new project, connected it to GitHub (yes struggled with all the keys but eventually got there) and fired up Codex for the first time. Linking things properly was suprisingly straight forward once you grant all the (scary) permission. Codex just seems to know what to do from get go. Hour or so later, here we were, planning the first tickets and thinking how we should start. Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product.
 
 That meant defining things like drink amounts, drink types and logged drink entries, then beginning to answer basic questions:
+- How much have I drunk today?
+- What’s my daily goal?
+- How much is remaining?
+- How far through that goal am I?
 
-How much have I drunk today?
-
-What’s my daily goal?
-
-How much is remaining?
-
-How far through that goal am I?
-
-One surprisingly useful early lesson came from units.
-
+###One surprisingly useful early lesson - units.
 We initially had hand-written conversion constants before moving toward Foundation’s Measurement<UnitVolume>. It’s a tiny implementation detail from a product perspective, but an important part of learning the material: rather than inventing our own little measurement system, use the primitives the platform already provides.
 
 We also introduced unit tests early.
