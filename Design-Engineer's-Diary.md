@@ -35,7 +35,7 @@ That meant defining things like drink amounts, drink types and logged drink entr
 - How much is remaining?
 - How far through that goal am I?
 
-###One surprisingly useful early lesson - units.
+### One surprisingly useful early lesson - units.
 We initially had hand-written conversion constants before moving toward Foundation’s Measurement<UnitVolume>. It’s a tiny implementation detail from a product perspective, but an important part of learning the material: rather than inventing our own little measurement system, use the primitives the platform already provides.
 
 We also introduced unit tests early.
