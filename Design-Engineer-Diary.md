@@ -1,14 +1,14 @@
-I started Watered with an unusual constraint for a designer: don’t design the interface yet.
+For years now, the idea of a liquid intake tracking app has been sitting somewhere in my head.
 
-Watered is an iOS hydration tracker I’ve had in my head for a while. On the surface, the idea is simple — keep track of what you drink and understand whether you’re staying hydrated.
+I’ve suffered from headaches and migraines for years and eventually realised a lot of it came down to something embarrassingly simple: I wasn’t drinking enough. I’ve tried plenty of hydration apps since. Most sucked. One stuck around mostly because logging liquids directly into Apple Health sucked even more.
 
-I’m also using it for something else.
+So, as designers do, I thought I could make something better. I even made some early concepts in Sketch back in the day, but life took over and the prospect of learning Swift and SwiftUI eventually killed it.
 
-I want to understand what happens when the distance between designing software and building software becomes much smaller. I’m learning Swift and SwiftUI as I make Watered, working alongside Codex, and deliberately getting closer to the material of the product rather than handing a finished representation of it to an engineer.
+Until this summer.
 
-So for the first couple of weeks, there wasn’t much of an interface at all.
+I recovered the good ol’ Sketch file, looked at what was suddenly possible with AI and thought: screw this, I’m going to make this thing.
 
-##Week 1 — Starting underneath the UI
+## Week 1 — Starting underneath the UI
 
 The first job was simply getting Watered out of my head and into a real software project.
 
@@ -36,7 +36,7 @@ By the end of the week, Watered had almost nothing worth showing visually.
 
 But underneath, it had a small working core.
 
-##Week 2 — One litre isn’t necessarily one litre
+## Week 2 — One litre isn’t necessarily one litre
 
 This week the model started becoming a product.
 
