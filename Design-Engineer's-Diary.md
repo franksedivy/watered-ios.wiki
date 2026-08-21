@@ -15,7 +15,19 @@ I recovered the good ol’ Sketch file (granted, the typography has gone quite w
 
 The first job was simply getting Watered out of my head and into a real software project.
 
-Xcode still lingered on my machine from the old days so a quick new project, connected it to GitHub (yes struggled with all the keys but eventually got there) and fired up Codex for the first time. Linking things properly was suprisingly straight forward once you grant all the (scary) permission. Codex just seems to know what to do from get go. Hour or so later, here we were, planning the first tickets and thinking how we should start. Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product.
+Xcode still lingered on my machine from the old days so a quick new project, connected it to GitHub (yes struggled with all the keys but eventually got there) and fired up Codex for the first time. Linking things properly was suprisingly straight forward once you grant all the (scary) permission. Codex just seems to know what to do from get go. Hour or so later, here we were, planning the first tickets and thinking how we should start. The high-level setup was along the lines of:
+- Codex guides, explains and structures code
+- Codex doesn't write any physical code (read-only access)
+- Codex writes tickets with my review and approval
+- Codex keeps documentation up to date as code progresses
+- Codex reviews commits before i push
+- I write all the code
+- I write all the tests
+- I challenge what Codex comes up with
+- I review documentation and research notes
+
+
+Based on some good ol' engineering principles, we have decided, Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product.
 
 That meant defining things like drink amounts, drink types and logged drink entries, then beginning to answer basic questions:
 - How much have I drunk today?
