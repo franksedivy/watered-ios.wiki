@@ -40,33 +40,45 @@ That was probably the bigger conceptual shift. Instead of repeatedly running the
 
 By the end of the week, Watered had almost nothing worth showing visually. But underneath, it had a small working core and an AI workflow that actually worked and really suited my style.
 
-## Week 2 — One litre isn’t necessarily one litre
-This week the model started becoming a product. The most important idea was separating two things that initially sound identical: **liquid consumed and hydration contribution**.
+# Week 2 — One litre isn't one litre
+This week the model started becoming a product. The most important idea was separating two things that initially sound identical: **liquid consumed** and **liquid towards your hydration**. If I drink a litre during the day, Watered should tell me I've consumed a litre of liquid. That's simply a fact. But it doesn't necessarily follow that I've added one litre towards my hydration target.
 
-If I drink a litre during the day, Watered should tell me I’ve consumed a litre of liquid. That’s simply a fact. But it doesn’t necessarily follow that I’ve added one litre toward my hydration target.
+Different drinks contribute differently. Water, tea, coffee, juice, beer, wine and spirits shouldn't just be treated as coloured versions of the same thing.
 
-Different drinks contribute differently. Water, tea, coffee, juice, beer, wine and spirits shouldn’t necessarily be treated as interchangeable coloured versions of the same thing. That distinction began shaping the architecture.
+That distinction started shaping the architecture.
 
 The model now understands raw liquid totals independently from hydration contribution. Drinks can have reduced contribution, unknown contribution or even negative contribution. We added grouped drink breakdowns and began experimenting with first-pass rules for alcohol.
 
-That also forced us to become more disciplined about where behaviour belongs. A SwiftUI view can display hydration progress. It shouldn’t be responsible for calculating it. Likewise, formatting, snapshots and display-ready values don’t all need to live inside the view simply because that’s eventually where they’ll appear.
+## Lesson: the view shouldn't have to think
+This also forced us to become much more disciplined about where behaviour belongs.
 
-We kept moving those responsibilities downward until the interface could increasingly ask the model for something meaningful rather than reconstructing that meaning itself.
+A SwiftUI view can display hydration progress. It shouldn't be responsible for calculating it. Likewise, formatting, snapshots and display-ready values don't need to live inside the view simply because that's eventually where they appear.
 
-By the end of the week, that was enough to close the first milestone: **0.1 Core Model**
+We kept moving those responsibilities down until the interface could increasingly ask the model for something meaningful rather than reconstructing that meaning itself. By the end of the week, that was enough to close the first milestone: **`0.1 Core Model`**.
 
 Watered can now represent:
-* drink amounts and multiple liquid units
-* drink types and logged entries
-* daily hydration goals
-* raw liquid totals
-* hydration contribution totals
-* remaining hydration and progress
-* grouped drink breakdowns
-* unknown and negative contribution
-* tests covering the main behaviours
+- drink amounts and multiple liquid units
+- drink types and logged entries
+- daily hydration goals
+- raw liquid totals
+- hydration contribution totals
+- remaining hydration and progress
+- grouped drink breakdowns
+- unknown and negative contribution
+- tests covering the main behaviours
 
-More importantly, I trust the model enough to start designing on top of it. And this was really the fascinating thing. Moving into Figma with thorough understanding of the core model underneath the app and all the different requirements and states the UI is going to need. Desiging the app in the code drives the UI Design requirements. Imagine that...
+More importantly, I trust the model enough to start designing on top of it.
+
+## Lesson: let the materials influence each other
+This was probably the fascinating bit for me as a designer.
+
+When I finally moved back into Figma, I wasn't starting with a blank canvas and imagining how the product might behave. I'd spent a week inside the model. I understood its rules, edge cases, different states and the information the interface would eventually need to communicate.
+
+So the *code started influencing the design*. Then the design raised questions about the model. Building those designs in SwiftUI exposed states I hadn't considered. Running the actual prototype created combinations I would probably never have drawn in Figma.
+
+And back around we went. I'm used to a workflow where design eventually becomes build. What I'm discovering here feels much more fluid: **design and build intertwining, each material continuously influencing the other.**
+
+Less *design → build*. More *design ↔ build*. **Imagine that...**
 
 ⸻
 
