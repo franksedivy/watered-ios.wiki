@@ -4,7 +4,7 @@ I’ve suffered from headaches and migraines for years and eventually realised a
 
 So, as designers do, I thought. Could I make something better? Ish... I made some early concepts in Sketch back in the day, but life took over and the prospect of learning Objective-C and then later Swift with SwiftUI eventually killed it.
 
-Until this summer.
+**Until this summer.**
 
 I recovered the good ol’ Sketch file (granted, the typography has gone quite wonky), looked at what was suddenly possible with AI and thought: screw this, attempt. no. 5 — I’m going to make this thing!
 
