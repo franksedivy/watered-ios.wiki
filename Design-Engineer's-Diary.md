@@ -11,8 +11,7 @@ I recovered the good ol’ Sketch file (granted, the typography has gone quite w
 <img width="187" height="406" alt="image" src="https://github.com/user-attachments/assets/ffe7a442-8441-4e57-9b58-61cb242ac641" />
 
 
-## Week 1 — Starting underneath the UI
-
+# Week 1 — Starting underneath the UI
 The first job was simply getting Watered out of my head and into a real software project.
 
 Xcode still lingered on my machine from the old days so a quick new project, connected it to GitHub (yes struggled with all the public/private keys but eventually got there) and fired up Codex for the first time. Linking things together was suprisingly straight forward once you grant all the (scary) permissions. Codex just seems to know what to do from get go. Hour or so later, here we were, planning the first tickets and thinking how we should start. The high-level setup was along the lines of:
@@ -32,10 +31,10 @@ Back to the project, it really just meant defining some basics - things like dri
 - How much is remaining?
 - How far through that goal am I?
 
-### One surprisingly useful early lesson - units.
+## One surprisingly useful early lesson - units.
 We initially had hand-written conversion constants before moving toward Foundation’s Measurement<UnitVolume>. It’s a tiny implementation detail from a product perspective, but an important part of learning the material: rather than inventing our own little measurement system, use the primitives the platform already provides. Watching WWDC sessions started to pay off right at the beginning.
 
-### Second very useful lesson - test driven development
+## Second very useful lesson - test driven development
 That was probably the bigger conceptual shift. Instead of repeatedly running the application and checking whether something looked correct. Very much what i was used to from the past. I could start proving that individual behaviours were correct independently of any interface. Writing the test taught me to actually understand the code i've written and how it works. I actually spent most time writing tests this week than actual functional code.
 
 By the end of the week, Watered had almost nothing worth showing visually. But underneath, it had a small working core and an AI workflow that actually worked and really suited my style.
