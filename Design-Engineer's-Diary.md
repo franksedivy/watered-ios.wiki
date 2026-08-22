@@ -48,7 +48,7 @@ That distinction started shaping the architecture.
 
 The model now understands raw liquid totals independently from hydration contribution. Drinks can have reduced contribution, unknown contribution or even negative contribution. We added grouped drink breakdowns and began experimenting with first-pass rules for alcohol.
 
-## Lesson: the view shouldn't have to think
+## First lesson of the week: the view shouldn't have to think
 This also forced us to become much more disciplined about where behaviour belongs.
 
 A SwiftUI view can display hydration progress. It shouldn't be responsible for calculating it. Likewise, formatting, snapshots and display-ready values don't need to live inside the view simply because that's eventually where they appear.
@@ -68,7 +68,7 @@ Watered can now represent:
 
 More importantly, I trust the model enough to start designing on top of it.
 
-## Lesson: let the materials influence each other
+## Second lesson of the week: let the *materials* influence each other
 This was probably the fascinating bit for me as a designer.
 
 When I finally moved back into Figma, I wasn't starting with a blank canvas and imagining how the product might behave. I'd spent a week inside the model. I understood its rules, edge cases, different states and the information the interface would eventually need to communicate.
