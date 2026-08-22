@@ -46,7 +46,7 @@ Different drinks contribute differently. Water, tea, coffee, juice, beer, wine a
 
 That distinction started shaping the architecture.
 
-The model now understands raw liquid totals independently from hydration contribution. Drinks can have reduced contribution, unknown contribution or even negative contribution. We added grouped drink breakdowns and began experimenting with first-pass rules for alcohol.
+The model now understands raw liquid totals independently from hydration contribution. Drinks can have reduced contribution, unknown contribution or even negative contribution. We added grouped drink breakdowns and began experimenting with first-pass [rules for alcohol](https://github.com/franksedivy/watered/wiki/Research-Notes#first-alcohol-model-recommendation).
 
 ## First lesson of the week: the view shouldn't have to think
 This also forced us to become much more disciplined about where behaviour belongs.
