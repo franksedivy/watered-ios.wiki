@@ -89,14 +89,14 @@ This is the point where my normal design instincts got to come back into play. L
 
 <img width="75%" alt="image" src="https://github.com/user-attachments/assets/bf6aa953-50d7-48fd-9759-b25c1ff3446f" />
 
-But even here, we’re trying not to make the prototype too predetermined. The temporary + button doesn’t simply cycle through those three designed states. It generates random demo drinks in memory. That means I can keep pressing it and watch the real model produce increasingly messy situations for the interface to deal with.
+But even here, we’re trying not to make the prototype too predetermined. The temporary `+` button doesn’t simply cycle through those three designed states. It generates random demo drinks in memory. That means I can keep pressing it and watch the real model produce increasingly messy situations for the interface to deal with.
 
 - What happens with seven different drinks?
 - What gets grouped?
 - When does the screen become too dense?
 - What happens when hydration contribution becomes negative?
 
-Those are design questions, but I’m beginning to encounter them inside the working product rather than inside a static representation of it in Figma artboards. Even the random drink generator now lives in its own `TodayDemoDrinkSource` rather than inside the SwiftUI view. It’s a tiny architectural decision for something that will probably eventually disappear.
+Those are design questions, but I’m beginning to encounter them inside the working product rather than inside a static set of Figma artboards. Even the random drink generator now lives in its own `TodayDemoDrinkSource` rather than inside the SwiftUI view. It’s a tiny architectural decision for something that will probably eventually disappear.
 
 But that’s part of what I’m learning. The prototype can be temporary without the thinking around it being disposable.
 
