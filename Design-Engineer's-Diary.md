@@ -72,7 +72,7 @@ More importantly, I trust the model enough to start designing on top of it. And 
 
 Finally, some pixels
 
-With `0.1` closed, I’ve started `0.2: Today Screen Prototype`.
+With [0.1 released](https://github.com/franksedivy/watered/releases/tag/0.1_Core-model) and closed, I’ve started [0.2: Today Screen Prototype](https://github.com/franksedivy/watered/milestone/2).
 
 This is the point where my normal design instincts got to come back into play. Low fidelity and polish designs for three moments rather than trying to specify an entire finished application: an empty state, the first drink of the day, and a more continuous-use state.
 
