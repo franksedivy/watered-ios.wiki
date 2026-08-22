@@ -18,9 +18,9 @@ Xcode still lingered on my machine from the old days so a quick new project, con
 - Codex suggests and explains code and generally guides
 - I challenge what Codex comes up with
 - Codex never writes any physical code (read-only access to the repo)
-- I write all the code, tests by hand and maintain the project
+- I write all the code and tests by hand and maintain the project
 - Codex writes tickets with my review and approval
-- Codex keeps documentation up to date as code progresses
+- Codex keeps documentation, wiki and research up to date as code progresses
 - Codex reviews commits before i push
 
 Based on some good ol' engineering principles, we have decided, Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the Big Nerd Ranch books and used to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend. The C concepts are wild in today's day and age but it's a great intro into programming.
