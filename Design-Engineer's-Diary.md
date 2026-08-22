@@ -76,7 +76,7 @@ With `0.1` closed, I’ve started `0.2: Today Screen Prototype`.
 
 This is the point where my normal design instincts got to come back into play. Low fidelity and polish designs for three moments rather than trying to specify an entire finished application: an empty state, the first drink of the day, and a more continuous-use state.
 
-<img width="983" height="575" alt="image" src="https://github.com/user-attachments/assets/c4053c83-487f-41f5-a54e-45e0706549f8" />
+<img width="984" height="576" alt="image" src="https://github.com/user-attachments/assets/2b0d33f7-65ff-41bf-ad4b-cb14eb8041a5" />
 
 But even here, we’re trying not to make the prototype too predetermined. The temporary + button doesn’t simply cycle through those three designed states. It generates random demo drinks in memory. That means I can keep pressing it and watch the real model produce increasingly messy situations for the interface to deal with.
 
