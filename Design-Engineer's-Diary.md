@@ -13,6 +13,7 @@ I recovered the good ol’ Sketch file (granted, the typography has gone quite w
 
 # Week 1 — Starting underneath the UI
 Written: `07.08.2026`
+
 The first job was simply getting Watered out of my head and into a real software project.
 
 Xcode still lingered on my machine from the old days so a quick new project, connected it to GitHub (yes struggled with all the public/private keys but eventually got there) and fired up Codex for the first time. Linking things together was suprisingly straight forward once you grant all the (scary) permissions. Codex just seems to know what to do from get go. Hour or so later, here we were, planning the first tickets and thinking how we should start. The high-level setup was along the lines of:
@@ -42,6 +43,7 @@ By the end of the week, Watered had almost nothing worth showing visually. But u
 
 # Week 2 — One litre isn't one litre
 Written: `21.08.2026`
+
 This week the model started becoming a product. The most important idea was separating two things that initially sound identical: **liquid consumed** and **liquid towards your hydration**. If I drink a litre during the day, Watered should tell me I've consumed a litre of liquid. That's simply a fact. But it doesn't necessarily follow that I've added one litre towards my hydration target.
 
 Different drinks contribute differently. Water, tea, coffee, juice, beer, wine and spirits shouldn't just be treated as coloured versions of the same thing.
