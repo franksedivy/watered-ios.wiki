@@ -25,7 +25,7 @@ Xcode still lingered on my machine from the old days so a quick new project, con
 - Codex keeps documentation, wiki and research up to date as code progresses
 - Codex reviews commits before i push
 
-Based on some good ol' engineering principles, we have decided, Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the Big Nerd Ranch books and used to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend. The C concepts are wild in today's day and age but it's a great intro into programming.
+Based on some good ol' engineering principles, we have decided, Model-first was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the Big Nerd Ranch books and used them to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend (will make you weep how complicated things were back in the day - memory management anybody?). The C concepts are wild in today's day and age but it's a great intro into programming.
 
 Back to the project, it really just meant defining some basics - things like drink amounts, drink types and logged drink entries, then beginning to answer basic questions:
 - How much have I drunk today?
