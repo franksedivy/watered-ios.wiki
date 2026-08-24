@@ -25,7 +25,7 @@ Xcode still lingered on my machine from the old days so a quick new project, con
 - Codex keeps documentation, wiki and research up to date as code progresses
 - Codex reviews commits before i push
 
-Based on some good ol' [engineering principles](https://medium.com/@mohamed.elsaeed276/solid-swift-5-principles-for-clean-safe-and-maintainable-code-09892fac9479), we have decided, [Model-first](https://www.incredible-web.com/blog/model-first-vs-code-first) was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the Big Nerd Ranch books and used them to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend (will make you weep how complicated things were back in the day - memory management anybody?). The C concepts are wild in today's day and age but it's a great intro into programming.
+Based on some good ol' [engineering principles](https://medium.com/@mohamed.elsaeed276/solid-swift-5-principles-for-clean-safe-and-maintainable-code-09892fac9479), we have decided, [Model-first](https://www.incredible-web.com/blog/model-first-vs-code-first) was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the [Big Nerd Ranch books](https://www.oreilly.com/library/view/objective-c-programming-the/9780133491920/) and used them to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend (will make you weep how complicated things were back in the day - memory management anybody?). The C concepts are wild in today's day and age but it's a great intro into programming.
 
 Back to the project, it really just meant defining some basics - things like drink amounts, drink types and logged drink entries, then beginning to answer basic questions:
 - How much have I drunk today?
@@ -41,7 +41,9 @@ That was probably the bigger conceptual shift. Instead of repeatedly running the
 
 By the end of the week, Watered had almost nothing worth showing visually. But underneath, it had a small working core and an AI workflow that actually worked and really suited my style.
 
-As a Design Engineer, your first week, two or three may very well be spent in code, understanding, setting things up and getting going rather than pushing pixels or setting speaking to the user. One ot get comfortable with...
+***
+
+As a Design Engineer, your first week, two or three may very well be spent in code, understanding, setting things up and getting going rather than pushing pixels or speaking to the user. One to get comfortable with...
 
 # Week 2 — One litre isn't one litre
 Written: `21.08.2026`
@@ -105,7 +107,5 @@ But even here, we’re trying not to make the prototype too predetermined. The t
 Those are design questions, but I’m beginning to encounter them inside the working product rather than inside a static set of Figma artboards. Even the random drink generator now lives in its own `TodayDemoDrinkSource` rather than inside the SwiftUI view. It’s a tiny architectural decision for something that will probably eventually disappear.
 
 But that’s part of what I’m learning. The prototype can be temporary without the thinking around it being disposable.
-
-⸻
 
 Two weeks in, Watered has gone from an empty Xcode project to a tested hydration engine with its first interface beginning to emerge. There still isn’t much of an app to look at. For once, I’m quite happy about that.
