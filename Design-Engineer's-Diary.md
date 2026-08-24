@@ -77,11 +77,11 @@ Watered can now represent:
 More importantly, I trust the model enough to start designing on top of it.
 
 ## Second lesson of the week: let the *materials* influence each other
-This was probably the fascinating bit for me as a designer.
+This was the fascinating bit for me as a designer.
 
-When I finally moved back into Figma, I wasn't starting with a blank canvas and imagining how the product might behave. I'd spent a week inside the model. I understood its rules, edge cases, different states and the information the interface would eventually need to communicate.
+When I _finally_ moved back into Figma, I wasn't starting with a blank canvas and imagining how the product might behave. I'd spent a week inside the model. I understood its rules, edge cases, different states and the information the interface would eventually need to communicate.
 
-So the *code started influencing the design*. Then the design raised questions about the model. Building those designs in SwiftUI exposed states I hadn't considered. Running the actual prototype created combinations I would probably never have drawn in Figma.
+So the *code started influencing the design*. Then the design raised questions about the model. Building those designs in SwiftUI exposed states I hadn't considered. Running the actual prototype created combinations I would probably never have drawn in Figma and let engineers to figure (or eventually come back to design to ask for another iteration).
 
 And back around we went. I'm used to a workflow where design eventually becomes build. What I'm discovering here feels much more fluid: **design and build intertwining, each material continuously influencing the other.**
 
