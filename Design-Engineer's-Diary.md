@@ -28,7 +28,7 @@ Xcode still lingered on my machine from the old days so a quick new project, con
 Based on some good ol' [engineering principles](https://medium.com/@mohamed.elsaeed276/solid-swift-5-principles-for-clean-safe-and-maintainable-code-09892fac9479), we have decided, [Model-first](https://www.incredible-web.com/blog/model-first-vs-code-first) was the way to go. The goal wasn’t to make anything beautiful, as temping as that was. It was to establish the smallest useful version of the system underneath the product. I dusted off the [Big Nerd Ranch books](https://www.oreilly.com/library/view/objective-c-programming-the/9780133491920/) and used them to tell Codex how i enjoy learning and what lessons i already have under my belt. Their Objective-C Programming Guide i highly recommend (will make you weep how complicated things were back in the day - memory management anybody?). The C concepts are wild in today's day and age but it's a great intro into programming.
 
 Back to the project, it really just meant defining some basics - things like drink amounts, drink types and logged drink entries, then beginning to answer basic questions:
-- How much have I drunk today?
+- How much have I drank today?
 - What’s my daily goal?
 - How much is remaining?
 - How far through that goal am I?
