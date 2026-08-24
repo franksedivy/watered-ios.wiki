@@ -43,7 +43,7 @@ By the end of the week, Watered had almost nothing worth showing visually. But u
 
 ***
 
-As a Design Engineer, your first week, two or three may very well be spent in code, understanding, setting things up and getting going rather than pushing pixels or speaking to the user. One to get comfortable with...
+**As a Design Engineer, your first week, two or three may very well be spent in code, understanding, setting things up and getting going rather than pushing pixels or speaking to the user. One to get comfortable with...**
 
 # Week 2 — One litre isn't one litre
 Written: `21.08.2026`
