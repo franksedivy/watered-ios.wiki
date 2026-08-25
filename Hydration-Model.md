@@ -77,3 +77,9 @@ Example:
 - remaining hydration: `575 ml`
 
 The raw liquid total still includes the full drink volume. The hydration target uses the calculated hydration contribution.
+
+## Support Recent iOS Versions
+
+Watered will initially target the latest iOS version, or the latest version plus one previous major release during transition periods.
+
+This keeps the codebase simpler while the app is young and allows Watered to use modern SwiftUI, SF Symbols, HealthKit, WidgetKit, WatchKit, and platform design APIs without carrying unnecessary compatibility code.
