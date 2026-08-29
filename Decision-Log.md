@@ -1,5 +1,3 @@
-# Decision Log
-
 This page records important design decisions for Watered.
 
 ## Build Model-First
