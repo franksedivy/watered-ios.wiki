@@ -36,17 +36,9 @@ Current sample data still lives directly in the view. This is temporary.
 
 ### Formatting
 
-`VolumeFormatter.swift`
-
-Formats volume measurements for display.
-
-`ProgressFormatter.swift`
-
-Formats progress values as percentages.
-
-`HydrationSummaryViewData.swift`
-
-Prepares snapshot data for SwiftUI.
+* `VolumeFormatter.swift` Formats volume measurements for display.
+* `ProgressFormatter.swift` Formats progress values as percentages.
+* `HydrationSummaryViewData.swift` Prepares snapshot data for SwiftUI.
 
 ## SwiftUI View File Structure
 
