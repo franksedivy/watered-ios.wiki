@@ -4,17 +4,17 @@ The goal is to keep calculation, formatting, and SwiftUI layout separate.
 
 ## App Flow
 
-`WateredApp` starts the app.
+* `WateredApp` starts the app.
 
-`ContentView` creates temporary sample data and displays a basic summary screen.
+* `ContentView` creates temporary sample data and displays a basic summary screen.
 
-`HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
+* `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
 
-`HydrationSnapshot` captures that calculated state at one point in time.
+* `HydrationSnapshot` captures that calculated state at one point in time.
 
-`HydrationSummaryViewData` converts the snapshot into display-ready strings and progress values.
+* `HydrationSummaryViewData` converts the snapshot into display-ready strings and progress values.
 
-`ContentView` displays those prepared values.
+* `ContentView` displays those prepared values.
 
 ## Current Layers
 
