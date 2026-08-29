@@ -20,41 +20,19 @@ The goal is to keep calculation, formatting, and SwiftUI layout separate.
 
 ### View
 
-`ContentView.swift`
-
-Displays the current read-only Today screen.
+- `ContentView.swift` Displays the current read-only Today screen.
 
 Current sample data still lives directly in the view. This is temporary.
 
 ### Model
 
-`DrinkAmount.swift`
-
-Represents a quantity of liquid using a value and `LiquidUnit`.
-
-`DrinkType.swift`
-
-Represents the type of drink and its current hydration contribution assumptions.
-
-`DrinkEntry.swift`
-
-Represents one logged drink.
-
-`HydrationGoal.swift`
-
-Represents the daily hydration target.
-
-`HydrationTracker.swift`
-
-Performs the core calculations.
-
-`HydrationSnapshot.swift`
-
-Captures calculated state for the UI layer.
-
-`DrinkBreakdown.swift`
-
-Represents grouped totals by drink type.
+* `DrinkAmount.swift` Represents a quantity of liquid using a value and `LiquidUnit`.
+* `DrinkType.swift` Represents the type of drink and its current hydration contribution assumptions.
+* `DrinkEntry.swift` Represents one logged drink.
+* `HydrationGoal.swift` Represents the daily hydration target.
+* `HydrationTracker.swift` Performs the core calculations.
+* `HydrationSnapshot.swift` Captures calculated state for the UI layer.
+* `DrinkBreakdown.swift` Represents grouped totals by drink type.
 
 ### Formatting
 
