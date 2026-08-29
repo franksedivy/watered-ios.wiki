@@ -76,6 +76,42 @@ Formats progress values as percentages.
 
 Prepares snapshot data for SwiftUI.
 
+## SwiftUI View File Structure
+
+SwiftUI views in Watered should tell a clear story from top to bottom.
+
+For parent screen views, prefer this order:
+
+1. State owned by the view
+2. Configuration needed by the view
+3. Appearance/styling helpers used by the view
+4. Derived display data
+5. Top-level view conditions or screen mode selection
+6. Body
+7. User actions
+8. Child view routing or helper view builders
+
+The goal is for a parent view to read like a screen coordinator:
+
+- what state does it own?
+- what does it need to be configured?
+- what visual appearance does it apply?
+- what display data does it prepare?
+- what mode/state is active?
+- what does it render?
+- what can the user do?
+- which child view should be shown?
+
+Child views should be smaller and may use a simpler structure:
+
+1. Input properties
+2. Body
+3. Private helper views or formatting helpers, if needed
+
+A child view should usually own its local layout and typography, but it should not own parent screen state, model calculations, or routing decisions.
+
+This structure is a guide, not a rigid rule. If a file reads more clearly with a slightly different order, clarity wins.
+
 ## Current Known Cleanup
 
 - Move sample data out of `ContentView`
