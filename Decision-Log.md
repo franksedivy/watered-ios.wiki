@@ -60,7 +60,7 @@ Unknown means the app does not have enough information to calculate the value re
 
 ## Alcohol Hydration Modelling
 
-For ticket `#17`, Watered will model alcohol through hydration contribution rather than simple water content.
+For ticket #17, Watered will model alcohol through hydration contribution rather than simple water content.
 
 These decisions are based on the alcohol research captured in [[Research Notes]].
 
