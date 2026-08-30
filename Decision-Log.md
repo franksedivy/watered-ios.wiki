@@ -1,5 +1,6 @@
 This page records important design decisions for Watered.
 
+# Model & Units
 ## Build Model-First
 
 Watered is being built model-first. The core hydration logic should work before the UI becomes more polished. This lets the app grow from clear behaviour rather than from visual design alone.
@@ -134,6 +135,7 @@ The first alcohol formula is:
 
 This allows alcoholic drinks to have positive, zero, or negative hydration contribution.
 
+# User Interface
 ## Current UI structure & data
 
 The temporary demo data can remain temporary, but Today UI components should be named and organised as real app UI that can evolve.
