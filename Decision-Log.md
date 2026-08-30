@@ -133,3 +133,17 @@ The first alcohol formula is:
 `hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
 
 This allows alcoholic drinks to have positive, zero, or negative hydration contribution.
+
+## Current UI structure & data
+
+The temporary demo data can remain temporary, but Today UI components should be named and organised as real app UI that can evolve.
+
+## Parent Views Coordinate, Child Views Present
+
+Parent screen views should own state, configuration, derived display data, state selection, body composition, actions, and routing.
+
+Child views should own their local layout and typography.
+
+## Separate Today Appearance From TodayView
+
+TodayAppearance owns parent-level Today styling values such as gradients, screen padding, bottom bar padding, and shared control tint.
