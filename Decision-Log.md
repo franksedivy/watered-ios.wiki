@@ -98,7 +98,7 @@ This means spirits are negative by default because they have high alcohol concen
 
 ### Custom ABV
 
-Custom ABV is out of scope for ticket `#17`.
+Custom ABV is out of scope for ticket [#17](https://github.com/franksedivy/watered/issues/17).
 
 It should be added later, probably once Watered has a proper add-drink flow.
 
@@ -116,7 +116,7 @@ Longer term, Watered may also support:
 
 ## Alcohol Hydration Modelling Status
 
-The first alcohol hydration model was implemented in ticket `#17`.
+The first alcohol hydration model was implemented in ticket [#17](https://github.com/franksedivy/watered/issues/17).
 
 Watered now models drink hydration through `HydrationContributionRule`.
 
