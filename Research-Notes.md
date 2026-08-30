@@ -208,22 +208,38 @@ The important model requirement is that hydration contribution must be able to g
 
 That means Watered should not assume every logged drink moves the user closer to the hydration target.
 
-## Open Questions
+## Resolved Alcohol Modelling Questions
 
 - Should beer and cider share one calculation path?
-> Yes, for now. Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model. Initial default is 5% ABV
+> **Yes, for now.** Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model. Initial default is 5% ABV
 > This is a modelling simplification. Cider-specific hydration evidence should still be treated as inferred rather than directly established.
 
 - Should wine always be negative, or should serving size and ABV drive the result entirely?
-> No. Wine should not be hard-coded as negative. It should use the same alcohol formula as other alcoholic drinks.
->With the current default of 13% ABV, normal servings are likely to produce a negative hydration contribution. However, lighter wines could become neutral or positive later once Watered supports custom ABV.
+> **No.** Wine should not be hard-coded as negative. It should use the same alcohol formula as other alcoholic drinks.
+With the current default of 13% ABV, normal servings are likely to produce a negative hydration contribution. However, lighter wines could become neutral or positive later once Watered supports custom ABV.
 
 - Should spirits be modelled alone first, with mixed drinks later?
+> **Yes.** Spirits use the same alcohol formula, but their high alcohol concentration means they are negative by default with the current 40% ABV assumption.
+
 - Should users eventually be able to customise ABV?
+> **Yes, but not yet.** Custom ABV is out of scope for the first alcohol model. It should be revisited once Watered has a proper add-drink flow.
+
 - Should Watered show alcohol assumptions in the app, or only in documentation?
+> For now, alcohol assumptions live in the Wiki and tests. Later, Watered should expose them through product UI, probably in educational content, a Learn view, or alcohol-related summaries. Longer term, Watered may also support weekly alcohol consumption summaries or - alcohol-free streaks and challenges
+
+## Open Questions
 - How should the UI communicate negative hydration contribution without sounding judgemental?
 - Should alcohol affect hydration progress immediately, or should the app eventually model timing?
 - Should alcohol be included in `DrinkType`, or represented through a richer drink model later?
+- How should mixed alcoholic drinks be represented when the mixer may contribute meaningful fluid?
+- Should alcohol affect hydration progress immediately, or should Watered eventually model timing?
+- Should alcohol have a separate warning or insight layer distinct from hydration contribution?
+- How should the UI communicate negative hydration contribution without sounding judgemental?
+- Should Watered visually distinguish positive, reduced, unknown, and negative hydration contribution?
+- How should electrolyte drinks or oral rehydration drinks be modelled if they may support hydration differently from plain water?
+- Should `DrinkType` remain a fixed enum long term, or should Watered eventually use a richer drink catalogue?
+- When custom drinks are added, how much should users be allowed to customise hydration contribution assumptions?
+
 
 ## Sources
 
