@@ -211,8 +211,13 @@ That means Watered should not assume every logged drink moves the user closer to
 ## Open Questions
 
 - Should beer and cider share one calculation path?
-> Yes, for now. Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model.
+> Yes, for now. Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model. Initial default is 5% ABV
+> This is a modelling simplification. Cider-specific hydration evidence should still be treated as inferred rather than directly established.
+
 - Should wine always be negative, or should serving size and ABV drive the result entirely?
+> No. Wine should not be hard-coded as negative. It should use the same alcohol formula as other alcoholic drinks.
+>With the current default of 13% ABV, normal servings are likely to produce a negative hydration contribution. However, lighter wines could become neutral or positive later once Watered supports custom ABV.
+
 - Should spirits be modelled alone first, with mixed drinks later?
 - Should users eventually be able to customise ABV?
 - Should Watered show alcohol assumptions in the app, or only in documentation?
