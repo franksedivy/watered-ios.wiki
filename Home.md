@@ -24,7 +24,7 @@ This includes:
 - [[Research Notes]]
 - [[Testing Approach]]
 - [[Decision Log]]
-- [[Design Engineer Diary]]
+- [[Design Engineer's Diary]]
 
 ## Guiding Principle
 1. Models calculate.
