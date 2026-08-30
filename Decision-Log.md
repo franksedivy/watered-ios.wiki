@@ -2,23 +2,15 @@ This page records important design decisions for Watered.
 
 ## Build Model-First
 
-Watered is being built model-first.
-
-The core hydration logic should work before the UI becomes more polished.
-
-This lets the app grow from clear behaviour rather than from visual design alone.
+Watered is being built model-first. The core hydration logic should work before the UI becomes more polished. This lets the app grow from clear behaviour rather than from visual design alone.
 
 ## Use Measurement<UnitVolume>
 
-Watered uses Foundation's `Measurement<UnitVolume>` rather than hand-written conversion constants scattered through the app.
-
-This keeps unit handling closer to Apple's frameworks and makes the model easier to extend across different volume units.
+Watered uses Foundation's `Measurement<UnitVolume>` rather than hand-written conversion constants scattered through the app. This keeps unit handling closer to Apple's frameworks and makes the model easier to extend across different volume units.
 
 ## Separate Calculation Units From Display Units
 
-Internal model calculations use a central calculation unit through `VolumeCalculation`.
-
-Display units are handled separately by `VolumeFormatter` and `LiquidUnit`.
+Internal model calculations use a central calculation unit through `VolumeCalculation`. Display units are handled separately by `VolumeFormatter` and `LiquidUnit`.
 
 This means the model can calculate consistently while the UI can display values in different supported units.
 
