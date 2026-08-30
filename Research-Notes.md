@@ -211,10 +211,7 @@ That means Watered should not assume every logged drink moves the user closer to
 ## Open Questions
 
 - Should beer and cider share one calculation path?
-```
-Yes, for now.
-Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model.
-```
+> Yes, for now. Beer and cider share the same first-pass alcohol calculation because both are lower-strength, higher-volume alcoholic drinks in the current model.
 - Should wine always be negative, or should serving size and ABV drive the result entirely?
 - Should spirits be modelled alone first, with mixed drinks later?
 - Should users eventually be able to customise ABV?
