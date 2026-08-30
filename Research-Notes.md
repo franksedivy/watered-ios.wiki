@@ -27,7 +27,20 @@ These assumptions are intentionally practical rather than medically precise. The
 | Spirits | Alcohol formula | 40% default ABV |
 | Other | Unknown | Watered does not guess |
 
-These assumptions are intentionally simple and should be revisited as the model improves.
+lcoholic drinks do not use a simple water-content ratio. They use the first-pass alcohol formula described later on this page:
+
+`hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
+
+This means alcoholic drinks can have positive, zero, or negative hydration contribution depending on drink volume and alcohol strength.
+
+Examples:
+
+- Beer and cider usually remain positive but reduced.
+- Wine usually becomes low or negative with the current default ABV.
+- Spirits are negative by default.
+- Other remains unknown because Watered should not silently assume custom drinks are fully hydrating.
+
+These assumptions are implemented in the model through `HydrationContributionRule`.
 
 ## Non-Alcoholic Drinks
 
