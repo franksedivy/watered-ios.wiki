@@ -52,11 +52,9 @@ It should not silently guess.
 
 This is why `Other` currently has unknown hydration contribution.
 
-Unknown does not mean zero.
-
-Unknown does not mean negative.
-
-Unknown means the app does not have enough information to calculate the value responsibly.
+- Unknown does not mean zero.
+- Unknown does not mean negative.
+- Unknown means the app does not have enough information to calculate the value responsibly.
 
 ## Alcohol Hydration Modelling
 
@@ -69,8 +67,6 @@ These decisions are based on the alcohol research captured in [[Research Notes]]
 Beer and cider will be treated the same in the first alcohol model.
 
 They are both lower-strength, higher-volume alcoholic drinks, so they can use the same alcohol hydration formula with a default ABV.
-
-Initial default:
 
 Initial default:
 | Type     | ABV % |
@@ -94,8 +90,9 @@ This means wine is likely to be negative in common serving sizes, but lighter wi
 Spirits will use the same alcohol hydration formula.
 
 Initial default:
-
-- spirits: 40% ABV
+| Type     | ABV % |
+| -------- | ------- |
+| spirits     | 40%    |
 
 This means spirits are negative by default because they have high alcohol concentration and low serving volume.
 
