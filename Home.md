@@ -4,17 +4,14 @@ Watered is an iOS hydration tracker built as a Swift and SwiftUI learning projec
 
 ## Current Focus
 
-The current milestone is `0.1`, which establishes the core hydration model.
+The current milestone is `0.2`, which establishes basic UI and data representation in it.
 
 This includes:
 
-- representing drink amounts
-- representing drink types
-- logging drink entries
-- calculating raw liquid intake
-- calculating estimated hydration contribution
-- calculating remaining hydration
-- formatting model state for a simple SwiftUI screen
+* empty day state, when no drinks have been logged
+* first-drink state, celebrating the user's first drink of the day
+* moderate-use state, showing several drink types with different hydration impacts
+* hydration goal reached, showing 100% and continue to accumulate over your target
 
 ## Wiki Pages
 
