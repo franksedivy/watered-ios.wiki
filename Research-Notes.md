@@ -13,15 +13,19 @@ The app deliberately separates:
 This lets the app say that a user drank `1 L` of liquid while still calculating a different contribution toward the hydration target.
 
 ## Current App Assumptions
-Watered currently assumes:
+These assumptions are intentionally practical rather than medically precise. They give the app a clear, testable starting point while leaving room for future refinement as more research and product decisions are added.
 
-| Drink Type | Current Assumption |
-| --- | ---: |
-| Water | 100% hydration contribution |
-| Tea | 99% hydration contribution |
-| Coffee | 99% hydration contribution |
-| Juice | 89% hydration contribution |
-| Other | Unknown |
+| Drink Type | Current Rule | Current Assumption |
+| --- | --- | --- |
+| Water | Ratio | 100% hydration contribution |
+| Tea | Ratio | 99% hydration contribution |
+| Coffee | Ratio | 99% hydration contribution |
+| Juice | Ratio | 89% hydration contribution |
+| Beer | Alcohol formula | 5% default ABV |
+| Cider | Alcohol formula | 5% default ABV |
+| Wine | Alcohol formula | 13% default ABV |
+| Spirits | Alcohol formula | 40% default ABV |
+| Other | Unknown | Watered does not guess |
 
 These assumptions are intentionally simple and should be revisited as the model improves.
 
