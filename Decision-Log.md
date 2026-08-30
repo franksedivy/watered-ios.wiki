@@ -72,8 +72,11 @@ They are both lower-strength, higher-volume alcoholic drinks, so they can use th
 
 Initial default:
 
-- beer: 5% ABV
-- cider: 5% ABV
+Initial default:
+| Type     | ABV % |
+| -------- | ------- |
+| beer     | 5%    |
+| cider     | 5%    |
 
 ### Wine
 
