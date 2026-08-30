@@ -80,8 +80,9 @@ Initial default:
 Wine will use the same alcohol hydration formula rather than being hard-coded as negative.
 
 Initial default:
-
-- wine: 13% ABV
+| Type     | ABV % |
+| -------- | ------- |
+| wine     | 13%    |
 
 This means wine is likely to be negative in common serving sizes, but lighter wines could become positive later once custom ABV is supported.
 
