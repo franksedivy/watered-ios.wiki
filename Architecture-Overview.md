@@ -1,43 +1,141 @@
-Watered currently uses a simple model-first architecture.
-
-The goal is to keep calculation, formatting, and SwiftUI layout separate.
+Watered uses a model-first architecture. The goal is to keep calculation, formatting, temporary app state, and SwiftUI layout separated enough that each part has a clear job.
 
 ## App Flow
 
-* `WateredApp` starts the app.
-* `ContentView` creates temporary sample data and displays a basic summary screen.
-* `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
-* `HydrationSnapshot` captures that calculated state at one point in time.
-* `HydrationSummaryViewData` converts the snapshot into display-ready strings and progress values.
-* `ContentView` displays those prepared values.
+Watered currently flows like this:
+
+1. `WateredApp` starts the SwiftUI app.
+2. `WateredRootView` provides the named root view for the app.
+3. `WateredTabView` owns the temporary `0.2` app-level state.
+4. `TodayView` receives entries and display unit as input.
+5. `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
+6. `HydrationSnapshot` captures that calculated state at one point in time.
+7. `HydrationSummaryViewData` converts the snapshot into display-ready strings, progress values, and breakdown rows.
+8. Today state views display those prepared values.
+
+The current guiding principle remains:
+
+1. Models calculate.
+2. Snapshots summarise.
+3. View data prepares.
+4. Views display.
 
 ## Current Layers
 
 ### App Entry
 
-- `WateredApp.swift` Starts the SwiftUI app and opens `ContentView`.
+- `WateredApp.swift` starts the SwiftUI app and opens `WateredRootView`.
+- `WateredRootView.swift` provides a named root view instead of using a generic template-style `ContentView`.
 
-### View
+`ContentView` has been removed.
 
-- `ContentView.swift` Displays the current read-only Today screen.
+### Top-Level App Navigation
 
-Current sample data still lives directly in the view. This is temporary.
+- `WateredTabView.swift` owns the native `TabView`.
+- `WateredTabView.swift` owns temporary app-level state for the 0.2 milestone.
+
+Current temporary state includes:
+
+- selected tab
+- logged demo drink entries
+- Add Drink sheet visibility
+- Profile sheet visibility
+- selected display unit
+
+This state lives above Today and Profile because both screens need access to parts of it.
+
+Today needs the drink entries and selected display unit.
+
+Profile needs to update the selected display unit.
+
+Later, this temporary state should move into a dedicated store or settings layer.
+
+### Today View
+
+- `TodayView.swift` coordinates the Today screen.
+- It receives drink entries and selected display unit from `WateredTabView`.
+- It owns the temporary daily goal used for the 0.2 milestone.
+- It builds the tracker and summary view data.
+- It chooses which Today screen state should be displayed.
+
+Today screen states are separated into their own files:
+
+- `EmptyTodayView.swift`
+- `FirstDrinkTodayView.swift`
+- `InProgressTodayView.swift`
+- `GoalReachedTodayView.swift`
+
+These state views display their assigned state. They do not decide which state is active.
+
+### Today Shared Views
+
+Reusable Today display pieces live separately from the state views:
+
+- `TodaySummaryView.swift` displays the main amount, daily goal, and progress.
+- `TodayProgressView.swift` displays hydration progress.
+- `TodayDrinkBreakdownView.swift` displays grouped drink breakdown rows.
+- `TodayScreenMode.swift` defines the named Today states.
+- `TodayAppearance.swift` holds Today-level appearance values such as gradients and shared padding.
+
+This keeps `TodayView` focused on coordination rather than layout details.
+
+### Profile
+
+- `ProfileView.swift` shows the temporary Profile sheet.
+- It currently contains a segmented display-unit picker.
+- The selected unit is passed in as a binding from `WateredTabView`.
+
+Profile can change the unit, but it does not own the unit state.
+
+This is temporary 0.2 behaviour. A later settings milestone should move display preferences into a dedicated settings model.
+
+### Add Drink
+
+- `AddDrinkActionButton.swift` shows the prominent add-drink action near the tab bar.
+- `AddDrinkView.swift` shows the temporary Add Drink sheet.
+- `TodayDemoDrinkSource.swift` provides temporary random demo drinks.
+
+The current Add Drink flow is still a prototype.
+
+Tapping the floating add button opens the Add Drink sheet.
+
+Tapping the temporary Add Demo Drink button creates a random demo entry, closes the sheet, and returns the user to Today.
+
+The real add-drink flow belongs to a later milestone.
 
 ### Model
 
-* `DrinkAmount.swift` Represents a quantity of liquid using a value and `LiquidUnit`.
-* `DrinkType.swift` Represents the type of drink and its current hydration contribution assumptions.
-* `DrinkEntry.swift` Represents one logged drink.
-* `HydrationGoal.swift` Represents the daily hydration target.
-* `HydrationTracker.swift` Performs the core calculations.
-* `HydrationSnapshot.swift` Captures calculated state for the UI layer.
-* `DrinkBreakdown.swift` Represents grouped totals by drink type.
+- `DrinkAmount.swift` represents a quantity of liquid using a value and `LiquidUnit`.
+- `LiquidUnit.swift` defines the volume units Watered supports.
+- `DrinkType.swift` represents drink types and their hydration contribution rules.
+- `DrinkEntry.swift` represents one logged drink.
+- `DrinkBreakdown.swift` represents grouped totals by drink type.
+- `HydrationGoal.swift` represents the daily hydration target.
+- `HydrationTracker.swift` performs the core calculations.
+- `HydrationSnapshot.swift` captures calculated state for the UI layer.
 
-### Formatting
+The model uses `Measurement<UnitVolume>` so Watered can rely on Foundation for unit-aware volume values.
 
-* `VolumeFormatter.swift` Formats volume measurements for display.
-* `ProgressFormatter.swift` Formats progress values as percentages.
-* `HydrationSummaryViewData.swift` Prepares snapshot data for SwiftUI.
+### View Data And Formatting
+
+- `HydrationSummaryViewData.swift` prepares model output for SwiftUI.
+- `VolumeFormatter.swift` formats volume measurements.
+- `ProgressFormatter.swift` formats progress values.
+- `VolumeCalculation.swift` centralises the internal calculation unit.
+
+This layer keeps formatting and display preparation out of SwiftUI views.
+
+Views should not calculate hydration totals, remaining hydration, contribution values, or progress percentages directly.
+
+### Debug Logging
+
+- `WateredDebug.swift` currently provides the `wateredLog` helper.
+
+Debug logging is used to make app behaviour visible while learning and prototyping.
+
+Logs should describe meaningful state changes and responsibility boundaries, such as navigation changes, display-unit changes, and demo drink additions.
+
+Logs should avoid noisy SwiftUI render tracing from computed properties unless that is intentionally being investigated.
 
 ## SwiftUI View File Structure
 
@@ -45,14 +143,14 @@ SwiftUI views in Watered should tell a clear story from top to bottom.
 
 For parent screen views, prefer this order:
 
-1. State owned by the view
-2. Configuration needed by the view
-3. Appearance/styling helpers used by the view
-4. Derived display data
-5. Top-level view conditions or screen mode selection
-6. Body
-7. User actions
-8. Child view routing or helper view builders
+1. State owned by the view.
+2. Configuration needed by the view.
+3. Appearance or styling helpers used by the view.
+4. Derived display data.
+5. Top-level view conditions or screen mode selection.
+6. Body.
+7. User actions.
+8. Child view routing or helper view builders.
 
 The goal is for a parent view to read like a screen coordinator:
 
@@ -60,16 +158,17 @@ The goal is for a parent view to read like a screen coordinator:
 - what does it need to be configured?
 - what visual appearance does it apply?
 - what display data does it prepare?
-- what mode/state is active?
+- what mode or state is active?
 - what does it render?
 - what can the user do?
 - which child view should be shown?
 
 Child views should be smaller and may use a simpler structure:
 
-1. Input properties
-2. Body
-3. Private helper views or formatting helpers, if needed
+1. Input properties.
+2. Body.
+3. Private helper views or styling helpers, if needed.
+4. Preview.
 
 A child view should usually own its local layout and typography, but it should not own parent screen state, model calculations, or routing decisions.
 
@@ -77,7 +176,10 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 
 ## Current Known Cleanup
 
-- Move sample data out of `ContentView`
-- Decide whether `HydrationSummaryViewData` becomes part of a view model later
-- Review actor-isolation warnings and `await` usage in tests
-- Remove or redesign `WateredDebug`
+- Move temporary drink entries into a dedicated store when persistence is introduced.
+- Move temporary display-unit state into a settings model when settings/persistence are introduced.
+- Replace `TodayDemoDrinkSource` with the real add-drink flow.
+- Establish app-wide colour, typography, and theme tokens.
+- Decide how debug logging should behave in production builds.
+- Review whether `HydrationSummaryViewData` should remain view data or evolve into a fuller view model later.
+- Review actor-isolation warnings and `await` usage as Swift 6 adoption tightens.
