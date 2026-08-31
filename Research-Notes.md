@@ -27,7 +27,7 @@ These assumptions are intentionally practical rather than medically precise. The
 | Spirits | Alcohol formula | 40% default ABV |
 | Other | Unknown | Watered does not guess |
 
-lcoholic drinks do not use a simple water-content ratio. They use the first-pass alcohol formula described later on this page:
+Alcoholic drinks do not use a simple water-content ratio. They use the first-pass alcohol formula described later on this page:
 
 `hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
 
