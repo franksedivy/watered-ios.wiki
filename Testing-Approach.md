@@ -1,6 +1,4 @@
-Watered uses tests to protect model behaviour as the app grows.
-
-The project is being built in small, testable steps.
+Watered uses tests to protect model behaviour as the app grows. The project is being built in small, testable steps.
 
 ## Why Tests Matter Here
 
