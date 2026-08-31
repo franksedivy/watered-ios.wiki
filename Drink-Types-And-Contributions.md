@@ -70,4 +70,4 @@ Current thresholds:
 | 80% and above | Positive |
 | 30% to 79% | Reduced |
 | Below 30% | Negative |
-| Unknown | Unknown |
+| Unknown | Secondary |
