@@ -53,9 +53,13 @@ This is deliberate.
 It does not mean zero.
 
 ### Units
+
 Watered uses Foundation's `Measurement<UnitVolume>` for volume values.
-`LiquidUnit` defines the app-supported units.
+
+`LiquidUnit` defines the app-supported liquid units.
+
 Current units:
+
 ```text
 milliliters
 US fluid ounces
@@ -63,7 +67,35 @@ imperial fluid ounces
 ```
 
 `VolumeCalculation` centralises the internal calculation unit.
+
 Display units are handled separately by `VolumeFormatter`.
+
+This lets Watered calculate hydration consistently while still displaying values in the user's selected unit.
+
+In `0.2`, display-unit switching is surfaced through the temporary Profile sheet.
+
+The selected display unit is passed into `TodayView`, then into `HydrationSummaryViewData`, where model values are formatted for display.
+
+Current flow:
+
+```text
+WateredTabView display unit
+→ TodayView
+→ HydrationSummaryViewData
+→ formatted Today values
+```
+
+The selected unit currently affects the Today display values, including:
+
+- total liquid amount
+- daily goal amount
+- drink breakdown consumed volume text
+
+The selected unit is temporary and non-persistent.
+
+It resets when the app relaunches.
+
+A later settings or persistence milestone should move this into a dedicated settings model.
 
 ## Negative Hydration Contribution
 
