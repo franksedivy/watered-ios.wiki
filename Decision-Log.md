@@ -1,6 +1,7 @@
 This page records important design decisions for Watered.
 
 # Model & Units
+
 ## Build Model-First
 
 Watered is being built model-first. The core hydration logic should work before the UI becomes more polished. This lets the app grow from clear behaviour rather than from visual design alone.
@@ -20,6 +21,21 @@ Current supported display units:
 - milliliters
 - US fluid ounces
 - imperial fluid ounces
+
+## Surface Display Unit Switching Through Profile
+
+Watered now exposes temporary display-unit switching through the Profile sheet.
+
+The selected display unit is owned by `WateredTabView` and passed down to:
+
+- `TodayView`, which uses it to display formatted volume values
+- `ProfileView`, which receives a binding and lets the user change it
+
+This proves the unit-aware model can support multiple display units end to end.
+
+For now, the selected unit is temporary and resets when the app relaunches.
+
+A later settings or persistence milestone should move this into a dedicated settings model.
 
 ## Separate Raw Liquid From Hydration Contribution
 
@@ -59,53 +75,56 @@ This is why `Other` currently has unknown hydration contribution.
 
 ## Alcohol Hydration Modelling
 
-For ticket [#17](https://github.com/franksedivy/watered/issues/17), Watered will model alcohol through hydration contribution rather than simple water content.
+For ticket [#17](https://github.com/franksedivy/watered/issues/17), Watered models alcohol through hydration contribution rather than simple water content.
 
 These decisions are based on the alcohol research captured in [[Research Notes]].
 
 ### Beer And Cider
 
-Beer and cider will be treated the same in the first alcohol model.
+Beer and cider are treated the same in the first alcohol model.
 
-They are both lower-strength, higher-volume alcoholic drinks, so they can use the same alcohol hydration formula with a default ABV.
+They are both lower-strength, higher-volume alcoholic drinks, so they use the same alcohol hydration formula with a default ABV.
 
 Initial default:
-| Type     | ABV % |
-| -------- | ------- |
-| beer     | 5%    |
-| cider     | 5%    |
+
+| Type | ABV % |
+| --- | ---: |
+| beer | 5% |
+| cider | 5% |
 
 ### Wine
 
-Wine will use the same alcohol hydration formula rather than being hard-coded as negative.
+Wine uses the same alcohol hydration formula rather than being hard-coded as negative.
 
 Initial default:
-| Type     | ABV % |
-| -------- | ------- |
-| wine     | 13%    |
+
+| Type | ABV % |
+| --- | ---: |
+| wine | 13% |
 
 This means wine is likely to be negative in common serving sizes, but lighter wines could become positive later once custom ABV is supported.
 
 ### Spirits
 
-Spirits will use the same alcohol hydration formula.
+Spirits use the same alcohol hydration formula.
 
 Initial default:
-| Type     | ABV % |
-| -------- | ------- |
-| spirits     | 40%    |
+
+| Type | ABV % |
+| --- | ---: |
+| spirits | 40% |
 
 This means spirits are negative by default because they have high alcohol concentration and low serving volume.
 
 ### Custom ABV
 
-Custom ABV is out of scope for ticket [#17](https://github.com/franksedivy/watered/issues/17).
+Custom ABV is out of scope for the first alcohol model.
 
 It should be added later, probably once Watered has a proper add-drink flow.
 
 ### App Visibility
 
-For `0.1`, alcohol assumptions live in the Wiki and tests.
+For now, alcohol assumptions live in the Wiki and tests.
 
 Later, Watered should expose these assumptions in the app, likely through educational content or a Learn view.
 
@@ -114,6 +133,7 @@ Longer term, Watered may also support:
 - weekly alcohol consumption summaries
 - monthly alcohol consumption summaries
 - alcohol-free streaks
+- alcohol-free challenges
 
 ## Alcohol Hydration Modelling Status
 
@@ -131,14 +151,48 @@ Alcoholic drinks are no longer forced into a simple water-content ratio.
 
 The first alcohol formula is:
 
-`hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)`
+```text
+hydration contribution = drink volume - ((drink volume multiplied by ABV fraction) multiplied by 10)
+```
 
 This allows alcoholic drinks to have positive, zero, or negative hydration contribution.
 
 # User Interface
-## Current UI structure & data
 
-The temporary demo data can remain temporary, but Today UI components should be named and organised as real app UI that can evolve.
+## Use Named Root Views Instead Of Template Views
+
+Watered no longer uses the starter-style `ContentView` as the app's main view.
+
+`WateredApp` now opens `WateredRootView`, which then hands off to `WateredTabView`.
+
+This makes the app structure easier to understand:
+
+- `WateredApp` starts the app
+- `WateredRootView` is the named root of the Watered interface
+- `WateredTabView` owns top-level app navigation
+
+## Use Native TabView As The Navigation Foundation
+
+Watered uses SwiftUI's native `TabView` for top-level navigation.
+
+The current tabs are:
+
+- Today
+- Learn
+
+Using the native `TabView` keeps the app closer to Apple's platform conventions and avoids maintaining a custom tab bar before there is a clear product reason to do so.
+
+## Keep The Add Drink Action Separate From Navigation Tabs
+
+The add-drink action is visually near the tab bar, but it is not itself a navigation tab.
+
+Watered keeps it as a separate action button because it opens an Add Drink sheet rather than switching to a persistent app section.
+
+This is an intentional custom UI exception.
+
+The native `TabView` remains responsible for app navigation.
+
+The separate add-drink action is responsible for starting the add-drink flow.
 
 ## Parent Views Coordinate, Child Views Present
 
@@ -146,6 +200,41 @@ Parent screen views should own state, configuration, derived display data, state
 
 Child views should own their local layout and typography.
 
+For the current UI:
+
+- `WateredTabView` owns temporary app-level state and routing.
+- `TodayView` coordinates the Today screen.
+- Today state views present specific Today states.
+- Shared Today views present reusable display pieces.
+
+## Treat Temporary UI As Real Structure
+
+Some 0.2 functionality is temporary, such as random demo drinks and non-persistent display-unit selection.
+
+Even so, the UI code should be named, separated, and organised as real app UI that can evolve.
+
+Temporary behaviour should not mean disposable structure.
+
 ## Separate Today Appearance From TodayView
 
-TodayAppearance owns parent-level Today styling values such as gradients, screen padding, bottom bar padding, and shared control tint.
+`TodayAppearance` owns parent-level Today styling values such as gradients and screen padding.
+
+This keeps `TodayView` focused on screen coordination instead of collecting styling constants inline.
+
+Longer term, Watered still needs app-wide colour, typography, and theme tokens.
+
+## Keep Debug Logging At Meaningful Boundaries
+
+Watered uses `wateredLog` while learning and prototyping.
+
+Debug logs should describe meaningful state changes or handoffs between responsibilities, such as:
+
+- selected tab changes
+- add-drink flow opened
+- demo drink added
+- profile opened
+- display unit changed
+
+Avoid logging inside SwiftUI computed properties that are read during rendering unless investigating render behaviour specifically.
+
+SwiftUI may evaluate computed properties multiple times, which can make logs noisy and misleading.
