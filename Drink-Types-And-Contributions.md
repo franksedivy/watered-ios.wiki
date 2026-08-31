@@ -27,3 +27,47 @@ Example:
 - `330 ml` beer at `5%` ABV contributes `165 ml`
 - `150 ml` wine at `13%` ABV contributes `-45 ml`
 - `25 ml` spirits at `40%` ABV contributes `-75 ml`
+
+## Hydration Impact Display
+
+Watered now shows each drink breakdown row with a hydration impact percentage.
+
+This percentage compares the drink type's estimated hydration contribution against the raw liquid amount consumed for that drink type.
+
+Example:
+
+```text
+water consumed = 300 ml
+water hydration contribution = 300 ml
+hydration impact = 100%
+```
+
+```text
+beer consumed = 330 ml
+beer hydration contribution = 165 ml
+hydration impact = 50%
+```
+
+```text
+spirits consumed = 50 ml
+spirits hydration contribution = -150 ml
+hydration impact = -300%
+```
+
+Hydration impact is also assigned a semantic style for the UI:
+
+| Style | Meaning |
+| --- | --- |
+| Positive | Full or near-full hydration contribution |
+| Reduced | Some hydration contribution, but meaningfully reduced |
+| Negative | Net negative hydration contribution |
+| Unknown | Watered cannot calculate the contribution responsibly |
+
+Current thresholds:
+
+| Hydration Impact | Style |
+| ---: | --- |
+| 80% and above | Positive |
+| 30% to 79% | Reduced |
+| Below 30% | Negative |
+| Unknown | Unknown |
