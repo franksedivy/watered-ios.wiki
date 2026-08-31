@@ -232,7 +232,6 @@ With the current default of 13% ABV, normal servings are likely to produce a neg
 - Should alcohol affect hydration progress immediately, or should the app eventually model timing?
 - Should alcohol be included in `DrinkType`, or represented through a richer drink model later?
 - How should mixed alcoholic drinks be represented when the mixer may contribute meaningful fluid?
-- Should alcohol affect hydration progress immediately, or should Watered eventually model timing?
 - Should alcohol have a separate warning or insight layer distinct from hydration contribution?
 - How should the UI communicate negative hydration contribution without sounding judgemental?
 - Should Watered visually distinguish positive, reduced, unknown, and negative hydration contribution?
