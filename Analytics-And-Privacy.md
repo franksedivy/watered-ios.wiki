@@ -20,13 +20,9 @@ Analytics should help make the product better. It should not try to build a deta
 
 ## Current Decision
 
-As of 2026-09-04, Watered should not add a production analytics SDK in `0.3`.
+Watered currently does not have production analytics SDK in `0.3`. For `0.3`, the app will continue using Apple-native debug logging for local development visibility.
 
-For `0.3`, the app should continue using Apple-native debug logging for local development visibility.
-
-Production analytics should begin in `0.4` only after Watered has a clearer app state or store boundary for drink logging and settings.
-
-Provider selection remains open.
+Production analytics will begin in `0.4` only after Watered has a clearer app state or store boundary for drink logging and settings.
 
 ## Debug Logging Is Not Analytics
 
