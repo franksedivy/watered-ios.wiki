@@ -4,9 +4,7 @@ It is a product and architecture note, not an implementation guide for a specifi
 
 ## Product Stance
 
-Watered is not a data mine.
-
-The app should be as private as reasonably possible while still helping us understand whether the product is working for people.
+Watered is not a data mine. The app should be as private as reasonably possible while still helping us understand whether the product is working for people.
 
 The goal of analytics is to answer product questions such as:
 
