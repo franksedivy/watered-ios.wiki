@@ -11,9 +11,9 @@ This is the raw amount of liquid consumed.
 
 If the user drinks `1 L` of juice, total liquid volume is still `1 L`.
 
-### Total Water Volume
+### Total Hydration Volume
 
-`totalWaterVolume`
+`totalHydrationVolume`
 
 This is the estimated hydration contribution from the drinks logged so far.
 
@@ -72,30 +72,55 @@ Display units are handled separately by `VolumeFormatter`.
 
 This lets Watered calculate hydration consistently while still displaying values in the user's selected unit.
 
-In `0.2`, display-unit switching is surfaced through the temporary Profile sheet.
+Display-unit switching is currently surfaced through the temporary Profile sheet.
 
 The selected display unit is passed into `TodayView`, then into `HydrationSummaryViewData`, where model values are formatted for display.
+
+The selected display unit is also passed into `AddDrinkView`, where it controls the predefined volume options shown in the Add Drink picker.
 
 Current flow:
 
 ```text
 WateredTabView display unit
-→ TodayView
-→ HydrationSummaryViewData
-→ formatted Today values
+-> TodayView
+-> HydrationSummaryViewData
+-> formatted Today values
+
+WateredTabView display unit
+-> AddDrinkView
+-> predefined Add Drink volume options
 ```
 
-The selected unit currently affects the Today display values, including:
+The selected unit currently affects:
 
 - total liquid amount
 - daily goal amount
 - drink breakdown consumed volume text
+- Add Drink volume picker options
 
 The selected unit is temporary and non-persistent.
 
 It resets when the app relaunches.
 
 A later settings or persistence milestone should move this into a dedicated settings model.
+
+## Add Drink Entry Creation
+
+The 0.3 Add Drink flow creates real `DrinkEntry` values from UI selections.
+
+The normal form path uses `AddDrinkDraft`:
+
+```text
+selected drink type
+selected volume value
+selected display unit
+-> AddDrinkDraft
+-> DrinkEntry
+```
+
+Recent-drink shortcuts use `RecentDrinkOption`, which carries enough structured data to create a `DrinkEntry` directly.
+
+Both paths feed the same hydration model after submission. The Add Drink UI decides what the user selected, but the model still owns drink amounts, units, and hydration contribution rules.
 
 ## Negative Hydration Contribution
 

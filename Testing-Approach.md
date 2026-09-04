@@ -26,6 +26,12 @@ Tests each drink type's hydration contribution assumption.
 
 Tests that one logged drink stores type, amount, date, and estimated hydration contribution.
 
+### AddDrinkDraft
+
+Tests that selected Add Drink form values can be converted into a real `DrinkEntry`.
+
+This keeps the conversion from UI state to model data outside SwiftUI.
+
 ### HydrationTracker
 
 Tests the core calculations:
@@ -68,9 +74,9 @@ This includes:
 - hydration impact percentages
 - hydration impact styles
 
-### Today UI Smoke Tests
+### Today And Add Drink UI Smoke Tests
 
-Watered now has lightweight UI tests for the 0.2 Today screen.
+Watered has lightweight UI tests for the Today screen and the first Add Drink flow.
 
 These tests are intentionally smoke-level.
 
@@ -78,9 +84,11 @@ They verify that:
 
 - the app launches into Today
 - the add-drink action exists
-- tapping the add-drink action opens the temporary Add Drink sheet
-- tapping the temporary Add Demo Drink button updates Today
-- adding several demo drinks keeps the Today flow usable
+- tapping the add-drink action opens the Add Drink sheet
+- submitting the default Add Drink form updates Today
+- selecting a different predefined volume updates the submitted amount
+- adding several drinks keeps the Today flow usable
+- tapping a recent-drink shortcut submits directly and closes the sheet
 
 These tests use accessibility identifiers rather than visual layout assertions.
 
@@ -88,7 +96,9 @@ Current identifiers include:
 
 - `todayScreen`
 - `addDrinkActionButton`
-- `addDemoDrinkButton`
+- `addDrinkSubmitButton`
+- `addDrinkVolumePicker`
+- `addDrinkRecentsScrollView`
 - `todayTotalAmountText`
 
 The smoke tests should not assert:
@@ -96,11 +106,11 @@ The smoke tests should not assert:
 - exact colours
 - exact typography
 - exact layout
-- exact random drink generated
-- exact hydration totals after random demo drinks
+- exact recent-drink labels while recent data is still placeholder-based
+- exact hydration totals beyond the behaviour being tested
 - screenshots
 
-`WateredUITestsLaunchTests.swift` is still the original Xcode launch screenshot template and is not part of the active 0.2 smoke-test coverage.
+`WateredUITestsLaunchTests.swift` is still the original Xcode launch screenshot template and is not part of the active smoke-test coverage.
 
 ## Alcohol Model Tests
 

@@ -6,12 +6,16 @@ Watered currently flows like this:
 
 1. `WateredApp` starts the SwiftUI app.
 2. `WateredRootView` provides the named root view for the app.
-3. `WateredTabView` owns the temporary `0.2` app-level state.
+3. `WateredTabView` owns the native tab navigation, sheet routing, and temporary app-level state.
 4. `TodayView` receives entries and display unit as input.
-5. `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
-6. `HydrationSnapshot` captures that calculated state at one point in time.
-7. `HydrationSummaryViewData` converts the snapshot into display-ready strings, progress values, and breakdown rows.
-8. Today state views display those prepared values.
+5. The floating add action opens `AddDrinkView` as a bottom sheet.
+6. `AddDrinkView` collects a drink type and predefined volume, or submits a recent-drink shortcut.
+7. `AddDrinkDraft` and `RecentDrinkOption` convert UI selections into real `DrinkEntry` values.
+8. `WateredTabView` appends submitted entries to temporary in-memory state and closes the sheet.
+9. `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
+10. `HydrationSnapshot` captures that calculated state at one point in time.
+11. `HydrationSummaryViewData` converts the snapshot into display-ready strings, progress values, and breakdown rows.
+12. Today state views display those prepared values.
 
 The current guiding principle remains:
 
@@ -32,19 +36,21 @@ The current guiding principle remains:
 ### Top-Level App Navigation
 
 - `WateredTabView.swift` owns the native `TabView`.
-- `WateredTabView.swift` owns temporary app-level state for the 0.2 milestone.
+- `WateredTabView.swift` owns temporary app-level state for the current Add Drink milestone.
 
 Current temporary state includes:
 
 - selected tab
-- logged demo drink entries
+- logged drink entries
 - Add Drink sheet visibility
 - Profile sheet visibility
 - selected display unit
 
-This state lives above Today and Profile because both screens need access to parts of it.
+This state lives above Today, Add Drink, and Profile because those screens need access to shared app-level values.
 
 Today needs the drink entries and selected display unit.
+
+Add Drink needs the selected display unit so its predefined volume options match the user's current unit preference.
 
 Profile needs to update the selected display unit.
 
@@ -54,7 +60,7 @@ Later, this temporary state should move into a dedicated store or settings layer
 
 - `TodayView.swift` coordinates the Today screen.
 - It receives drink entries and selected display unit from `WateredTabView`.
-- It owns the temporary daily goal used for the 0.2 milestone.
+- It owns the temporary daily goal used while persistence and settings are still out of scope.
 - It builds the tracker and summary view data.
 - It chooses which Today screen state should be displayed.
 
@@ -87,21 +93,31 @@ This keeps `TodayView` focused on coordination rather than layout details.
 
 Profile can change the unit, but it does not own the unit state.
 
-This is temporary 0.2 behaviour. A later settings milestone should move display preferences into a dedicated settings model.
+This is temporary behaviour. A later settings milestone should move display preferences into a dedicated settings model.
 
 ### Add Drink
 
 - `AddDrinkActionButton.swift` shows the prominent add-drink action near the tab bar.
-- `AddDrinkView.swift` shows the temporary Add Drink sheet.
-- `TodayDemoDrinkSource.swift` provides temporary random demo drinks.
+- `AddDrinkView.swift` shows the first real Add Drink sheet.
+- `AddDrinkPillRow.swift` provides the shared horizontally scrolling pill row used by recent drinks and drink types.
+- `AddDrinkDraft.swift` converts selected form values into a `DrinkEntry`.
+- `RecentDrinkOption.swift` represents complete recent-drink shortcuts that can submit directly.
 
-The current Add Drink flow is still a prototype.
+The current Add Drink flow is intentionally still small, but it now creates real app model data.
 
 Tapping the floating add button opens the Add Drink sheet.
 
-Tapping the temporary Add Demo Drink button creates a random demo entry, closes the sheet, and returns the user to Today.
+The sheet currently supports:
 
-The real add-drink flow belongs to a later milestone.
+- selecting a drink type
+- selecting a predefined volume in the active display unit
+- submitting with the checkmark action
+- tapping a recent-drink shortcut to submit immediately
+- closing the sheet after a drink entry is added
+
+Recent drinks are still placeholder data. They are structured as `RecentDrinkOption` values so they can later become persistence-backed without changing the basic view shape.
+
+The change-time affordance, full drink catalogue, custom volume entry, and Add Drink settings/configuration screen remain future work.
 
 ### Model
 
@@ -113,6 +129,8 @@ The real add-drink flow belongs to a later milestone.
 - `HydrationGoal.swift` represents the daily hydration target.
 - `HydrationTracker.swift` performs the core calculations.
 - `HydrationSnapshot.swift` captures calculated state for the UI layer.
+- `AddDrinkDraft.swift` represents Add Drink form selections before they become a logged drink.
+- `RecentDrinkOption.swift` represents a complete recent-drink shortcut.
 
 The model uses `Measurement<UnitVolume>` so Watered can rely on Foundation for unit-aware volume values.
 
@@ -133,7 +151,7 @@ Views should not calculate hydration totals, remaining hydration, contribution v
 
 Debug logging is used to make app behaviour visible while learning and prototyping.
 
-Logs should describe meaningful state changes and responsibility boundaries, such as navigation changes, display-unit changes, and demo drink additions.
+Logs should describe meaningful state changes and responsibility boundaries, such as navigation changes, display-unit changes, Add Drink opening, form submission, recent-drink submission, and entries being added to app state.
 
 Logs should avoid noisy SwiftUI render tracing from computed properties unless that is intentionally being investigated.
 
@@ -178,7 +196,10 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 
 - Move temporary drink entries into a dedicated store when persistence is introduced.
 - Move temporary display-unit state into a settings model when settings/persistence are introduced.
-- Replace `TodayDemoDrinkSource` with the real add-drink flow.
+- Replace placeholder recent-drink options with persistence-backed recent drinks.
+- Add real change-time/date selection to Add Drink.
+- Add the real drink catalogue destination for choosing from all drink types.
+- Decide whether custom volume entry is needed beyond predefined values.
 - Establish app-wide colour, typography, and theme tokens.
 - Decide how debug logging should behave in production builds.
 - Review whether `HydrationSummaryViewData` should remain view data or evolve into a fuller view model later.

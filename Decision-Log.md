@@ -30,6 +30,7 @@ The selected display unit is owned by `WateredTabView` and passed down to:
 
 - `TodayView`, which uses it to display formatted volume values
 - `ProfileView`, which receives a binding and lets the user change it
+- `AddDrinkView`, which uses it to choose the first-pass predefined volume options
 
 This proves the unit-aware model can support multiple display units end to end.
 
@@ -194,6 +195,37 @@ The native `TabView` remains responsible for app navigation.
 
 The separate add-drink action is responsible for starting the add-drink flow.
 
+## Convert Add Drink Form State Through AddDrinkDraft
+
+The 0.3 Add Drink flow creates real `DrinkEntry` values instead of temporary random demo drinks.
+
+Watered uses `AddDrinkDraft` as the small boundary between SwiftUI form state and model data.
+
+This means:
+
+- `AddDrinkView` owns temporary UI selections, such as selected drink type and selected volume
+- `AddDrinkDraft` knows how to turn those selections into a `DrinkEntry`
+- `WateredTabView` receives completed entries and appends them to temporary in-memory state
+
+This keeps the view focused on interaction and keeps model creation out of the SwiftUI body.
+
+## Represent Recent Drinks As Structured Shortcuts
+
+Recent-drink pills are complete shortcuts rather than partial form controls.
+
+Watered represents them with `RecentDrinkOption` values instead of plain strings.
+
+Each option carries:
+
+- drink type
+- volume value
+- display unit
+- generated display label
+
+This allows a recent-drink pill to submit directly through the same `DrinkEntry` path as the normal Add Drink form.
+
+The current recent drinks are still placeholder data. Persistence-backed recent history belongs to a later milestone.
+
 ## Parent Views Coordinate, Child Views Present
 
 Parent screen views should own state, configuration, derived display data, state selection, body composition, actions, and routing.
@@ -209,11 +241,13 @@ For the current UI:
 
 ## Treat Temporary UI As Real Structure
 
-Some 0.2 functionality is temporary, such as random demo drinks and non-persistent display-unit selection.
+Some early functionality is temporary, such as non-persistent display-unit selection, placeholder recent drinks, and in-memory entries.
 
 Even so, the UI code should be named, separated, and organised as real app UI that can evolve.
 
 Temporary behaviour should not mean disposable structure.
+
+In 0.3, random demo drinks have been replaced by the first real Add Drink flow. Some Add Drink affordances remain placeholders, including change time, all-drinks catalogue navigation, and configuration/settings.
 
 ## Separate Today Appearance From TodayView
 
@@ -231,7 +265,9 @@ Debug logs should describe meaningful state changes or handoffs between responsi
 
 - selected tab changes
 - add-drink flow opened
-- demo drink added
+- Add Drink form submitted
+- recent drink submitted
+- drink entry added
 - profile opened
 - display unit changed
 
