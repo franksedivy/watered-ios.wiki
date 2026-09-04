@@ -155,6 +155,23 @@ Logs should describe meaningful state changes and responsibility boundaries, suc
 
 Logs should avoid noisy SwiftUI render tracing from computed properties unless that is intentionally being investigated.
 
+### Analytics
+
+Watered does not currently ship production analytics.
+
+Analytics is documented separately in [[Analytics And Privacy]] because it has product, privacy, App Store, and architecture implications.
+
+The current direction is to introduce an app-owned analytics boundary in `0.4` before selecting a provider or adding an SDK.
+
+Analytics should not be emitted directly from model computed properties, formatting helpers, or vendor SDK calls inside views.
+
+The expected future shape is:
+
+1. App or store actions decide that a product event happened.
+2. A Watered-owned analytics client receives a typed event.
+3. A no-op or debug implementation handles the event during development.
+4. A future provider adapter can be added after the event model and privacy rules are agreed.
+
 ## SwiftUI View File Structure
 
 SwiftUI views in Watered should tell a clear story from top to bottom.

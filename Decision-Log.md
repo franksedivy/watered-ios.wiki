@@ -274,3 +274,32 @@ Debug logs should describe meaningful state changes or handoffs between responsi
 Avoid logging inside SwiftUI computed properties that are read during rendering unless investigating render behaviour specifically.
 
 SwiftUI may evaluate computed properties multiple times, which can make logs noisy and misleading.
+
+# Analytics & Privacy
+
+## Keep Watered Analytics Private By Default
+
+Watered should not behave like a data mine.
+
+Analytics should help answer whether the product is working, whether key flows are successful, and whether people are reaching the core hydration outcome.
+
+It should not collect more data than needed, reconstruct personal drink histories, or build detailed user profiles.
+
+This direction is documented in [[Analytics And Privacy]].
+
+## Add An Analytics Boundary Before Adding A Provider
+
+Watered should not add a production analytics SDK in `0.3`.
+
+The next step is to introduce a small app-owned analytics boundary in `0.4`, after or alongside the state/store work.
+
+Provider selection remains open. The shortlisted directions are:
+
+- Apple App Store Connect Analytics as a baseline
+- TelemetryDeck
+- Aptabase
+- a later custom aggregate backend for public website stats
+
+PostHog and Firebase are not preferred for the first implementation because they are likely broader than Watered needs right now.
+
+Views and model objects should not depend directly on a provider SDK.

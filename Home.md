@@ -20,6 +20,7 @@ This includes:
 - [[Architecture Overview]]
 - [[Hydration Model]]
 - [[Drink Types And Contributions]]
+- [[Analytics And Privacy]]
 - [[Research Notes]]
 - [[Testing Approach]]
 - [[Decision Log]]
