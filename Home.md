@@ -4,22 +4,23 @@ Watered is an iOS hydration tracker built as a Swift and SwiftUI learning projec
 
 ## Current Focus
 
-The current milestone is `0.3 Add Drink Flow`, which turns Watered from a read-only Today prototype into an app that can create real drink entries from the UI.
+The current milestone is `0.4 Persistence`, which moves Watered from temporary in-memory state to locally persisted app-owned data.
 
 This includes:
 
-* opening Add Drink from the floating add action
-* selecting a drink type
-* selecting a predefined volume in the active display unit
-* submitting the selected drink into Today
-* using recent-drink shortcuts for direct submission
-* keeping temporary state in memory until persistence is introduced
+* saving logged drink entries locally
+* restoring drink entries after app restart
+* persisting display unit and hydration goal settings
+* deriving recent drinks from saved history
+* shaping data for future iCloud sync and HealthKit integration
+* defining the first privacy-aware analytics boundary
 
 ## Wiki Pages
 
 - [[Architecture Overview]]
 - [[Hydration Model]]
 - [[Drink Types And Contributions]]
+- [[Persistence]]
 - [[Analytics And Privacy]]
 - [[Research Notes]]
 - [[Testing Approach]]
