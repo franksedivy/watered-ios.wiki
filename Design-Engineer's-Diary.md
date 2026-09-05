@@ -164,6 +164,8 @@ Custom UI can still win. It just doesn’t need to win by default.
 
 Despite all the refactoring, backing out and occasional swearing, Today became a real screen. It could show drinks and progress, handle different states, respond to the number of drinks logged and, perhaps most satisfyingly, it ran on my actual iPhone.
 
-Interface work in SwiftUI turned out to be a whole new bag of challenges, but the week ultimately came down to a few things: knowing when a visual detail is worth fighting for, knowing when the code structure is telling you to stop, knowing when the platform should lead, and knowing when to commit before you lose half a day of work to your own enthusiasm.
+***
 
-It wasn’t quite the week of UI progress I imagined going into it, but I suspect it was a more useful one.
+**Interface work in SwiftUI turned out to be a whole new bag of challenges, but the week ultimately came down to a few things: knowing when a visual detail is worth fighting for, knowing when the code structure is telling you to stop, knowing when the platform should lead, and knowing when to commit before you lose half a day of work to your own enthusiasm.**
+
+**It wasn’t quite the week of progress I imagined going into it, but I suspect it was a more useful one.**
