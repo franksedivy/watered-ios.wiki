@@ -109,3 +109,61 @@ Those are design questions, but I’m beginning to encounter them inside the wor
 But that’s part of what I’m learning. The prototype can be temporary without the thinking around it being disposable.
 
 Two weeks in, Watered has gone from an empty Xcode project to a tested hydration engine with its first interface beginning to emerge. There still isn’t much of an app to look at. For once, I’m quite happy about that.
+
+# Week 3 — The AI / UI strikes back and I refactor, refactor … and refactor
+
+Week 3 hit _hard_. Codex doesn’t have much sympathy for keeping things simple and well organised (despite me telling it a few times), and adding SwiftUI into the mix didn’t exactly help. There seem to be 100 different ways to skin a cat and Codex is quite happy to explore most of them, so rework, refactoring and manual tweaking took up most of the week. Thank god for years of CSS, the language felt vaguely familiar, but boy is its version of the “box model” a different beast.
+
+Things did start on a pretty exciting note, though. Seeing the barebones UI finally working and talking to the model, pressing something and watching the actual product respond on screen, was a massive win moment. After two weeks spent mostly underneath the interface, it suddenly started to feel real and, more importantly, actually doable.
+
+![Uploading Simulator Screen Recording - iPhone 17 - 2026-08-24 at 11.21.03.gif…]()
+
+## First lesson of the week: temporary doesn’t mean disposable
+
+UI needs architecture. That was true back in my front-end engineering days and, turns out, it’s still true today. Possibly even more so in SwiftUI, where views can very quickly become a dense mixture of state, logic, helpers, formatting and layout.
+
+This is where things started to go wrong rather quickly. We were building a prototype, so the agent treated much of the code as disposable. Despite the principles we’d established at project level, I eventually found myself staring at a 600+ line view containing a hodge-podge of responsibilities that was increasingly difficult to navigate, let alone explain. That was probably the clearest lesson from 0.2: temporary behaviour does not mean disposable structure.
+
+Most of it went down the drain. What followed was a fairly brutal refactor: restructuring the project, deciding how views should be split, pulling responsibilities into individual files and establishing much clearer rules around what belongs where.
+
+The refactor felt like a massive setback at first. You’re technically not moving forward; you’re dumping hours of effort only to do the same thing again, hopefully better. But I think that’s slightly the wrong way to look at it. I couldn’t really have known what the right structure was until I’d built enough of the wrong one to understand the problem. Refactoring became less about redoing the work and more about reaching the point where I finally understood the thing well enough to structure it properly.
+
+And, importantly, the result made everything afterwards substantially easier to reason about.
+
+```
+State. Configuration. Derived data. Screen mode. Body. Actions.
+```
+
+## Second lesson of the week: not every detail deserves the fight — yet
+
+It’s the little things that we designers do that can be so damn hard to pull off as an engineer. We insist on them because collectively they make the whole thing feel cleaner and more considered, but from the other side of the fence there can be some solid hair pulling involved.
+
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/5fbcddad-116d-4a0a-877c-f8ba9b9d1fa7" />
+
+I have a tendency to (over)use the golden ratio when scaling units, especially around prominent or leading figures. It’s always looked tidier to my eye and easier to read. Anyway, not a big deal, I thought. Straightforward formula. But separating the units from their values in the model resulted in an explosion of complexity, half a day of frustration and ultimately backing out, dumping the code and letting it be.
+
+There was a useful bit of pragmatism hiding in that failure. My designer brain says that if a detail matters, we should get it right. Engineering adds another question: does it matter enough right now to justify the complexity it introduces into the system?
+
+Sometimes the answer is simply no. That doesn’t mean giving up on craft or accepting something mediocre. I’m beginning to think craft also means understanding the cost and timing of a decision — knowing which details are worth fighting for now and which are better left until the surrounding system is ready for them.
+
+This one wasn’t. And return we shall.
+
+## Third lesson of the week: use the platform until it gives you a reason not to
+
+Told you, this was a rough ride. Why not break the rule of two in my third week and come up with a third lesson?
+
+Tab bars, buttons, glass effects, status bar colours and all those little iOS behaviours that look completely effortless in Apple’s own apps became another source of fun. I’ve always liked building on top of the default, fitting in before standing out, but even slight customisation comes with a bill. This week it sometimes felt like the more subtle the customisation, the bigger the bill.
+
+The most useful direction ended up being the least glamorous one: fall back to native SwiftUI and iOS patterns first. Use the default TabView. Use sheets. Use native controls. Then deviate when the product gives you a good enough reason to.
+
+I used to think of native components largely as an implementation shortcut, but I’m beginning to see them slightly differently through this process. The platform itself is another material. It comes with behaviours, conventions and constraints that should be allowed to influence the design, just as the model started influencing the interface last week. Rather than designing something in isolation and then wrestling SwiftUI into reproducing it, there is something much more interesting in letting iOS have a voice in what the product becomes.
+
+Custom UI can still win. It just doesn’t need to win by default.
+
+## The real win this week
+
+Despite all the refactoring, backing out and occasional swearing, Today became a real screen. It could show drinks and progress, handle different states, respond to the number of drinks logged and, perhaps most satisfyingly, it ran on my actual iPhone.
+
+Interface work in SwiftUI turned out to be a whole new bag of challenges, but the week ultimately came down to a few things: knowing when a visual detail is worth fighting for, knowing when the code structure is telling you to stop, knowing when the platform should lead, and knowing when to commit before you lose half a day of work to your own enthusiasm.
+
+It wasn’t quite the week of UI progress I imagined going into it, but I suspect it was a more useful one.
