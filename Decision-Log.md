@@ -275,6 +275,45 @@ Avoid logging inside SwiftUI computed properties that are read during rendering 
 
 SwiftUI may evaluate computed properties multiple times, which can make logs noisy and misleading.
 
+# Persistence & Sync
+
+## Use SwiftData For Drink Entries In 0.4
+
+Watered will use SwiftData for drink entry persistence in `0.4`.
+
+The first implementation should be local-only, but the data model should be shaped with future CloudKit sync in mind.
+
+This means the persisted drink entry model should avoid throwaway assumptions and should consider:
+
+- stable entry identity
+- logged-at date
+- creation timestamp
+- update timestamp, if needed
+- source metadata, such as manual entry now and future HealthKit import later
+- simple mapping back into the existing hydration model
+
+SwiftData is the preferred direction because it is Apple-native, modern, Swift-friendly, and gives Watered a clearer path toward future iCloud sync than hand-written JSON files or direct SQLite.
+
+Core Data remains the more mature persistence option, especially for long-lived CloudKit-backed apps, but it is heavier than Watered needs for the first persistence milestone.
+
+## Keep HealthKit As An Integration, Not The Primary Store
+
+HealthKit should not be Watered's primary source of persisted app state.
+
+Watered should own its drink entries, settings, recents, and app-specific metadata. HealthKit should be treated as a future integration that can read, write, or reconcile health samples through a clear boundary.
+
+This keeps Watered usable even when HealthKit permissions are unavailable, limited, or changed by the user.
+
+## Persist Settings Locally First, Keep Them Sync-Ready
+
+Display unit selection and other lightweight profile preferences should become persistent in `0.4`.
+
+For the first implementation, local settings storage is acceptable. The selected display unit should survive app relaunches before Watered tackles sync.
+
+Longer term, settings should be treated as sync-worthy user preferences.
+
+If settings remain very small, iCloud key-value storage may be a good future fit. If settings grow into a broader hydration profile, such as units, daily goal, reminders, and preferences, they should likely move into a small SwiftData model and sync alongside drink entries.
+
 # Analytics & Privacy
 
 ## Keep Watered Analytics Private By Default
