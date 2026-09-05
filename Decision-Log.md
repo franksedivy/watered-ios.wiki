@@ -289,7 +289,7 @@ This means the persisted drink entry model should avoid throwaway assumptions an
 - logged-at date
 - creation timestamp
 - update timestamp, if needed
-- source metadata, such as manual entry now and future HealthKit import later
+- source metadata, such as manual entry now and possible import later
 - simple mapping back into the existing hydration model
 
 SwiftData is the preferred direction because it is Apple-native, modern, Swift-friendly, and gives Watered a clearer path toward future iCloud sync than hand-written JSON files or direct SQLite.
@@ -300,7 +300,11 @@ Core Data remains the more mature persistence option, especially for long-lived 
 
 HealthKit should not be Watered's primary source of persisted app state.
 
-Watered should own its drink entries, settings, recents, and app-specific metadata. HealthKit should be treated as a future integration that can read, write, or reconcile health samples through a clear boundary.
+Watered should own its drink entries, settings, recents, and app-specific metadata.
+
+The first HealthKit integration should be export-only. Watered may later send hydration-relevant manual entries to HealthKit, but it should not retrieve or import HealthKit data in the first HealthKit milestone.
+
+HealthKit import may be supported later, but only as a deliberate product decision.
 
 This keeps Watered usable even when HealthKit permissions are unavailable, limited, or changed by the user.
 

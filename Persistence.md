@@ -70,7 +70,11 @@ Watered should own:
 - app-specific metadata
 - analytics boundaries
 
-HealthKit can later become a source or destination for hydration-related samples, but Watered should remain usable when HealthKit access is unavailable, limited, or revoked.
+The first HealthKit integration should be export-only. Watered may later send hydration-relevant manual entries to HealthKit, but it should not retrieve or import HealthKit data in the first HealthKit milestone.
+
+Watered may support HealthKit import later, but that should be a deliberate product decision rather than a persistence assumption.
+
+This keeps Watered usable when HealthKit access is unavailable, limited, or revoked.
 
 ## First Persistent Drink Entry Shape
 
@@ -99,9 +103,13 @@ manual
 Future source values may include:
 
 ```text
-healthKit
 imported
+healthKitImport
 ```
+
+`source` describes where the Watered entry came from.
+
+For the first HealthKit direction, a manually logged drink exported to HealthKit would still have `source: manual`. HealthKit export state is a separate concern from entry provenance and may later need its own metadata, such as a HealthKit sample identifier or export timestamp.
 
 The persistent model should map cleanly back to:
 
@@ -159,13 +167,43 @@ For tiny settings, iCloud key-value storage may be enough later.
 
 If settings grow into a broader hydration profile, they should likely live in SwiftData and sync alongside drink entries.
 
+## HealthKit Mapping Assumptions
+
+HealthKit integration is out of scope for `0.4`, but the persisted drink shape should leave a clear path for future export.
+
+Initial HealthKit direction:
+
+- Watered sends data to HealthKit before it tries to retrieve data from HealthKit.
+- Watered remains the source of truth for manually logged drinks.
+- HealthKit import is future scope and may never be a core use case.
+- Export status should be separate from `source`.
+
+Likely future mapping:
+
+- `loggedAt` maps to the HealthKit sample date.
+- `amount` maps to a HealthKit volume quantity when the drink is appropriate to export.
+- `source` remains `manual` for app-created entries, even after export.
+
+Not every Watered drink should be assumed to map cleanly to HealthKit water intake.
+
+Water and other non-alcoholic drinks may be reasonable export candidates depending on the final HealthKit interpretation. Alcoholic drinks and unknown-contribution drinks may need separate treatment or may remain Watered-only.
+
+Future HealthKit export may need additional metadata, such as:
+
+- HealthKit sample identifier
+- export timestamp
+- export status
+- last export error, if export can fail
+
+Those fields should not be added in `0.4` unless the persistence implementation clearly needs them before the HealthKit milestone.
+
 ## Out Of Scope For 0.4
 
 `0.4` does not include:
 
 - iCloud sync implementation
 - CloudKit container setup
-- HealthKit read/write integration
+- HealthKit export/import integration
 - multi-device conflict resolution
 - full drink history UI
 - edit/delete drink history
@@ -175,7 +213,7 @@ If settings grow into a broader hydration profile, they should likely live in Sw
 ## Open Questions
 
 - Should settings use `UserDefaults` first, or move straight into SwiftData?
-- Should `source` be a string, enum-backed string, or a dedicated type?
 - Does `updatedAt` need to exist before edit/delete behaviour exists?
 - Should deleted entries later use hard delete, soft delete, or tombstones for sync?
 - Should daily goal changes be versioned historically, or is a single current setting enough for now?
+- Should HealthKit export metadata live on the persisted drink entry or in a separate export record?
