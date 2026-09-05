@@ -138,7 +138,7 @@ State. Configuration. Derived data. Screen mode. Body. Actions.
 
 It’s the little things that we designers do that can be so damn hard to pull off as an engineer. We insist on them because collectively they make the whole thing feel cleaner and more considered, but from the other side of the fence there can be some solid hair pulling involved.
 
-<img width="100%" alt="image" src="https://github.com/user-attachments/assets/5fbcddad-116d-4a0a-877c-f8ba9b9d1fa7" />
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/5fbcddad-116d-4a0a-877c-f8ba9b9d1fa7" align="center" />
 
 I have a tendency to (over)use the golden ratio when scaling units, especially around prominent or leading figures. It’s always looked tidier to my eye and easier to read. Anyway, not a big deal, I thought. Straightforward formula. But separating the units from their values in the model resulted in an explosion of complexity, half a day of frustration and ultimately backing out, dumping the code and letting it be.
 
