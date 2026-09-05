@@ -116,7 +116,7 @@ Week 3 hit _hard_. Codex doesn’t have much sympathy for keeping things simple 
 
 Things did start on a pretty exciting note, though. Seeing the barebones UI finally working and talking to the model, pressing something and watching the actual product respond on screen, was a massive win moment. After two weeks spent mostly underneath the interface, it suddenly started to feel real and, more importantly, actually doable.
 
-<img width="320" alt="Simulator Screen Recording - iPhone 17 - 2026-08-24 at 11 21 03" src="https://github.com/user-attachments/assets/f616914d-c150-41da-a582-bf2afeb58a58" />
+<img width="187" alt="Simulator Screen Recording - iPhone 17 - 2026-08-24 at 11 21 03" src="https://github.com/user-attachments/assets/f616914d-c150-41da-a582-bf2afeb58a58" />
 
 ## First lesson of the week: temporary doesn’t mean disposable
 
@@ -163,8 +163,6 @@ Custom UI can still win. It just doesn’t need to win by default.
 ## The real win this week
 
 Despite all the refactoring, backing out and occasional swearing, Today became a real screen. It could show drinks and progress, handle different states, respond to the number of drinks logged and, perhaps most satisfyingly, it ran on my actual iPhone.
-
-
 
 Interface work in SwiftUI turned out to be a whole new bag of challenges, but the week ultimately came down to a few things: knowing when a visual detail is worth fighting for, knowing when the code structure is telling you to stop, knowing when the platform should lead, and knowing when to commit before you lose half a day of work to your own enthusiasm.
 
