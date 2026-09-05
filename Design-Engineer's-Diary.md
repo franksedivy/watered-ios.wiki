@@ -116,7 +116,7 @@ Week 3 hit _hard_. Codex doesn’t have much sympathy for keeping things simple 
 
 Things did start on a pretty exciting note, though. Seeing the barebones UI finally working and talking to the model, pressing something and watching the actual product respond on screen, was a massive win moment. After two weeks spent mostly underneath the interface, it suddenly started to feel real and, more importantly, actually doable.
 
-<img width="1206" height="2622" alt="Simulator Screen Recording - iPhone 17 - 2026-08-24 at 11 21 03" src="https://github.com/user-attachments/assets/f616914d-c150-41da-a582-bf2afeb58a58" />
+<img width="320" alt="Simulator Screen Recording - iPhone 17 - 2026-08-24 at 11 21 03" src="https://github.com/user-attachments/assets/f616914d-c150-41da-a582-bf2afeb58a58" />
 
 ## First lesson of the week: temporary doesn’t mean disposable
 
