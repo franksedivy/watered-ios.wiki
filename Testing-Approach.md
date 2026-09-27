@@ -26,6 +26,21 @@ Tests each drink type's hydration contribution assumption.
 
 Tests that one logged drink stores type, amount, date, and estimated hydration contribution.
 
+### Persistence Mapping And Store Behaviour
+
+The `0.4` tests cover:
+
+- mapping drink entries into persistent records and back, including UUIDs, volumes, units, dates, and source metadata
+- rejecting an unknown stored drink-type identifier
+- mapping display units and hydration goals into persistent settings and back
+- rejecting unknown stored display-unit or goal-unit identifiers
+- choosing first-run units from the locale
+- loading drink entries into `WateredStore` and adding entries
+- local-calendar-day filtering and refreshing the active Today date without deleting history
+- deriving recent drinks from history, including empty history, ordering, and deduplication
+
+Mapping tests verify conversion between model values. They do not, by themselves, prove a disk write or recovery after app termination.
+
 ### AddDrinkDraft
 
 Tests that selected Add Drink form values can be converted into a real `DrinkEntry`.
@@ -74,11 +89,11 @@ This includes:
 - hydration impact percentages
 - hydration impact styles
 
-### Today And Add Drink UI Smoke Tests
+### Today, Add Drink And Deletion UI Tests
 
-Watered has lightweight UI tests for the Today screen and the first Add Drink flow.
+Watered has launch smoke tests and focused UI regression tests for Today, Add Drink, and deletion.
 
-These tests are intentionally smoke-level.
+These tests exercise user-visible behaviour without asserting visual design.
 
 They verify that:
 
@@ -89,8 +104,16 @@ They verify that:
 - selecting a different predefined volume updates the submitted amount
 - adding several drinks keeps the Today flow usable
 - tapping a recent-drink shortcut submits directly and closes the sheet
+- deleting one of two identical drinks leaves the other and updates Today's total
+- dismissing the deletion confirmation leaves the drink untouched and its detail screen open
+- the Debug-only history reset clears Stats and Recents and dismisses Profile
+- the history reset preserves customised display units and hydration goal
 
 These tests use accessibility identifiers rather than visual layout assertions.
+
+`launchIsolatedApp()` supplies `-uiTestingInMemory` and an English/UK locale. This gives each test a clean store and predictable units. The tests exercise the app's persistence actions against an in-memory SwiftData container, not durable storage across launches.
+
+Native confirmation dialogs can appear as popovers without a visible Cancel button. The cancellation test dismisses outside the popover and verifies that no deletion occurs. Some native actions expose nested accessibility buttons; queries follow the inspected hierarchy rather than assuming every action is a single button node.
 
 Current identifiers include:
 
@@ -101,16 +124,38 @@ Current identifiers include:
 - `addDrinkRecentsScrollView`
 - `todayTotalAmountText`
 
-The smoke tests should not assert:
+The UI tests should not assert:
 
 - exact colours
 - exact typography
 - exact layout
-- exact recent-drink labels while recent data is still placeholder-based
+- exact recent-drink labels when the behaviour under test does not depend on that text
 - exact hydration totals beyond the behaviour being tested
 - screenshots
 
 `WateredUITestsLaunchTests.swift` is still the original Xcode launch screenshot template and is not part of the active smoke-test coverage.
+
+## Manual Persistence Verification
+
+This checklist covers the real local store, complementing the isolated UI tests. Run the app normally on a physical device, without `-uiTestingInMemory`, and do not delete the app between restart checks.
+
+1. Add several drinks and note their types, amounts, dates, and IDs in Stats.
+2. Change the display unit and hydration goal in Profile.
+3. Terminate the app and reopen it. Confirm the entries remain in Stats, Today shows only the current local day's entries, Recents is populated from history, and both settings are retained.
+4. Delete an individual drink, terminate the app, and reopen it. Confirm the deleted entry stays absent and the remaining history is retained. A recent shortcut can remain if another entry has the same type, volume, and unit.
+5. Run the full automated test suite before closing the persistence work.
+
+### Verification Record
+
+For [#80](https://github.com/franksedivy/watered/issues/80), Frank confirmed on 27 September 2026 that:
+
+- drink entries, recents, display units, and hydration goal survive termination and reopening on a physical device; this has been checked multiple times
+- individual drink deletion remains effective after restarting; this has also been checked multiple times
+- the full test suite is green
+
+These are developer-reported manual results, not automated disk-backed relaunch tests. Reinstall, device migration, iCloud restoration, and forced persistence failures were not reported as tested in this verification.
+
+Reinstall and future sync expectations are documented under [Restart, Reinstall And Migration Expectations](Persistence#restart-reinstall-and-migration-expectations). Reinstall testing is destructive and should only use disposable test data.
 
 ## Alcohol Model Tests
 

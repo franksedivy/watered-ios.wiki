@@ -150,6 +150,26 @@ The first version should stay native and simple:
 
 This does not need final visual polish in `0.4`.
 
+## Restart, Reinstall And Migration Expectations
+
+In `0.4`, Watered stores drink entries and profile settings locally with SwiftData. It does not yet implement app-managed iCloud syncing or restoration.
+
+| Scenario | Expected behaviour in 0.4 |
+| --- | --- |
+| Terminate and reopen the app | Saved entries, display unit, and hydration goal remain. Today uses the current local day; Recents is derived from the retained history. |
+| Delete a drink, then reopen the app | The deleted entry stays deleted. Other entries and settings remain. |
+| Delete the app, then install it fresh without restoring a device backup | The local app data is removed. Expect empty history and first-run settings, including locale-based display units and the default hydration goal. Watered cannot retrieve the old data from iCloud. |
+| Offload and reinstall the app | Offloading preserves documents and data, so this is not equivalent to testing a fresh install after deletion. |
+| Install on another device without backup restoration or device transfer | Watered starts with a new local store. There is no app-managed cross-device sync in 0.4. |
+
+Apple distinguishes deleting an app, which removes its related data, from offloading it, which retains documents and data. See [Apple's storage guidance](https://support.apple.com/en-au/108429).
+
+OS-level device backup restoration and device transfer are separate from Watered's future CloudKit sync. Those paths are not verified by the current restart checks and should not be presented as a tested Watered recovery guarantee.
+
+Once iCloud sync is implemented, the intended behaviour is to restore previously synced drink entries and settings after reinstall or on another device using the same iCloud account, subject to sync availability. Entries that never reached iCloud cannot be assumed recoverable. Sync timing, deletion propagation, and conflict handling need their own implementation and verification in that milestone.
+
+The [manual persistence checklist and verification record](Testing-Approach#manual-persistence-verification) document what has been checked for [#80](https://github.com/franksedivy/watered/issues/80). Fresh reinstall and device migration are documented expectations, not completed test results.
+
 ## iCloud Readiness
 
 CloudKit sync is out of scope for `0.4`, but the persistence model should avoid choices that make future sync painful.
