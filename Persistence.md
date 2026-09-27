@@ -187,56 +187,57 @@ Apple distinguishes deleting an app, which removes its related data, from offloa
 
 OS-level device backup restoration and device transfer are separate from Watered's future CloudKit sync. Those paths are not verified by the current restart checks and should not be presented as a tested Watered recovery guarantee.
 
-Once iCloud sync is implemented, the intended behaviour is to restore previously synced drink entries and settings after reinstall or on another device using the same iCloud account, subject to sync availability. Entries that never reached iCloud cannot be assumed recoverable. Sync timing, deletion propagation, and conflict handling need their own implementation and verification in that milestone.
+Once iCloud sync is implemented, the intended behaviour is to restore previously synced drink entries, settings, and goal history after reinstall or on another device using the same iCloud account, subject to sync availability. Entries that never reached iCloud cannot be assumed recoverable. Sync timing, deletion propagation, and conflict handling need their own implementation and verification in that milestone.
 
 The [manual persistence checklist and verification record](Testing-Approach#manual-persistence-verification) document what has been checked for [#80](https://github.com/franksedivy/watered/issues/80). Fresh reinstall and device migration are documented expectations, not completed test results.
 
 ## iCloud Readiness
 
-CloudKit sync is out of scope for `0.4`, but the persistence model should avoid choices that make future sync painful.
+CloudKit sync is not implemented in `0.4`. The following assumptions are documented under [#83](https://github.com/franksedivy/watered/issues/83), not a claim that the current schema has passed CloudKit validation.
 
-That means thinking about:
+| Data | Intended treatment |
+| --- | --- |
+| Drink entries | Sync stored facts with stable identity, amount/unit, timestamps, and provenance. |
+| Profile settings | Sync current preferences, including display unit and daily goal. Settings already use SwiftData. |
+| Goal history | Retain and sync each committed change independently of the current settings snapshot. |
+| Today totals, progress, breakdowns, and Recents | Recompute from retained facts; do not sync separate copies of these derived values. |
 
-- stable identifiers
-- timestamps
-- source metadata
-- simple value types
-- future conflict handling
-- settings that may need to sync with the user
+Identity and timestamps were established in [#82](https://github.com/franksedivy/watered/issues/82), drink persistence in [#77](https://github.com/franksedivy/watered/issues/77), settings in [#78](https://github.com/franksedivy/watered/issues/78), and goal history in [#93](https://github.com/franksedivy/watered/issues/93). Preserve those boundaries when adding sync.
 
-Settings already live in SwiftData. The intended future sync scope includes both drink entries and user preferences; there is no pending choice between `UserDefaults` and SwiftData for the current settings implementation.
+Apple's SwiftData integration does not support unique constraints and does not synchronize immediately. Stable IDs therefore need a reconciliation strategy; they do not provide a global uniqueness guarantee. Validate the generated schema, attribute defaults/optionality, and any future relationships before enabling CloudKit. Production schema evolution also needs planning. See [Apple's SwiftData sync guidance](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices).
 
-Stable IDs and timestamps are preparation, not proof of CloudKit compatibility. Schema requirements, deletion propagation, and conflict handling still need verification when sync is implemented.
+The logical settings ID `appSettings` is not a cross-device singleton guarantee. Two devices can independently create settings and initial goal history. Decide how to reconcile them, retain concurrent goal changes, and select the current goal. Device timestamps alone are not an agreed conflict policy. A local settings/history save must not be treated as a guarantee that another device receives both records together.
+
+Current drink deletion is a hard delete under [#91](https://github.com/franksedivy/watered/issues/91). Review framework-managed deletion propagation before deciding whether app-owned tombstones or soft deletion are necessary. Verification must include offline devices and delete-versus-update conflicts.
+
+The `0.5` readiness review is tracked in [#97](https://github.com/franksedivy/watered/issues/97). It does not enable iCloud sync or promise restoration in that milestone.
 
 ## HealthKit Mapping Assumptions
 
-HealthKit integration is out of scope for `0.4`, but the persisted drink shape should leave a clear path for future export.
+HealthKit integration is not implemented in `0.4`. The first integration is optional, export-only, with Watered remaining the source of truth for its manually logged drinks. Reading or importing other HealthKit data requires a separate product decision.
 
-Initial HealthKit direction:
+| Watered field or concept | Export assumption |
+| --- | --- |
+| Entry UUID | Stable Watered identity; a candidate for export deduplication, not the HealthKit sample UUID itself. |
+| `drinkTypeID` | Catalogue lookup determines eligibility and quantity rules once agreed. |
+| Amount and unit | Convert to the agreed HealthKit volume quantity without using rounded display strings. |
+| `loggedAt` | Basis for the sample date, not `createdAt`, `updatedAt`, or the time export succeeds. Exact start/end mapping remains part of the export policy. |
+| `source` | Remains `manual` after export. Watered provenance, HealthKit sample-source attribution, and export status are separate concepts. |
+| Settings and goal history | Remain Watered-owned; not part of the first drink export. |
 
-- Watered sends data to HealthKit before it tries to retrieve data from HealthKit.
-- Watered remains the source of truth for manually logged drinks.
-- HealthKit import is future scope and may never be a core use case.
-- Export status should be separate from `source`.
+Apple defines `dietaryWater` as consumed water measured in volume units. Watered's estimated hydration effect is a different concept and must not automatically become that quantity, particularly when an alcohol estimate is negative. Raw drink volume and estimated water content also need an explicit mapping decision. Eligibility for non-water, alcoholic, and unknown-contribution drinks remains unresolved. See [Apple's dietaryWater definition](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/dietarywater).
 
-Likely future mapping:
+Agree those rules and examples before coding, under [#95](https://github.com/franksedivy/watered/issues/95).
 
-- `loggedAt` maps to the HealthKit sample date.
-- `amount` maps to a HealthKit volume quantity when the drink is appropriate to export.
-- `source` remains `manual` for app-created entries, even after export.
+Export may require sample linkage, status, retry state, and revision metadata. Their storage location is not decided. Evaluate HealthKit's [sync identifier and version metadata](https://developer.apple.com/documentation/healthkit/hkmetadatakeysyncidentifier) for repeatable export rather than assuming each retry should create another sample. Lifecycle and deletion decisions are tracked in [#96](https://github.com/franksedivy/watered/issues/96); no speculative export fields are added in `0.4`.
 
-Not every Watered drink should be assumed to map cleanly to HealthKit water intake.
+### Privacy And Failure Boundaries
 
-Water and other non-alcoholic drinks may be reasonable export candidates depending on the final HealthKit interpretation. Alcoholic drinks and unknown-contribution drinks may need separate treatment or may remain Watered-only.
-
-Future HealthKit export may need additional metadata, such as:
-
-- HealthKit sample identifier
-- export timestamp
-- export status
-- last export error, if export can fail
-
-Those fields should not be added in `0.4` unless the persistence implementation clearly needs them before the HealthKit milestone.
+- Request only the authorization needed for the agreed export types. Export-only does not justify permission to import health data.
+- Keep local drink logging available when HealthKit is unavailable, denied, revoked, or temporarily failing. A failed export must not undo a saved drink.
+- Keep drink details, health quantities, and sample identifiers out of product analytics. Diagnostic logs should report operational outcomes without exposing health payloads.
+- Do not promise that deleting a Watered entry has removed its HealthKit sample until deletion behaviour is implemented and verified.
+- Future iCloud sync must define account-change, unavailable-service, and recovery behaviour without treating cloud availability as a requirement for local logging.
 
 ## Out Of Scope For 0.4
 
@@ -284,5 +285,10 @@ This supplies historical storage, not a historical-goal chart, a past-day goal-s
 
 These questions remain open but do not require speculative schema changes in the local-only `0.4` implementation:
 
-- **Deletion and sync:** before enabling iCloud sync, decide how deletions propagate and whether an app-owned soft-delete or tombstone record is needed. Current local behaviour is hard deletion; the future choice must account for offline devices and conflict handling. HealthKit export will also need its own deletion behaviour defined.
-- **HealthKit export metadata:** before implementing export, decide whether sample identifiers, export status, timestamps, and errors belong on the persisted drink entry or in a separate export record. Export-first and separation from `source` are already established; the storage location is not.
+| Decision | Follow-up in 0.5 |
+| --- | --- |
+| Export eligibility, quantity, unit conversion, and sample dates | [#95](https://github.com/franksedivy/watered/issues/95) |
+| Export metadata location, authorization, initial-history export, retries, duplicate prevention, and deletion behaviour | [#96](https://github.com/franksedivy/watered/issues/96) |
+| CloudKit schema validation, settings reconciliation, concurrent goals, and deletion propagation | [#97](https://github.com/franksedivy/watered/issues/97) |
+
+These tickets require review of recommendations before adopting new policy. The CloudKit ticket is a readiness review, not a commitment to ship sync in `0.5`. HealthKit import and the eventual iCloud implementation remain separately scoped future work.
