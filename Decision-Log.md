@@ -1,5 +1,26 @@
 This page records important design decisions for Watered.
 
+# Platform & Toolchain
+
+## Target The Latest Stable iOS Release
+
+Decided on 27 September 2026: target the latest stable public iOS release and make it the minimum supported version as soon as practically possible.
+
+For each major iOS release:
+
+- Adopt the stable Xcode release and iOS SDK.
+- Validate builds, unit tests, active UI tests, and behaviour on simulator and a physical device before raising the minimum deployment target.
+- Review relevant platform APIs for simpler native implementations. An SDK upgrade does not require an automatic UI rewrite.
+- Record the minimum-version change and any exceptions or blockers. Supporting the previous major version is not the default policy.
+
+This reduces compatibility work and lets Watered build on current Apple frameworks. The trade-off is that people need a device running the supported iOS version.
+
+Watered's minimum launch requirement is **iOS 27**. No iOS 26 compatibility work is planned. Beta releases do not become the minimum requirement under this policy.
+
+Swift language mode is a separate decision from the SDK and minimum iOS version.
+
+Related: [#68](https://github.com/franksedivy/watered/issues/68).
+
 # Model & Units
 
 ## Build Model-First
