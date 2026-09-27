@@ -47,8 +47,9 @@ Mapping tests check value conversion. They do not verify disk persistence.
 - a changed goal updates settings and appends history without replacing earlier records
 - an unchanged goal leaves history and timestamps untouched
 - a change to the goal's stored unit is recorded, even if its numeric value is unchanged
+- reopening a disk-backed store preserves the current goal and both history records, including IDs, amounts, units, timestamps, and sources
 
-These tests use isolated in-memory SwiftData containers and read saved records through a separate context. Changing a goal's stored unit is distinct from changing the display-unit preference.
+The first four tests use isolated in-memory SwiftData containers and read saved records through a separate context. The fifth writes to a temporary disk store and opens it through a new container, with CloudKit and autosave disabled. It checks stored records without restarting the app process. Changing a goal's stored unit is distinct from changing the display-unit preference.
 
 `ProfileUITests.swift` checks that repeated stepper edits followed by swipe dismissal and reopening retain the final goal. It does not inspect intermediate writes or history counts.
 
@@ -84,16 +85,16 @@ Use the normal app on a physical device, without `-uiTestingInMemory`. Do not de
 
 ### Verified On 27 September 2026
 
-- The full automated suite passes, including the four goal-persistence tests and Profile dismissal test.
+- The full automated suite passed before adding the disk-store test, including the four in-memory goal-persistence tests and Profile dismissal test.
+- The new disk-store reopening test passes independently.
 - Manual restart checks confirm that drinks, recents, display units, and the current goal are retained.
 - Individual drink deletion remains effective after restart.
 - The goal committed on Profile dismissal remains after restart.
 
-These checks cover [#80](https://github.com/franksedivy/watered/issues/80) and the current-goal behaviour in [#93](https://github.com/franksedivy/watered/issues/93). They are not automated disk-backed relaunch tests.
+These checks cover [#80](https://github.com/franksedivy/watered/issues/80) and goal-history persistence in [#93](https://github.com/franksedivy/watered/issues/93). The disk-store test reopens a container; app-process restart checks remain manual.
 
 ### Not Yet Verified
 
-- Historical goal rows after reopening a disk-backed store
 - Goal-history retention after drink deletion or bulk reset
 - Forced-save failure, rollback, and the failure alert
 - Reinstall, device migration, or iCloud restoration
