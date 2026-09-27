@@ -288,7 +288,7 @@ This means the persisted drink entry model should avoid throwaway assumptions an
 - stable entry identity
 - logged-at date
 - creation timestamp
-- update timestamp, if needed
+- update timestamp, already included in the 0.4 models
 - source metadata, such as manual entry now and possible import later
 - simple mapping back into the existing hydration model
 
@@ -308,15 +308,23 @@ HealthKit import may be supported later, but only as a deliberate product decisi
 
 This keeps Watered usable even when HealthKit permissions are unavailable, limited, or changed by the user.
 
-## Persist Settings Locally First, Keep Them Sync-Ready
+## Persist Settings In SwiftData, Defer Cloud Sync
 
-Display unit selection and other lightweight profile preferences should become persistent in `0.4`.
+Display units and the daily hydration goal use SwiftData from `0.4`, implemented under [#78](https://github.com/franksedivy/watered/issues/78). There is no interim `UserDefaults` settings store.
 
-For the first implementation, local settings storage is acceptable. The selected display unit should survive app relaunches before Watered tackles sync.
+`AppSettings` represents the app's settings values; `PersistentAppSettings` stores the current values with a stable record identifier and creation/update timestamps. Profile changes update that record, and both preferences survive relaunch.
 
-Longer term, settings should be treated as sync-worthy user preferences.
+This keeps settings alongside drink history in the persistence architecture and avoids an interim storage migration. Settings remain sync-worthy user preferences, but iCloud sync is a future implementation, not an existing capability.
 
-If settings remain very small, iCloud key-value storage may be a good future fit. If settings grow into a broader hydration profile, such as units, daily goal, reminders, and preferences, they should likely move into a small SwiftData model and sync alongside drink entries.
+The current record is not a history of goal changes. Historical goal storage is a separate, agreed implementation follow-up, described below and on the [Persistence](Persistence) page.
+
+## Preserve Historical Hydration Goals
+
+Decided on 27 September 2026: retain a historical record of daily hydration goal changes, rather than only the latest setting.
+
+Goal changes are meaningful user history, including when someone starts training, moves, or changes their routine. Preserving them supports future progress reporting against the relevant historical goal instead of retrospectively applying today's goal to every day.
+
+This is remaining `0.4` persistence work. The current app still stores only the latest goal in `PersistentAppSettings`; history is not implemented yet. Effective timing, stepper change boundaries, and initialisation from existing settings need agreement before implementation. Earlier goal history must not be claimed as recoverable from a single current value.
 
 # Analytics & Privacy
 

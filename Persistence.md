@@ -6,7 +6,7 @@ The goal of this milestone is to move from temporary in-memory state to app-owne
 
 ## Persistence Direction
 
-Watered will use SwiftData for drink entry persistence.
+Watered uses SwiftData for drink entries and profile settings.
 
 The first implementation is local-only. CloudKit sync is intentionally deferred, but the persistent model should be shaped so CloudKit can be added later without redesigning the data from scratch.
 
@@ -78,16 +78,16 @@ This keeps Watered usable when HealthKit access is unavailable, limited, or revo
 
 ## First Persistent Drink Entry Shape
 
-The first persistent drink entry should store the facts needed to reconstruct Watered's model objects.
+The persistent drink entry stores the facts needed to reconstruct Watered's model objects.
 
-Suggested shape:
+Implemented shape:
 
 ```text
 PersistentDrinkEntry
 - id: UUID
-- drinkType: String
+- drinkTypeID: String
 - volumeValue: Double
-- unit: String
+- unitID: String
 - loggedAt: Date
 - createdAt: Date
 - updatedAt: Date
@@ -120,35 +120,52 @@ The persistent model should map cleanly back to:
 
 Hydration summaries, progress percentages, and breakdown totals should not be stored as persistent facts in the first implementation. They should remain derived from the model.
 
+### Timestamp Semantics
+
+`createdAt` and `updatedAt` are already included in `DrinkEntry` and `PersistentDrinkEntry`; they were introduced before drink editing. `loggedAt` is the date the drink belongs to, not the date its stored record was last changed.
+
+Settings also store both timestamps. Changing the display unit or hydration goal updates `PersistentAppSettings.updatedAt`. Drink editing is not implemented, so there is not yet an edit flow that advances a drink's `updatedAt`.
+
+These timestamps do not constitute a revision history, a deletion record, or a complete sync conflict policy. Including them now does not resolve those future design decisions.
+
 ## First Persistent Settings Shape
 
-The first persistent settings should include:
+Settings went straight into SwiftData in `0.4`, rather than using `UserDefaults` or `@AppStorage` as an interim store. This was implemented under [#78](https://github.com/franksedivy/watered/issues/78).
+
+`AppSettings` represents the values used by the app. `PersistentAppSettings` maps those values into the stored record:
 
 ```text
-WateredSettings
-- displayUnit: String
+PersistentAppSettings
+- id: String
+- displayUnitID: String
 - dailyGoalValue: Double
-- dailyGoalUnit: String
+- dailyGoalUnitID: String
+- createdAt: Date
 - updatedAt: Date
 ```
 
-The selected display unit should persist because it affects Today and Add Drink.
+The settings record uses the identifier `appSettings` and represents the current preferences. The app updates the existing record or creates one when settings are first saved; it does not create a settings version for every change.
 
-The daily hydration goal should persist because Today already depends on a goal, and `0.4` is the right point to stop treating that value as hardcoded screen configuration.
+Display units and the daily hydration goal survive relaunch. Using the same persistence technology as drink history avoids an interim settings-store migration and keeps these preferences within the intended future sync scope. Cloud sync is not yet implemented.
 
 ## Goal Editing
 
-Once settings persistence exists, Watered should expose basic hydration goal editing in Profile.
+Profile now exposes basic hydration goal editing through a native stepper:
 
-The first version should stay native and simple:
+- Profile shows the current goal and lets the user change its value.
+- Editing retains the goal's existing unit; display-unit selection is a separate preference.
+- Today updates from the changed goal.
+- The changed goal survives app restart.
 
-- Profile shows the current daily hydration goal
-- the user can change the goal value
-- the user can choose or reuse the goal unit
-- Today updates from the changed goal
-- the changed goal survives app restart
+The current implementation stores one goal, not a history of changes. On 27 September 2026, we decided that `0.4` should retain historical hydration goals rather than only the latest value. The implementation follow-up is described below; this history cannot be reconstructed from the existing settings timestamp alone.
 
-This does not need final visual polish in `0.4`.
+## Drink Deletion
+
+Individual drink deletion from Stats and the Debug-only bulk history reset were implemented under [#91](https://github.com/franksedivy/watered/issues/91).
+
+Both currently hard-delete the selected SwiftData records. Individual deletion targets a stable drink UUID. The app saves pending changes before deleting, saves the deletion before updating the in-memory store, and rolls back a failed deletion. Drink deletion preserves profile settings.
+
+There is no app-owned soft-delete flag or tombstone record. This documents the local-only implementation, not a decision about how deletions will propagate through future iCloud or HealthKit integrations.
 
 ## Restart, Reinstall And Migration Expectations
 
@@ -183,9 +200,9 @@ That means thinking about:
 - future conflict handling
 - settings that may need to sync with the user
 
-For tiny settings, iCloud key-value storage may be enough later.
+Settings already live in SwiftData. The intended future sync scope includes both drink entries and user preferences; there is no pending choice between `UserDefaults` and SwiftData for the current settings implementation.
 
-If settings grow into a broader hydration profile, they should likely live in SwiftData and sync alongside drink entries.
+Stable IDs and timestamps are preparation, not proof of CloudKit compatibility. Schema requirements, deletion propagation, and conflict handling still need verification when sync is implemented.
 
 ## HealthKit Mapping Assumptions
 
@@ -225,15 +242,30 @@ Those fields should not be added in `0.4` unless the persistence implementation 
 - CloudKit container setup
 - HealthKit export/import integration
 - multi-device conflict resolution
-- full drink history UI
-- edit/delete drink history
+- a fully designed drink-history browsing experience beyond the current Stats list and detail views
+- editing previously logged drinks
 - onboarding-based goal recommendations
 - production analytics provider integration
 
-## Open Questions
+## Historical Goals: Decision And Remaining 0.4 Work
 
-- Should settings use `UserDefaults` first, or move straight into SwiftData?
-- Does `updatedAt` need to exist before edit/delete behaviour exists?
-- Should deleted entries later use hard delete, soft delete, or tombstones for sync?
-- Should daily goal changes be versioned historically, or is a single current setting enough for now?
-- Should HealthKit export metadata live on the persisted drink entry or in a separate export record?
+**Decision, 27 September 2026:** preserve a historical record of daily hydration goal changes. A single current setting is not sufficient as the long-term record.
+
+Changes to a person's goal can be meaningful alongside training, a move, or other changes in circumstances. Keeping the history will support later analysis of how goals evolve and comparison of progress against the relevant historical goal, rather than applying the latest goal to every past day. This does not add training or location tracking to the scope.
+
+The current `PersistentAppSettings` implementation still overwrites the goal value. Historical storage is therefore remaining implementation work for `0.4`, not an already completed capability.
+
+The follow-up needs to preserve goal values, units, and change timing while keeping the current goal available to Today and Profile. Before implementation, agree:
+
+- when a changed goal takes effect, including multiple changes within a day
+- what constitutes a saved change when using the Profile stepper
+- how to initialise history from existing settings without inventing earlier values or effective dates
+
+Add focused tests for retaining previous goals, selecting the applicable goal, and preserving history across restart. A historical-goal chart or a broader statistics redesign is not required to establish the stored history.
+
+## Deferred Integration Decisions
+
+These questions remain open but do not require speculative schema changes in the local-only `0.4` implementation:
+
+- **Deletion and sync:** before enabling iCloud sync, decide how deletions propagate and whether an app-owned soft-delete or tombstone record is needed. Current local behaviour is hard deletion; the future choice must account for offline devices and conflict handling. HealthKit export will also need its own deletion behaviour defined.
+- **HealthKit export metadata:** before implementing export, decide whether sample identifiers, export status, timestamps, and errors belong on the persisted drink entry or in a separate export record. Export-first and separation from `source` are already established; the storage location is not.
