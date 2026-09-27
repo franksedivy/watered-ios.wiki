@@ -1,5 +1,3 @@
-# Persistence
-
 Watered introduces local persistence in `0.4`.
 
 The goal of this milestone is to move from temporary in-memory state to app-owned data that survives app restarts, while keeping the model ready for future iCloud sync and HealthKit integration.
