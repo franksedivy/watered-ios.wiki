@@ -41,6 +41,25 @@ The `0.4` tests cover:
 
 Mapping tests verify conversion between model values. They do not, by themselves, prove a disk write or recovery after app termination.
 
+### Hydration Goal History
+
+Mapping tests cover goal identity, amount, unit, timestamp, and source, including rejection of unknown unit/source identifiers.
+
+`AppSettingsPersistenceTests.swift` covers actual save operations in an isolated in-memory SwiftData container:
+
+- loading twice creates only one settings record and one initial default-goal record
+- a changed goal updates settings and appends manual history without replacing the initial record
+- an unchanged goal leaves history and timestamps untouched
+- changing only the goal's stored unit still records a change; this is distinct from changing the display-unit preference
+
+The tests read saved records through a separate context. They do not prove recovery from a disk-backed store after app termination.
+
+`ProfileUITests.swift` checks repeated stepper edits followed by swipe dismissal and reopening Profile. It verifies that the final selected goal is retained, but does not inspect history counts or intermediate writes.
+
+On 27 September 2026, Frank reported all four persistence tests, the Profile UI test, and the full suite green. He also confirmed that a changed goal survives dismissing Profile, terminating the app, and reopening it. This restart check confirms the current goal, not direct inspection of historical rows after relaunch.
+
+Historical-row recovery across restart, forced-save failure/rollback, and history-specific retention assertions after drink deletion have not been directly verified by these tests. The deletion code targets drink records only; the existing reset UI test checks current settings, not historical rows.
+
 ### AddDrinkDraft
 
 Tests that selected Add Drink form values can be converted into a real `DrinkEntry`.
@@ -89,9 +108,9 @@ This includes:
 - hydration impact percentages
 - hydration impact styles
 
-### Today, Add Drink And Deletion UI Tests
+### Today, Add Drink, Profile And Deletion UI Tests
 
-Watered has launch smoke tests and focused UI regression tests for Today, Add Drink, and deletion.
+Watered has launch smoke tests and focused UI regression tests for Today, Add Drink, Profile, and deletion.
 
 These tests exercise user-visible behaviour without asserting visual design.
 
@@ -108,10 +127,11 @@ They verify that:
 - dismissing the deletion confirmation leaves the drink untouched and its detail screen open
 - the Debug-only history reset clears Stats and Recents and dismisses Profile
 - the history reset preserves customised display units and hydration goal
+- repeated Profile goal edits retain the final selection after swipe dismissal and reopening
 
 These tests use accessibility identifiers rather than visual layout assertions.
 
-`launchIsolatedApp()` supplies `-uiTestingInMemory` and an English/UK locale. This gives each test a clean store and predictable units. The tests exercise the app's persistence actions against an in-memory SwiftData container, not durable storage across launches.
+The existing `WateredUITests` use `launchIsolatedApp()` to supply `-uiTestingInMemory` and an English/UK locale. `ProfileUITests` supplies the same launch arguments directly. This gives each test a clean store and predictable units. The tests exercise the app's persistence actions against an in-memory SwiftData container, not durable storage across launches.
 
 Native confirmation dialogs can appear as popovers without a visible Cancel button. The cancellation test dismisses outside the popover and verifies that no deletion occurs. Some native actions expose nested accessibility buttons; queries follow the inspected hierarchy rather than assuming every action is a single button node.
 
@@ -140,7 +160,7 @@ The UI tests should not assert:
 This checklist covers the real local store, complementing the isolated UI tests. Run the app normally on a physical device, without `-uiTestingInMemory`, and do not delete the app between restart checks.
 
 1. Add several drinks and note their types, amounts, dates, and IDs in Stats.
-2. Change the display unit and hydration goal in Profile.
+2. Change the display unit and hydration goal in Profile, then dismiss Profile to commit the goal draft.
 3. Terminate the app and reopen it. Confirm the entries remain in Stats, Today shows only the current local day's entries, Recents is populated from history, and both settings are retained.
 4. Delete an individual drink, terminate the app, and reopen it. Confirm the deleted entry stays absent and the remaining history is retained. A recent shortcut can remain if another entry has the same type, volume, and unit.
 5. Run the full automated test suite before closing the persistence work.
@@ -173,6 +193,8 @@ Current alcohol tests prove that:
 - drink breakdown rows can display hydration impact text
 
 ## Testing Principle
+
+New tests belong in focused suites and files named for the behaviour or type under test. When an existing test group needs changes, move the relevant group and its local helpers into a suitable file. Leave unrelated tests in `WateredTests.swift` until touched or until a separate post-0.4 cleanup; no wholesale migration is required now. Keep organisation-only moves separate from changes to test behaviour where practical.
 
 Each test should tell one plain story:
 

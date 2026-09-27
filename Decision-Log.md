@@ -316,7 +316,7 @@ Display units and the daily hydration goal use SwiftData from `0.4`, implemented
 
 This keeps settings alongside drink history in the persistence architecture and avoids an interim storage migration. Settings remain sync-worthy user preferences, but iCloud sync is a future implementation, not an existing capability.
 
-The current record is not a history of goal changes. Historical goal storage is a separate, agreed implementation follow-up, described below and on the [Persistence](Persistence) page.
+The current settings record is not itself a history. Separate hydration goal records were added under [#93](https://github.com/franksedivy/watered/issues/93), as described below and on the [Persistence](Persistence) page.
 
 ## Preserve Historical Hydration Goals
 
@@ -324,7 +324,17 @@ Decided on 27 September 2026: retain a historical record of daily hydration goal
 
 Goal changes are meaningful user history, including when someone starts training, moves, or changes their routine. Preserving them supports future progress reporting against the relevant historical goal instead of retrospectively applying today's goal to every day.
 
-This is remaining `0.4` persistence work. The current app still stores only the latest goal in `PersistentAppSettings`; history is not implemented yet. Effective timing, stepper change boundaries, and initialisation from existing settings need agreement before implementation. Earlier goal history must not be claimed as recoverable from a single current value.
+Implemented in `0.4` under [#93](https://github.com/franksedivy/watered/issues/93), with these agreed boundaries:
+
+- Profile edits a draft and commits its final goal when the sheet closes, including swipe dismissal. Intermediate stepper values are not history.
+- The goal becomes current after a successful save. Returning to the original value and unit produces no goal-history write.
+- Current settings and the new history record are saved together. Failures roll back the operation, keep the previous applied goal, and show an alert.
+- History has its own `changedAt` timestamp, independent of later settings updates. Records preserve a stable ID, amount, unit, and source.
+- A fresh store records the initial `appDefault` goal. Profile changes use `manual`; `calculated` is reserved for a future flow.
+- No production-user migration or development-data backfill is required. Existing development settings remain valid, but earlier history cannot be inferred from them.
+- The current 2700 ml default is a placeholder. An evidence-backed default and onboarding recommendations are separate future work.
+
+Historical reporting, past-day goal selection, and calculated recommendations are not implemented by this decision. See [Persistence](Persistence#historical-hydration-goals) for the stored shape and [Testing Approach](Testing-Approach#hydration-goal-history) for verification limits.
 
 # Analytics & Privacy
 

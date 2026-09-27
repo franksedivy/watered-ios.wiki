@@ -6,7 +6,7 @@ The goal of this milestone is to move from temporary in-memory state to app-owne
 
 ## Persistence Direction
 
-Watered uses SwiftData for drink entries and profile settings.
+Watered uses SwiftData for drink entries, profile settings, and hydration goal history.
 
 The first implementation is local-only. CloudKit sync is intentionally deferred, but the persistent model should be shaped so CloudKit can be added later without redesigning the data from scratch.
 
@@ -124,7 +124,7 @@ Hydration summaries, progress percentages, and breakdown totals should not be st
 
 `createdAt` and `updatedAt` are already included in `DrinkEntry` and `PersistentDrinkEntry`; they were introduced before drink editing. `loggedAt` is the date the drink belongs to, not the date its stored record was last changed.
 
-Settings also store both timestamps. Changing the display unit or hydration goal updates `PersistentAppSettings.updatedAt`. Drink editing is not implemented, so there is not yet an edit flow that advances a drink's `updatedAt`.
+Settings also store both timestamps. Saving the display unit or committing a changed hydration goal updates `PersistentAppSettings.updatedAt`. Goal history separately stores `changedAt`, the timestamp of the goal commit, so a later unit-preference save does not change that historical timestamp. Drink editing is not implemented, so there is not yet an edit flow that advances a drink's `updatedAt`.
 
 These timestamps do not constitute a revision history, a deletion record, or a complete sync conflict policy. Including them now does not resolve those future design decisions.
 
@@ -144,7 +144,7 @@ PersistentAppSettings
 - updatedAt: Date
 ```
 
-The settings record uses the identifier `appSettings` and represents the current preferences. The app updates the existing record or creates one when settings are first saved; it does not create a settings version for every change.
+The settings record uses the identifier `appSettings` and represents the current preferences. `AppSettingsPersistence.loadOrCreate` returns existing settings or saves first-run settings and an initial default-goal history record together. It does not create a settings version for every change.
 
 Display units and the daily hydration goal survive relaunch. Using the same persistence technology as drink history avoids an interim settings-store migration and keeps these preferences within the intended future sync scope. Cloud sync is not yet implemented.
 
@@ -152,18 +152,22 @@ Display units and the daily hydration goal survive relaunch. Using the same pers
 
 Profile now exposes basic hydration goal editing through a native stepper:
 
-- Profile shows the current goal and lets the user change its value.
+- Opening Profile copies the currently applied goal into a draft.
+- Stepper taps change that draft, not the persisted goal.
 - Editing retains the goal's existing unit; display-unit selection is a separate preference.
-- Today updates from the changed goal.
+- Closing Profile, including swipe dismissal, commits the final draft once.
+- Today receives the changed goal only after the save succeeds.
 - The changed goal survives app restart.
 
-The current implementation stores one goal, not a history of changes. On 27 September 2026, we decided that `0.4` should retain historical hydration goals rather than only the latest value. The implementation follow-up is described below; this history cannot be reconstructed from the existing settings timestamp alone.
+Closing without a goal change, including moving the stepper back to its starting value, does not append history or update the settings timestamp through the goal-save operation. Display-unit saves remain separate. Terminating the app before Profile closes leaves the goal draft uncommitted.
+
+If the goal save fails, the settings mutation and new history insertion are rolled back. Today keeps the previous goal, the failure is logged, and an alert asks the user to reopen Profile and try again.
 
 ## Drink Deletion
 
 Individual drink deletion from Stats and the Debug-only bulk history reset were implemented under [#91](https://github.com/franksedivy/watered/issues/91).
 
-Both currently hard-delete the selected SwiftData records. Individual deletion targets a stable drink UUID. The app saves pending changes before deleting, saves the deletion before updating the in-memory store, and rolls back a failed deletion. Drink deletion preserves profile settings.
+Both currently hard-delete the selected SwiftData records. Individual deletion targets a stable drink UUID. The app saves pending changes before deleting, saves the deletion before updating the in-memory store, and rolls back a failed deletion. These operations delete only drink records, preserving profile settings and goal history. If the bulk reset dismisses Profile after a goal edit, normal Profile-dismissal handling also commits that draft.
 
 There is no app-owned soft-delete flag or tombstone record. This documents the local-only implementation, not a decision about how deletions will propagate through future iCloud or HealthKit integrations.
 
@@ -247,21 +251,34 @@ Those fields should not be added in `0.4` unless the persistence implementation 
 - onboarding-based goal recommendations
 - production analytics provider integration
 
-## Historical Goals: Decision And Remaining 0.4 Work
+## Historical Hydration Goals
 
 **Decision, 27 September 2026:** preserve a historical record of daily hydration goal changes. A single current setting is not sufficient as the long-term record.
 
 Changes to a person's goal can be meaningful alongside training, a move, or other changes in circumstances. Keeping the history will support later analysis of how goals evolve and comparison of progress against the relevant historical goal, rather than applying the latest goal to every past day. This does not add training or location tracking to the scope.
 
-The current `PersistentAppSettings` implementation still overwrites the goal value. Historical storage is therefore remaining implementation work for `0.4`, not an already completed capability.
+Implemented under [#93](https://github.com/franksedivy/watered/issues/93). `PersistentAppSettings` remains the current settings snapshot; earlier goals live in separate records:
 
-The follow-up needs to preserve goal values, units, and change timing while keeping the current goal available to Today and Profile. Before implementation, agree:
+```text
+PersistentHydrationGoalChange
+- id: UUID
+- goalValue: Double
+- goalUnitID: String
+- changedAt: Date
+- source: String
+```
 
-- when a changed goal takes effect, including multiple changes within a day
-- what constitutes a saved change when using the Profile stepper
-- how to initialise history from existing settings without inventing earlier values or effective dates
+`HydrationGoalChange` is the immutable app-model representation. Its persistence mapper preserves identity, amount, unit, timestamp, and source, and rejects unknown stored units or sources. `WateredApp` registers the history model alongside drinks and settings.
 
-Add focused tests for retaining previous goals, selecting the applicable goal, and preserving history across restart. A historical-goal chart or a broader statistics redesign is not required to establish the stored history.
+`HydrationGoalSource` has stable values `appDefault`, `manual`, and `calculated`. The current app writes `appDefault` when creating first-run settings and `manual` for Profile commits. `calculated` reserves provenance for a future calculation flow; it does not implement one.
+
+`AppSettingsPersistence.saveGoal` compares the numeric value and stored unit. A changed goal updates current settings and appends one history record in a single save, using the same timestamp for settings `updatedAt` and history `changedAt`. Earlier history remains untouched. Unrelated pending context changes are saved before this operation so its rollback does not discard them.
+
+Each changed Profile session becomes effective on its successful commit, not at midnight. Several committed sessions in one day can therefore produce several records, ordered by `changedAt`. Intermediate stepper values are deliberately not retained. Loading settings or changing display preferences alone does not append goal history.
+
+There are no existing production users to migrate. Existing development settings are returned unchanged without inventing a baseline or backdating history; only subsequent changed goals are recorded. A fresh store receives its initial default record. The current 2700 ml default remains a placeholder, not an evidence-backed recommendation. Research, onboarding, and any calculated recommendation remain future work.
+
+This supplies historical storage, not a historical-goal chart, a past-day goal-selection API, or retrospective progress calculations. Test coverage and its limits are recorded on [Testing Approach](Testing-Approach#hydration-goal-history).
 
 ## Deferred Integration Decisions
 
