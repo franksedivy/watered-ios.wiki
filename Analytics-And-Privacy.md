@@ -16,11 +16,13 @@ The goal of analytics is to answer product questions such as:
 
 Analytics should help make the product better. It should not try to build a detailed profile of the user.
 
-## Current Decision
+## Current Status
 
-Watered currently does not have production analytics SDK in `0.3`. For `0.3`, the app will continue using Apple-native debug logging for local development visibility.
+The provider-independent analytics boundary is implemented in `0.4` under #85. Debug builds select a local logging client; Release builds select a no-op client.
 
-Production analytics will begin in `0.4` only after Watered has a clearer app state or store boundary for drink logging and settings.
+Two event types are defined, but app actions do not emit them yet. Connecting those actions is the next step under #86.
+
+There is no production analytics SDK, network transport, event queue, user identity, or automatic capture. Provider selection remains open under #84; the boundary does not depend on that decision.
 
 ## Debug Logging Is Not Analytics
 
@@ -32,33 +34,26 @@ Analytics is for privacy-reviewed product measurement. It should be intentionall
 
 Debug logging can say more because it stays in development builds. Analytics should say less because it may leave the device.
 
-## Proposed Architecture
+The debug analytics client uses `wateredLog` as its output mechanism. This does not turn other development logs into analytics events or authorise forwarding them to a future provider.
 
-Watered should introduce an app-owned analytics boundary before choosing a provider.
+## Implemented Architecture
 
-Possible pieces:
+The implementation lives in `Watered/Watered/Analytics/`:
 
-- `AnalyticsClient` as a protocol or small interface for recording events.
-- `AnalyticsEvent` for typed event names and allowed properties.
-- `NoOpAnalyticsClient` as the default implementation that records nothing.
-- `DebugAnalyticsClient` as an optional development implementation that writes analytics-shaped events through `wateredLog`.
-- A future provider adapter once Watered chooses a production analytics tool.
+- `AnalyticsEvent` is a nonisolated, equatable enum defining event cases and their allowed properties. Constructing an event has no side effects.
+- `AnalyticsClient` is a main-actor protocol with `track(_:)`.
+- `NoOpAnalyticsClient` performs no logging, storage, or transmission.
+- `DebugAnalyticsClient` is compiled only in Debug builds and writes explicitly formatted events through `wateredLog`.
 
-This keeps views and model objects from depending directly on a vendor SDK.
+`WateredApp` selects the client and passes it through `WateredRootView` to `WateredTabView`. The no-argument root and tab initialisers use the no-op client, including previews. The tab view receives the dependency but does not call it yet.
+
+A future provider adapter can implement the same protocol. Leaf views, model calculations, and formatting helpers do not need a vendor SDK dependency.
 
 ## Event Placement
 
-Analytics events should come from meaningful app or state boundaries.
+Events should come from meaningful app action boundaries. The first wiring under #86 should record Add Drink opening and successful drink submission through either the form or a recent-drink shortcut.
 
-Good places to emit analytics later:
-
-- app launch boundary
-- top-level navigation boundary
-- Add Drink opened
-- Drink Entry accepted by the store
-- display unit changed through settings/profile
-- hydration goal reached
-- Learn content viewed, once Learn contains real content
+A successful submission event belongs after persistence succeeds, not merely after an entry is accepted into in-memory state. Loading existing records is not a new drink submission. Analytics must not determine whether the app action succeeds.
 
 Avoid analytics in:
 
@@ -67,38 +62,24 @@ Avoid analytics in:
 - SwiftUI computed properties that may run repeatedly during rendering
 - temporary prototype-only controls
 
-## Initial Candidate Events
+## Defined Events
 
-The first event set should stay small:
+The current typed contract contains only:
 
-| Event | Purpose |
-| --- | --- |
-| `app_opened` | Understand broad app usage. |
-| `screen_viewed` | Understand which main app areas are used. |
-| `add_drink_opened` | Understand whether the primary add flow is being started. |
-| `drink_logged` | Understand whether users successfully log drinks. |
-| `display_unit_changed` | Understand unit preferences at a broad level. |
-| `hydration_goal_reached` | Understand whether the core outcome happens. |
-| `learn_content_viewed` | Understand Learn usage once Learn contains real content. |
+| Swift event | Debug event name | Allowed properties |
+| --- | --- | --- |
+| `addDrinkOpened` | `add_drink_opened` | None |
+| `drinkAdded(method:)` | `drink_added` | `method`: `form` or `recent` |
 
-Only add more events when there is a clear product question behind them.
+These are definitions, not evidence that the app currently emits events.
+
+Display-unit and daily-goal change events are possible later additions, not part of the implemented contract. App-open, screen-view, goal-reached, and Learn-content events remain deferred until there is a clear product question behind them.
 
 ## Allowed Properties
 
-Allowed properties should be broad, explicit, and non-personal.
+The only current property is the submission method: `form` or `recent`. It describes the interaction, not the contents of the drink entry.
 
-Possible safe properties:
-
-- screen name, such as `today`, `learn`, `profile`, or `add_drink`
-- source, such as `manual_form` or `recent_drink`
-- broad drink category, such as `water`, `caffeinated`, `alcoholic`, `other`, or `unknown`
-- rounded or bucketed volume range
-- selected display unit
-- goal reached boolean
-- app version
-- build type
-
-Avoid stable user identifiers unless the privacy impact is reviewed and the decision is documented.
+Drink type, category, amount, selected unit, goal value, entry UUID, timestamps, and stable user or device identifiers are not included. New properties require a documented product purpose, privacy review, and an explicit change to the typed contract. A future adapter must also be reviewed for metadata it adds automatically.
 
 ## Disallowed Data
 
@@ -117,59 +98,28 @@ Watered should not send:
 
 The default posture should be: if Watered does not need it to answer a clear product question, do not collect it.
 
-## Aggregate Stats
+## Aggregate Volume Proposal
 
-Watered may eventually publish fun aggregate stats on the website.
+The desired public metric is total litres logged across Watered, not individual user histories. It is not implemented, and the current events contain no volume property.
 
-Possible future examples:
+Proposed counting rules to confirm before implementation:
 
-- total litres logged across all users
-- number of drinks logged
-- number of goal-reached days
-- broad drink category totals
-- broad unit preference counts
+- Count raw liquid volume from successfully saved new drinks, not estimated hydration contribution.
+- Normalise amounts to millilitres for calculation and display the total in litres.
+- Treat the number as volume ever logged, without subtracting later deletions.
+- Exclude development and test activity and prevent retries from counting the same submission twice.
 
-These should be built from aggregate or heavily reduced data. Watered should not need to reconstruct individual drink histories to publish them.
+The collection mechanism, consent policy, retry handling, and public presentation remain undecided. Offline use or non-participation may mean the result represents reported volume rather than every drink logged by every user.
 
-## Provider Shortlist
+An aggregate dashboard or batched payload does not by itself make collection anonymous. This proposal does not authorise sending individual drink amounts or health-related histories off-device.
 
-### Apple App Store Connect Analytics
+## Provider Decision
 
-Apple App Store Connect Analytics is the baseline option.
+No provider has been selected. Apple-native reporting remains the baseline; custom product-event reporting is a separate decision under #84.
 
-It requires no extra SDK and can help with App Store and product performance metrics. It will not answer all product-specific questions, such as which Add Drink paths are working, but it should be used as a default baseline.
+Matomo and Simple Analytics have been discussed more recently than the original TelemetryDeck and Aptabase shortlist. None has been adopted. The choice should consider privacy, extensibility, dashboard needs, and the actual payload and metadata collected, rather than a provider's positioning alone.
 
-### TelemetryDeck
-
-TelemetryDeck is a strong Apple-app candidate because it offers a Swift SDK and privacy-focused analytics.
-
-It may be a good fit if Watered wants product dashboards and app-specific events while keeping a privacy-conscious story.
-
-Review identifiers, session handling, App Store privacy guidance, and EU/data-processing implications before adoption.
-
-### Aptabase
-
-Aptabase is a strong simple analytics candidate because it is privacy-focused, open source, and supports manually tracked events.
-
-It may be the best fit if Watered prefers simple anonymous product analytics over user-level retention analysis.
-
-### PostHog
-
-PostHog is powerful, but likely too broad for Watered's first analytics implementation.
-
-Only consider it later if Watered needs deeper product analytics, feature flags, or experiments. Avoid automatic capture and session replay unless there is a very clear, documented reason.
-
-### Firebase / Google Analytics
-
-Firebase Analytics is not preferred for Watered's current privacy posture.
-
-It is capable and common, but it brings a larger analytics and privacy disclosure surface than Watered needs at this stage.
-
-### Custom Aggregate Backend
-
-A custom aggregate backend may eventually be useful for public website stats.
-
-This is too early for `0.3` and should be revisited after persistence and the website's public stats needs are clearer.
+A separate aggregate backend remains an option for public volume statistics, not an agreed architecture. No SDK or backend is required to complete the current boundary and local event wiring.
 
 ## App Store Privacy Notes
 
@@ -178,26 +128,31 @@ Any production analytics must be reflected in:
 - App Store Connect app privacy answers
 - the app privacy policy
 - any privacy choices or opt-out UI
-- the app privacy manifest if the app or SDK collects data
+- applicable app and SDK privacy manifest requirements
 
 Apple's App Privacy Details include `Product Interaction` under Usage Data and define `Analytics` as a purpose for evaluating user behaviour and product features.
 
 Because Watered may later work with HealthKit, analytics should avoid raw HealthKit data and raw health-related user history unless there is a separate, explicit decision.
 
+No App Store privacy classification, including "Data Not Linked to You", has been decided for a future provider. That assessment must use the final collection and configuration, not the current no-op implementation or an aggregated dashboard.
+
 ## Open Questions
 
 - Should Watered use opt-in or opt-out analytics before public release?
-- Should Watered avoid stable anonymous identifiers entirely?
+- Can the required product questions be answered without introducing stable identifiers? The current contract has none.
 - Should public website stats come from product analytics, a separate aggregate backend, or both?
-- Which provider best matches Watered's privacy posture once `0.4` state and persistence architecture exists?
+- Which provider, if any, best matches Watered's privacy and extensibility requirements?
+- What collection and counting rules should apply to the proposed cumulative volume metric?
 - What needs to be disclosed in App Store Connect once a provider is selected?
 
 ## Related Tickets
 
-- [#36 Establish analytics architecture](https://github.com/franksedivy/watered/issues/36)
-- [#41 Implement Apple-native debug logging](https://github.com/franksedivy/watered/issues/41)
-- [#74 Introduce app state store for drink logging and settings](https://github.com/franksedivy/watered/issues/74)
-- [#75 Add privacy-aware analytics event boundary](https://github.com/franksedivy/watered/issues/75)
+- [#36 Establish analytics architecture](https://github.com/franksedivy/watered-ios/issues/36)
+- [#41 Implement Apple-native debug logging](https://github.com/franksedivy/watered-ios/issues/41)
+- [#75 Analytics boundary parent](https://github.com/franksedivy/watered-ios/issues/75)
+- [#84 Provider research and reporting direction](https://github.com/franksedivy/watered-ios/issues/84)
+- [#85 Provider-independent boundary implementation](https://github.com/franksedivy/watered-ios/issues/85)
+- [#86 App event wiring](https://github.com/franksedivy/watered-ios/issues/86)
 
 ## References
 

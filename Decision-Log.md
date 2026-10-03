@@ -371,17 +371,14 @@ This direction is documented in [[Analytics And Privacy]].
 
 ## Add An Analytics Boundary Before Adding A Provider
 
-Watered should not add a production analytics SDK in `0.3`.
+The provider-independent boundary is implemented in `0.4` under #85. It defines typed events and a main-actor client protocol without a production SDK or network transport.
 
-The next step is to introduce a small app-owned analytics boundary in `0.4`, after or alongside the state/store work.
+Debug builds select a local `wateredLog` implementation. Release builds and no-argument preview construction use a no-op implementation. The dependency is passed from `WateredApp` through the root view to the tab view.
 
-Provider selection remains open. The shortlisted directions are:
+The initial contract contains only Add Drink opening and successful drink addition, with `form` or `recent` as the submission method. It contains no drink amounts, types, goal values, entry identifiers, or user identities. App event emission remains separate work under #86.
 
-- Apple App Store Connect Analytics as a baseline
-- TelemetryDeck
-- Aptabase
-- a later custom aggregate backend for public website stats
+Provider selection remains open under #84. Apple-native reporting remains the baseline; discussion of Matomo and Simple Analytics has not resulted in adoption of either.
 
-PostHog and Firebase are not preferred for the first implementation because they are likely broader than Watered needs right now.
+The proposed cumulative litres metric needs a separate collection and privacy decision. It is not part of the current event contract, and no backend or App Store privacy classification has been agreed for it.
 
 Views and model objects should not depend directly on a provider SDK.

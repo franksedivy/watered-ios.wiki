@@ -161,16 +161,18 @@ Watered does not currently ship production analytics.
 
 Analytics is documented separately in [[Analytics And Privacy]] because it has product, privacy, App Store, and architecture implications.
 
-The current direction is to introduce an app-owned analytics boundary in `0.4` before selecting a provider or adding an SDK.
+The app-owned analytics boundary is implemented in `0.4` under #85, without a provider SDK or network transport.
 
-Analytics should not be emitted directly from model computed properties, formatting helpers, or vendor SDK calls inside views.
+- `AnalyticsEvent` defines `addDrinkOpened` and `drinkAdded(method:)`, with `form` and `recent` as the only method values.
+- `AnalyticsClient` defines the main-actor `track(_:)` boundary.
+- `DebugAnalyticsClient` writes events through `wateredLog` and is compiled only in Debug builds.
+- `NoOpAnalyticsClient` performs no analytics work and is selected in Release builds.
 
-The expected future shape is:
+`WateredApp` selects the implementation and injects it through `WateredRootView` into `WateredTabView`. No-argument root and tab initialisers use the no-op client, including previews.
 
-1. App or store actions decide that a product event happened.
-2. A Watered-owned analytics client receives a typed event.
-3. A no-op or debug implementation handles the event during development.
-4. A future provider adapter can be added after the event model and privacy rules are agreed.
+App actions do not emit these events yet. #86 will connect the action boundaries, with successful drink events recorded only after persistence succeeds. Loading existing records must not count as adding drinks.
+
+Analytics should not be emitted from model computed properties or formatting helpers. Leaf views and model objects remain independent of any provider SDK. A future adapter can implement `AnalyticsClient` after provider and privacy decisions are complete.
 
 ## SwiftUI View File Structure
 

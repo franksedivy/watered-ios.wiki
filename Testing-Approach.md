@@ -53,6 +53,23 @@ The first four tests use isolated in-memory SwiftData containers and read saved 
 
 `ProfileUITests.swift` checks that repeated stepper edits followed by swipe dismissal and reopening retain the final goal. It does not inspect intermediate writes or history counts.
 
+## Analytics Tests
+
+`AnalyticsEventTests.swift` covers the provider-independent event contract:
+
+- `drinkLoggingMethodsUseStableLabels` checks the `form` and `recent` raw values.
+- `drinkAddedEventsDistinguishLoggingMethods` checks that events with different submission methods are unequal.
+
+These tests check event construction, not app event emission. They do not verify debug log formatting, event timing or counts, failed-save suppression, or delivery to a provider. App action wiring and its verification belong to #86.
+
+### Verified On 3 October 2026
+
+- The full Debug suite passed: 96 tests, zero failures and zero skipped tests, including both analytics event tests.
+- A Release build launched successfully with the no-op client selected by the build configuration.
+- The no-op implementation was inspected and contains no analytics work; this is not a separate behavioural test.
+
+The Release check was a build and launch check, not a full Release test-suite run. No production transport or real app-event emission was exercised.
+
 ## UI Tests
 
 Current coverage includes:
