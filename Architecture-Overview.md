@@ -29,6 +29,7 @@ The current guiding principle remains:
 ### App Entry
 
 - `WateredApp.swift` starts the SwiftUI app and opens `WateredRootView`.
+- It registers the SwiftData models for drinks, current settings, and goal history. Debug UI tests can request isolated in-memory storage; normal launches use local persistent storage.
 - `WateredRootView.swift` provides a named root view instead of using a generic template-style `ContentView`.
 
 `ContentView` has been removed.
@@ -36,6 +37,7 @@ The current guiding principle remains:
 ### Top-Level App Navigation
 
 - `WateredTabView.swift` owns the native `TabView`.
+- The visible tabs are Today and Stats. Stats currently uses the file named `LearnView.swift`.
 - `WateredTabView.swift` owns the shared in-memory store and coordinates loading and saving SwiftData records.
 
 Current state includes:
@@ -47,6 +49,7 @@ Current state includes:
 - selected display unit and daily goal, loaded from persistent settings
 - the uncommitted Profile goal draft
 - Add Drink save-error presentation
+- the active local calendar day and goal-save error presentation
 
 This state lives above Today, Add Drink, and Profile because those screens need access to shared app-level values.
 
@@ -57,6 +60,14 @@ Add Drink needs the selected display unit so its predefined volume options match
 Profile needs to update the selected display unit.
 
 `WateredStore` owns the in-memory drink collection; SwiftData owns its persisted records. `AppSettings` and `PersistentAppSettings` represent current settings. See [Persistence](Persistence) for storage and goal-history details.
+
+### Persistence Loading
+
+On appearance, `WateredTabView` maps its queried drink records into `WateredStore` and loads or creates settings through `AppSettingsPersistence`. Changes to the drink query trigger a store reload. Records with unrecognised type, unit, or source identifiers are skipped during mapping and counted in the debug log; they are not deleted from disk.
+
+Settings loading applies the saved display unit and current goal. First-run settings and initial goal history are saved together. A settings load or mapping failure leaves the current UI values unchanged and is logged. This is not a general recovery or migration mechanism.
+
+The view still owns drink write/delete operations, display-unit mutations, and Debug save-failure configuration. Separating those responsibilities is planned under [#114](https://github.com/franksedivy/watered-ios/issues/114) for 0.5, not implemented in 0.4.
 
 ### Today View
 
@@ -74,6 +85,18 @@ Today screen states are separated into their own files:
 - `GoalReachedTodayView.swift`
 
 These state views display their assigned state. They do not decide which state is active.
+
+### Local Calendar Day
+
+`TodayCalendarDay` holds the active date and calendar. `WateredTabView` filters the store's full history for that local day before passing entries to Today. It listens for `UIApplication.significantTimeChangeNotification` and refreshes the active date when notified, including the day-change path implemented under #90.
+
+Refreshing Today does not delete yesterday's drinks or reset persisted history. Stats and Recents continue to use the full history. The helper currently captures its calendar at initialisation and refreshes only its date; this should not be read as a guarantee that every runtime time-zone or background/resume scenario has been verified.
+
+### Stats And Deletion
+
+`LearnView` currently presents Stats: a date-grouped list of retained drinks, newest first. `StatsDrinkEntryDetailView` shows the amount, type, source, UUID, and logged/created/updated timestamps.
+
+Individual deletion is available outside Debug builds. The detail view requests deletion by UUID, dismisses after success, and presents an error after failure. Persistence is handled by the parent, not by the detail view. The separate bulk history reset in Profile is Debug-only. See [Persistence](Persistence#drink-deletion) for save and rollback behaviour.
 
 ### Today Shared Views
 
@@ -94,7 +117,7 @@ This keeps `TodayView` focused on coordination rather than layout details.
 
 Profile can change the unit, but it does not own the unit state.
 
-Display-unit changes are saved through the parent. The final goal draft is committed on Profile dismissal, with a history record when the goal changes.
+Display-unit changes mutate the settings record through the parent and currently rely on SwiftData autosave. The final goal draft is explicitly saved on Profile dismissal, with a history record when the goal changes. These are separate persistence paths.
 
 ### Add Drink
 
@@ -120,6 +143,8 @@ The sheet currently supports:
 - showing a save-error alert while retaining the form for retry
 
 Recent drinks are derived by `WateredStore` from saved history and exposed as `RecentDrinkOption` values. The section is hidden when no options exist.
+
+The initial sheet height is smaller without Recents and taller when shortcuts exist; both configurations allow expansion to full height.
 
 `WateredTabView.persistDrinkEntry` inserts and explicitly saves each submission. On failure it rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert.
 
@@ -156,6 +181,8 @@ Views should not calculate hydration totals, remaining hydration, contribution v
 - `WateredDebug.swift` currently provides the `wateredLog` helper.
 
 Debug logging is used to make app behaviour visible while learning and prototyping.
+
+`wateredLog` writes through `OSLog.Logger` in Debug builds and is a no-op in Release builds. These development logs are not forwarded to a reporting service.
 
 Logs should describe meaningful state changes and responsibility boundaries, such as navigation changes, display-unit changes, Add Drink opening, form submission, recent-drink submission, and entries being added to app state.
 
@@ -223,6 +250,6 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 - Add the real drink catalogue destination for choosing from all drink types.
 - Decide whether custom volume entry is needed beyond predefined values.
 - Establish app-wide colour, typography, and theme tokens.
-- Decide how debug logging should behave in production builds.
+- Separate persistence and Debug test configuration from `WateredTabView` under [#114](https://github.com/franksedivy/watered-ios/issues/114).
 - Review whether `HydrationSummaryViewData` should remain view data or evolve into a fuller view model later.
-- Review actor-isolation warnings and `await` usage as Swift 6 adoption tightens.
+- Keep future Swift language-mode changes separate from SDK upgrades. The #88 warning cleanup is complete; current language-mode settings are recorded in [Decision Log](Decision-Log#target-the-latest-stable-ios-release).

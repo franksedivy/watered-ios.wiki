@@ -72,7 +72,7 @@ Display units are handled separately by `VolumeFormatter`.
 
 This lets Watered calculate hydration consistently while still displaying values in the user's selected unit.
 
-Display-unit switching is currently surfaced through the temporary Profile sheet.
+Display-unit switching is surfaced through the Profile sheet.
 
 The selected display unit is passed into `TodayView`, then into `HydrationSummaryViewData`, where model values are formatted for display.
 
@@ -98,11 +98,11 @@ The selected unit currently affects:
 - drink breakdown consumed volume text
 - Add Drink volume picker options
 
-The selected unit is temporary and non-persistent.
+The selected unit is stored in SwiftData through `PersistentAppSettings` and restored on relaunch. `AppSettings` represents the settings used by the app.
 
-It resets when the app relaunches.
+On first run, `AppSettings.defaults` selects US fluid ounces for a US measurement system and milliliters otherwise, including the UK. Imperial fluid ounces remain available as a manual selection. Saved preferences take precedence over later locale changes.
 
-A later settings or persistence milestone should move this into a dedicated settings model.
+Changing the display preference does not rewrite stored drink amounts or the goal's stored unit. Recent-drink shortcuts retain the original drink amount and unit. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for the current save behaviour.
 
 ## Add Drink Entry Creation
 
@@ -122,6 +122,8 @@ Recent-drink shortcuts use `RecentDrinkOption`, which carries enough structured 
 
 Both paths feed the same hydration model after submission. The Add Drink UI decides what the user selected, but the model still owns drink amounts, units, and hydration contribution rules.
 
+In `0.4`, both paths are explicitly saved before `WateredStore` and Today update. A failed save leaves the sheet open for retry. Recents is derived from retained drink history, not placeholder data.
+
 ## Negative Hydration Contribution
 
 Hydration contribution can now be negative. This is mainly used for alcoholic drinks.
@@ -135,8 +137,6 @@ Example:
 
 The raw liquid total still includes the full drink volume. The hydration target uses the calculated hydration contribution.
 
-## Support Recent iOS Versions
+## Platform Support
 
-Watered will initially target the latest iOS version, or the latest version plus one previous major release during transition periods.
-
-This keeps the codebase simpler while the app is young and allows Watered to use modern SwiftUI, SF Symbols, HealthKit, WidgetKit, WatchKit, and platform design APIs without carrying unnecessary compatibility code.
+Watered targets iOS 27 as its minimum supported version. The policy is to adopt the latest stable major iOS release as soon as practically possible after validation, rather than supporting the previous major version by default. See [Decision Log](Decision-Log#target-the-latest-stable-ios-release) for the platform policy and separate Swift language-mode setting.

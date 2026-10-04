@@ -146,6 +146,16 @@ The settings record uses the identifier `appSettings` and represents the current
 
 Display units and the daily hydration goal survive relaunch. Using the same persistence technology as drink history avoids an interim settings-store migration and keeps these preferences within the intended future sync scope. Cloud sync is not yet implemented.
 
+## Settings Loading And Display-Unit Saves
+
+`AppSettings.defaults` chooses US fluid ounces for a US measurement system and milliliters otherwise, including the UK. Imperial fluid ounces remain selectable in Profile. These are first-run defaults; loading an existing settings record preserves its saved preference rather than recalculating it from the current locale.
+
+`WateredTabView` applies loaded settings to the runtime display unit and daily goal. Loading or mapping failures leave the current UI values unchanged and produce a debug log; no recovery UI is implemented for that path.
+
+Display-unit changes currently mutate the queried settings record and its `updatedAt` timestamp through `WateredTabView.saveDisplayUnit`. This path relies on SwiftData autosave rather than explicitly saving or presenting a save-error alert. It is separate from the explicit saves used for new drinks and goal commits. Applying a loaded unit can also trigger this change handler; it is not currently guarded against an unchanged stored value.
+
+Changing display units does not rewrite drink amounts, change the goal's stored unit, or append goal history. Moving this operation into `AppSettingsPersistence` and reviewing its save contract are planned under [#116](https://github.com/franksedivy/watered-ios/issues/116), not part of the 0.4 implementation.
+
 ## Goal Editing
 
 Profile now exposes basic hydration goal editing through a native stepper:
@@ -160,6 +170,20 @@ Profile now exposes basic hydration goal editing through a native stepper:
 Closing without a goal change, including moving the stepper back to its starting value, does not append history or update the settings timestamp through the goal-save operation. Display-unit saves remain separate. Terminating the app before Profile closes leaves the goal draft uncommitted.
 
 If the goal save fails, the settings mutation and new history insertion are rolled back. Today keeps the previous goal, the failure is logged, and an alert asks the user to reopen Profile and try again.
+
+## Drink Loading And Mapping Limits
+
+`WateredTabView` reads SwiftData drink records sorted by `loggedAt`, maps them into `DrinkEntry` values, and replaces the in-memory history in `WateredStore`. This runs on appearance and when the drink query changes. Loading existing entries does not emit drink-addition analytics.
+
+The mapper rejects unrecognised drink-type, unit, or source identifiers. The loader skips these records and logs their count; it does not delete them from disk or display a recovery warning. Such records are absent from Today, Stats, and Recents even though they remain stored. This is a current limitation, not a completed migration or unknown-catalogue-item policy. Catalogue compatibility work is planned under [#100](https://github.com/franksedivy/watered-ios/issues/100) and [#103](https://github.com/franksedivy/watered-ios/issues/103).
+
+## Recent Drinks From History
+
+`WateredStore.recentDrinkOptions` derives shortcuts from the full loaded history, not just today's drinks. It sorts by `loggedAt` newest first and keeps the first occurrence of each combination of drink type, numeric volume, and stored unit.
+
+Equivalent volumes recorded in different units remain separate shortcuts. Each option retains its original amount and unit, even if the display preference later changes. Recents is recomputed from history rather than stored in a separate table.
+
+Tapping a shortcut creates a new manual entry with a new UUID and the current logging time, then follows the same save path as a form submission. It does not reuse the historical entry's identity or dates. Deleting a drink removes its shortcut only if no matching entry remains; an empty history hides the section.
 
 ## Drink Submission And Save Failure
 

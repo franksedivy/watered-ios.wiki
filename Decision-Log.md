@@ -19,6 +19,8 @@ Watered's minimum launch requirement is **iOS 27**. No iOS 26 compatibility work
 
 Swift language mode is a separate decision from the SDK and minimum iOS version.
 
+The 0.4 app and test targets currently use Swift 5 language mode (`SWIFT_VERSION = 5.0`). The app target uses MainActor default isolation; model types and tests declare isolation explicitly where needed. The actor-isolation warning cleanup was completed under #88. Adopting the newer SDK did not switch the project to Swift 6 language mode, and this records the current configuration rather than a completed Swift 6 migration.
+
 Related: [#68](https://github.com/franksedivy/watered/issues/68).
 
 # Model & Units
@@ -45,7 +47,7 @@ Current supported display units:
 
 ## Surface Display Unit Switching Through Profile
 
-Watered now exposes temporary display-unit switching through the Profile sheet.
+Watered exposes display-unit switching through the Profile sheet.
 
 The selected display unit is owned by `WateredTabView` and passed down to:
 
@@ -55,9 +57,9 @@ The selected display unit is owned by `WateredTabView` and passed down to:
 
 This proves the unit-aware model can support multiple display units end to end.
 
-For now, the selected unit is temporary and resets when the app relaunches.
+In 0.4, `AppSettings` and `PersistentAppSettings` replaced the temporary preference with SwiftData-backed settings. The selection survives relaunch. First-run defaults use US fluid ounces for a US measurement system and milliliters otherwise, including the UK; imperial fluid ounces can be selected manually. Saved settings take precedence over locale defaults.
 
-A later settings or persistence milestone should move this into a dedicated settings model.
+The display preference does not change the units stored on existing drinks or hydration goals. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for the current autosave boundary.
 
 ## Separate Raw Liquid From Hydration Contribution
 
@@ -200,7 +202,9 @@ Watered uses SwiftUI's native `TabView` for top-level navigation.
 The current tabs are:
 
 - Today
-- Learn
+- Stats
+
+Stats uses the existing `LearnView` file to show retained drink history grouped by date. Its detail screen exposes entry metadata and individual deletion. The educational Learn experience remains future work.
 
 Using the native `TabView` keeps the app closer to Apple's platform conventions and avoids maintaining a custom tab bar before there is a clear product reason to do so.
 
@@ -226,7 +230,7 @@ This means:
 
 - `AddDrinkView` owns temporary UI selections, such as selected drink type and selected volume
 - `AddDrinkDraft` knows how to turn those selections into a `DrinkEntry`
-- `WateredTabView` receives completed entries and appends them to temporary in-memory state
+- `WateredTabView` receives completed entries and delegates to `DrinkSubmissionHandler`, which saves before updating `WateredStore` and recording a successful-addition event
 
 This keeps the view focused on interaction and keeps model creation out of the SwiftUI body.
 
@@ -245,7 +249,7 @@ Each option carries:
 
 This allows a recent-drink pill to submit directly through the same `DrinkEntry` path as the normal Add Drink form.
 
-The current recent drinks are still placeholder data. Persistence-backed recent history belongs to a later milestone.
+In 0.4, `WateredStore` derives Recents from the full retained history, newest first, deduplicating by drink type, numeric volume, and stored unit. A shortcut creates a new entry with a new identity and current logging time; it does not reuse the historical record. See [Persistence](Persistence#recent-drinks-from-history).
 
 ## Parent Views Coordinate, Child Views Present
 
@@ -255,20 +259,20 @@ Child views should own their local layout and typography.
 
 For the current UI:
 
-- `WateredTabView` owns temporary app-level state and routing.
+- `WateredTabView` owns shared runtime state and routing, and currently coordinates persistence operations.
 - `TodayView` coordinates the Today screen.
 - Today state views present specific Today states.
 - Shared Today views present reusable display pieces.
 
 ## Treat Temporary UI As Real Structure
 
-Some early functionality is temporary, such as non-persistent display-unit selection, placeholder recent drinks, and in-memory entries.
+Earlier milestones used non-persistent display-unit selection, placeholder recent drinks, and in-memory-only entries. In 0.4 these have been replaced by persisted settings and drink history, with an in-memory store for the UI.
 
 Even so, the UI code should be named, separated, and organised as real app UI that can evolve.
 
 Temporary behaviour should not mean disposable structure.
 
-In 0.3, random demo drinks have been replaced by the first real Add Drink flow. Some Add Drink affordances remain placeholders, including change time, all-drinks catalogue navigation, and configuration/settings.
+In 0.3, random demo drinks were replaced by the first real Add Drink flow. Change-time/date selection, the full drink catalogue destination, and Add Drink configuration remain future work.
 
 ## Separate Today Appearance From TodayView
 
@@ -300,11 +304,11 @@ SwiftUI may evaluate computed properties multiple times, which can make logs noi
 
 ## Use SwiftData For Drink Entries In 0.4
 
-Watered will use SwiftData for drink entry persistence in `0.4`.
+Watered uses SwiftData for drink entry persistence in `0.4`.
 
-The first implementation should be local-only, but the data model should be shaped with future CloudKit sync in mind.
+The implementation is local-only. Future CloudKit schema and conflict behaviour still require validation; stable identity and timestamps alone do not establish sync readiness.
 
-This means the persisted drink entry model should avoid throwaway assumptions and should consider:
+The persisted drink entry model includes:
 
 - stable entry identity
 - logged-at date

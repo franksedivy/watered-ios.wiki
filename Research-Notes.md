@@ -191,22 +191,11 @@ Possible first formula:
 
 This keeps the model simple while allowing alcohol to increase remaining hydration when appropriate.
 
-## Modelling Implications
+## Implemented Modelling Approach
 
-The current `waterContentRatio` approach works for simple non-alcoholic drinks.
+The earlier `waterContentRatio` design has been replaced by `HydrationContributionRule`: `ratio(Double)`, `alcohol(defaultABV: Double)`, and `unknown`. This is the current implementation, not a proposed refactor.
 
-It may not be sufficient for alcohol.
-
-Alcohol may require a richer concept, such as:
-
-- hydration contribution ratio
-- hydration impact
-- alcohol hydration rule
-- net hydration contribution
-
-The important model requirement is that hydration contribution must be able to go below zero.
-
-That means Watered should not assume every logged drink moves the user closer to the hydration target.
+The model can return positive, zero, negative, or unknown contribution. Watered therefore does not assume every logged drink moves the user closer to the hydration target. Implementing these rules does not validate their scientific accuracy; the assumptions above still require evidence review as the catalogue expands.
 
 ## Resolved Alcohol Modelling Questions
 
@@ -227,16 +216,19 @@ With the current default of 13% ABV, normal servings are likely to produce a neg
 - Should Watered show alcohol assumptions in the app, or only in documentation?
 > For now, alcohol assumptions live in the Wiki and tests. Later, Watered should expose them through product UI, probably in educational content, a Learn view, or alcohol-related summaries. Longer term, Watered may also support weekly alcohol consumption summaries or - alcohol-free streaks and challenges
 
+## Implementation And Follow-Up Status
+
+- Hydration impact percentages and the positive, reduced, negative, and unknown/secondary presentation styles are implemented. See [Drink Types And Contributions](Drink-Types-And-Contributions#hydration-impact-display); style names are not medical classifications.
+- `DrinkType` remains a fixed nine-case enum in 0.4. Replacing it with a data-driven catalogue is planned under [#99](https://github.com/franksedivy/watered-ios/issues/99), with contract and historical-rule decisions in #100 and contribution evidence review in #102.
+- Overhydration guidance remains research under [#40](https://github.com/franksedivy/watered-ios/issues/40), not an implemented warning feature.
+- Custom ABV, custom drinks, and user-facing explanations of alcohol assumptions remain future work. Completing the basic Add Drink flow did not implement them.
+
 ## Open Questions
 - How should the UI communicate negative hydration contribution without sounding judgemental?
 - Should alcohol affect hydration progress immediately, or should the app eventually model timing?
-- Should alcohol be included in `DrinkType`, or represented through a richer drink model later?
 - How should mixed alcoholic drinks be represented when the mixer may contribute meaningful fluid?
 - Should alcohol have a separate warning or insight layer distinct from hydration contribution?
-- How should the UI communicate negative hydration contribution without sounding judgemental?
-- Should Watered visually distinguish positive, reduced, unknown, and negative hydration contribution?
 - How should electrolyte drinks or oral rehydration drinks be modelled if they may support hydration differently from plain water?
-- Should `DrinkType` remain a fixed enum long term, or should Watered eventually use a richer drink catalogue?
 - When custom drinks are added, how much should users be allowed to customise hydration contribution assumptions?
 
 

@@ -60,7 +60,7 @@ Hydration impact is also assigned a semantic style for the UI:
 | --- | --- |
 | Positive | Full or near-full hydration contribution |
 | Reduced | Some hydration contribution, but meaningfully reduced |
-| Negative | Net negative hydration contribution |
+| Negative | Low contribution band, including zero and net negative estimates |
 | Unknown | Watered cannot calculate the contribution responsibly |
 
 Current thresholds:
@@ -68,6 +68,8 @@ Current thresholds:
 | Hydration Impact | Style |
 | ---: | --- |
 | 80% and above | Positive |
-| 30% to 79% | Reduced |
+| At least 30% and below 80% | Reduced |
 | Below 30% | Negative |
 | Unknown | Secondary |
+
+`Negative` names a UI style, not a guarantee that the estimated contribution is below zero. For example, a positive contribution of 20% would use this style. These bands describe presentation, not medical risk thresholds.

@@ -39,6 +39,12 @@ Coverage includes:
 
 Mapping tests check value conversion. They do not verify disk persistence.
 
+### Calendar Day Refresh
+
+`TodayCalendarDay` tests use a fixed calendar and time zone to check same-day inclusion, previous-day exclusion, and updating the active date. `WateredStore` tests separately check filtering retained history by calendar day.
+
+These are model-level checks. They do not exercise delivery of the system significant-time-change notification, background/resume across midnight, daylight-saving transitions, or a runtime time-zone change. The current helper retains the calendar captured at initialisation. Those scenarios require separate verification before claiming broader rollover coverage.
+
 ### Hydration Goal History
 
 `AppSettingsPersistenceTests.swift` checks that:
@@ -134,6 +140,8 @@ These checks cover [#80](https://github.com/franksedivy/watered/issues/80) and g
 
 ### Not Yet Verified
 
+- A fresh full-suite and Release check after the final #86 failure-injection and test-plan changes
+- System-notification delivery and background/resume, daylight-saving, or runtime time-zone behaviour for Today refresh
 - Goal-history retention after drink deletion or bulk reset
 - Actual SwiftData or disk-write errors, rather than the injected Add Drink failure above
 - Goal-save failure, rollback, and its separate alert
