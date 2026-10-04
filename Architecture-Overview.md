@@ -6,12 +6,12 @@ Watered currently flows like this:
 
 1. `WateredApp` starts the SwiftUI app.
 2. `WateredRootView` provides the named root view for the app.
-3. `WateredTabView` owns the native tab navigation, sheet routing, and temporary app-level state.
-4. `TodayView` receives entries and display unit as input.
+3. `WateredTabView` owns native tab navigation, sheet routing, `WateredStore`, and the connection to persisted drinks and settings.
+4. `TodayView` receives today's entries, display unit, and daily goal as input.
 5. The floating add action opens `AddDrinkView` as a bottom sheet.
 6. `AddDrinkView` collects a drink type and predefined volume, or submits a recent-drink shortcut.
 7. `AddDrinkDraft` and `RecentDrinkOption` convert UI selections into real `DrinkEntry` values.
-8. `WateredTabView` appends submitted entries to temporary in-memory state and closes the sheet.
+8. `WateredTabView` delegates submission to `DrinkSubmissionHandler`, which saves through the supplied persistence operation before updating `WateredStore` and recording analytics. The parent closes the sheet on success or presents an error on failure.
 9. `HydrationTracker` calculates the current hydration state from drink entries and a daily goal.
 10. `HydrationSnapshot` captures that calculated state at one point in time.
 11. `HydrationSummaryViewData` converts the snapshot into display-ready strings, progress values, and breakdown rows.
@@ -36,15 +36,17 @@ The current guiding principle remains:
 ### Top-Level App Navigation
 
 - `WateredTabView.swift` owns the native `TabView`.
-- `WateredTabView.swift` owns temporary app-level state for the current Add Drink milestone.
+- `WateredTabView.swift` owns the shared in-memory store and coordinates loading and saving SwiftData records.
 
-Current temporary state includes:
+Current state includes:
 
 - selected tab
-- logged drink entries
+- logged drink entries in `WateredStore`, loaded from persistent history
 - Add Drink sheet visibility
 - Profile sheet visibility
-- selected display unit
+- selected display unit and daily goal, loaded from persistent settings
+- the uncommitted Profile goal draft
+- Add Drink save-error presentation
 
 This state lives above Today, Add Drink, and Profile because those screens need access to shared app-level values.
 
@@ -54,13 +56,13 @@ Add Drink needs the selected display unit so its predefined volume options match
 
 Profile needs to update the selected display unit.
 
-Later, this temporary state should move into a dedicated store or settings layer.
+`WateredStore` owns the in-memory drink collection; SwiftData owns its persisted records. `AppSettings` and `PersistentAppSettings` represent current settings. See [Persistence](Persistence) for storage and goal-history details.
 
 ### Today View
 
 - `TodayView.swift` coordinates the Today screen.
 - It receives drink entries and selected display unit from `WateredTabView`.
-- It owns the temporary daily goal used while persistence and settings are still out of scope.
+- It receives the persisted daily goal from the app shell rather than owning it.
 - It builds the tracker and summary view data.
 - It chooses which Today screen state should be displayed.
 
@@ -87,13 +89,12 @@ This keeps `TodayView` focused on coordination rather than layout details.
 
 ### Profile
 
-- `ProfileView.swift` shows the temporary Profile sheet.
-- It currently contains a segmented display-unit picker.
-- The selected unit is passed in as a binding from `WateredTabView`.
+- `ProfileView.swift` shows the Profile sheet with a segmented display-unit picker and daily-goal stepper.
+- The selected unit and goal draft are passed in as bindings from `WateredTabView`.
 
 Profile can change the unit, but it does not own the unit state.
 
-This is temporary behaviour. A later settings milestone should move display preferences into a dedicated settings model.
+Display-unit changes are saved through the parent. The final goal draft is committed on Profile dismissal, with a history record when the goal changes.
 
 ### Add Drink
 
@@ -102,6 +103,8 @@ This is temporary behaviour. A later settings milestone should move display pref
 - `AddDrinkPillRow.swift` provides the shared horizontally scrolling pill row used by recent drinks and drink types.
 - `AddDrinkDraft.swift` converts selected form values into a `DrinkEntry`.
 - `RecentDrinkOption.swift` represents complete recent-drink shortcuts that can submit directly.
+- `AddDrinkSubmissionMethod.swift` distinguishes form and recent-drink interactions without coupling the sheet to analytics.
+- `DrinkSubmissionHandler.swift` coordinates persistence, store updates, and successful submission events.
 
 The current Add Drink flow is intentionally still small, but it now creates real app model data.
 
@@ -113,9 +116,12 @@ The sheet currently supports:
 - selecting a predefined volume in the active display unit
 - submitting with the checkmark action
 - tapping a recent-drink shortcut to submit immediately
-- closing the sheet after a drink entry is added
+- closing the sheet after a drink entry is successfully saved
+- showing a save-error alert while retaining the form for retry
 
-Recent drinks are still placeholder data. They are structured as `RecentDrinkOption` values so they can later become persistence-backed without changing the basic view shape.
+Recent drinks are derived by `WateredStore` from saved history and exposed as `RecentDrinkOption` values. The section is hidden when no options exist.
+
+`WateredTabView.persistDrinkEntry` inserts and explicitly saves each submission. On failure it rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert.
 
 The change-time affordance, full drink catalogue, custom volume entry, and Add Drink settings/configuration screen remain future work.
 
@@ -170,7 +176,7 @@ The app-owned analytics boundary is implemented in `0.4` under #85, without a pr
 
 `WateredApp` selects the implementation and injects it through `WateredRootView` into `WateredTabView`. No-argument root and tab initialisers use the no-op client, including previews.
 
-App actions do not emit these events yet. #86 will connect the action boundaries, with successful drink events recorded only after persistence succeeds. Loading existing records must not count as adding drinks.
+Under #86, the floating add action records `addDrinkOpened`. `DrinkSubmissionHandler` receives the injected client, saves the submitted entry, updates the store, and then records `drinkAdded(method:)`. Save failures and loading existing records do not emit addition events.
 
 Analytics should not be emitted from model computed properties or formatting helpers. Leaf views and model objects remain independent of any provider SDK. A future adapter can implement `AnalyticsClient` after provider and privacy decisions are complete.
 
@@ -213,9 +219,6 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 
 ## Current Known Cleanup
 
-- Move temporary drink entries into a dedicated store when persistence is introduced.
-- Move temporary display-unit state into a settings model when settings/persistence are introduced.
-- Replace placeholder recent-drink options with persistence-backed recent drinks.
 - Add real change-time/date selection to Add Drink.
 - Add the real drink catalogue destination for choosing from all drink types.
 - Decide whether custom volume entry is needed beyond predefined values.

@@ -161,6 +161,18 @@ Closing without a goal change, including moving the stepper back to its starting
 
 If the goal save fails, the settings mutation and new history insertion are rolled back. Today keeps the previous goal, the failure is logged, and an alert asks the user to reopen Profile and try again.
 
+## Drink Submission And Save Failure
+
+Both form submissions and recent-drink shortcuts pass through `DrinkSubmissionHandler`. Its supplied persistence operation, `WateredTabView.persistDrinkEntry`, creates a `PersistentDrinkEntry`, inserts it, and explicitly calls `modelContext.save()`.
+
+Only after that save succeeds does the handler update `WateredStore` and record the successful addition event. The parent then dismisses Add Drink. This flow does not rely on autosave to establish submission success.
+
+If saving throws, the persistence operation calls `modelContext.rollback()` and rethrows. The handler skips the store update and success event. Add Drink stays open with a save-error alert and retains its form selections for retry. Rollback applies to pending changes in the shared context, not just the inserted drink; this is not an isolated transaction API.
+
+The submission method (`form` or `recent`) describes the interaction, not stored provenance. Both paths still create manually logged drinks.
+
+The [failure/retry UI test](Testing-Approach#save-failure-and-retry) exercises this rollback and presentation path using an injected error in an isolated in-memory store. Actual disk-write failures remain unverified.
+
 ## Drink Deletion
 
 Individual drink deletion from Stats and the Debug-only bulk history reset were implemented under [#91](https://github.com/franksedivy/watered/issues/91).

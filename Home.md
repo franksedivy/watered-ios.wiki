@@ -13,7 +13,7 @@ This includes:
 * persisting display unit and hydration goal settings
 * deriving recent drinks from saved history
 * shaping data for future iCloud sync and HealthKit integration
-* defining the first privacy-aware analytics boundary
+* recording the first privacy-aware product events locally through the app-owned analytics boundary
 
 ## Wiki Pages
 

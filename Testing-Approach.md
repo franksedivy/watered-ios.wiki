@@ -60,15 +60,24 @@ The first four tests use isolated in-memory SwiftData containers and read saved 
 - `drinkLoggingMethodsUseStableLabels` checks the `form` and `recent` raw values.
 - `drinkAddedEventsDistinguishLoggingMethods` checks that events with different submission methods are unequal.
 
-These tests check event construction, not app event emission. They do not verify debug log formatting, event timing or counts, failed-save suppression, or delivery to a provider. App action wiring and its verification belong to #86.
+These tests check event construction rather than app action wiring.
+
+`DrinkSubmissionHandlerTests.swift` checks the submission boundary using a recording analytics client and supplied save operations:
+
+- A form submission saves the expected entry once, then updates the store and records exactly one `.form` event.
+- A recent-drink submission follows the same sequence and records exactly one `.recent` event.
+- During each successful save operation, the store and analytics client remain unchanged.
+- A parameterised failure test runs for both methods, checking error propagation, one save attempt, preservation of an existing entry, and no success event.
+
+These handler tests do not use SwiftData. They verify sequencing and failure suppression, not disk persistence. The Add Drink opening event and Debug output were checked manually; automated assertions do not inspect console formatting or count opening events. There is no production delivery implementation to test.
 
 ### Verified On 3 October 2026
 
-- The full Debug suite passed: 96 tests, zero failures and zero skipped tests, including both analytics event tests.
-- A Release build launched successfully with the no-op client selected by the build configuration.
-- The no-op implementation was inspected and contains no analytics work; this is not a separate behavioural test.
+- At the #85 checkpoint, the full Debug suite passed with 96 tests, zero failures, and zero skipped tests. A Release build also launched successfully with the no-op client selected.
+- After the #86 handler tests were added, the full suite passed again. Debug checks confirmed opening, form, and recent-drink events.
+- The subsequently added failure/retry UI test passed, and the UI tests passed after disabling their parallel execution in the explicit test plan.
 
-The Release check was a build and launch check, not a full Release test-suite run. No production transport or real app-event emission was exercised.
+The Release check predates #86's event wiring and was a build/launch check, not a Release test-suite run. The full-suite result above predates the final failure-injection and test-plan changes; the later confirmation covers UI tests. No new full-suite or Release run is claimed for that final revision.
 
 ## UI Tests
 
@@ -77,12 +86,25 @@ Current coverage includes:
 - launching Today and opening Add Drink
 - submitting default and selected volumes, including multiple drinks
 - submitting recent drinks directly and dismissing the sheet
+- displaying a save-error alert, preserving the selected volume, and retrying without a doubled total
 - deleting one of two identical drinks and updating Today
 - dismissing deletion confirmation without deleting
 - clearing drinks through the Debug reset while preserving profile settings
 - committing the final Profile goal on dismissal
 
 UI tests use `-uiTestingInMemory` and an English/UK locale for clean stores and predictable units. They do not test persistence across app launches.
+
+### Save Failure And Retry
+
+`AddDrinkFailureUITests.testFailedSavePreservesVolumeAndAllowsRetry` selects 500 ml, submits, dismisses the save-error alert, and checks that the sheet still holds 500 ml. A second submission succeeds, dismisses the sheet, and leaves Today's total at 500 ml rather than 1000 ml.
+
+The test launches with both `-uiTestingInMemory` and `-uiTestingFailFirstDrinkSave`. In Debug builds only, `persistDrinkEntry` then throws a controlled error after inserting the first drink but before calling `modelContext.save()`. The one-time flag allows the retry to use the normal save path. Without both arguments, this failure is not injected; Release builds omit the injection code entirely.
+
+This exercises the real rollback and alert paths around a simulated save error. It does not force SwiftData itself to throw, simulate disk exhaustion, or inspect disk records. Analytics suppression is asserted separately in the handler tests.
+
+### Test Plan And Execution
+
+`Watered/Watered.xctestplan` is the explicit plan referenced by the shared Watered scheme. Unit tests retain parallel execution; UI-test parallelization is disabled to make the simulator interactions visible during local debugging. The plan, shared scheme, and project reference are version-controlled together.
 
 Use stable accessibility identifiers. Assert text and amounts only where they are part of the behaviour under test, not to fix colours, typography, layout, or incidental labels.
 
@@ -113,7 +135,8 @@ These checks cover [#80](https://github.com/franksedivy/watered/issues/80) and g
 ### Not Yet Verified
 
 - Goal-history retention after drink deletion or bulk reset
-- Forced-save failure, rollback, and the failure alert
+- Actual SwiftData or disk-write errors, rather than the injected Add Drink failure above
+- Goal-save failure, rollback, and its separate alert
 - Reinstall, device migration, or iCloud restoration
 
 The deletion code targets drink records only, but the reset UI test checks current settings rather than goal history.

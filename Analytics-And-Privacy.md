@@ -20,7 +20,7 @@ Analytics should help make the product better. It should not try to build a deta
 
 The provider-independent analytics boundary is implemented in `0.4` under #85. Debug builds select a local logging client; Release builds select a no-op client.
 
-Two event types are defined, but app actions do not emit them yet. Connecting those actions is the next step under #86.
+The first two event types are wired under #86: Add Drink opening and successful drink submission through either the form or Recents. Debug builds write these events locally; Release builds discard them.
 
 There is no production analytics SDK, network transport, event queue, user identity, or automatic capture. Provider selection remains open under #84; the boundary does not depend on that decision.
 
@@ -45,15 +45,25 @@ The implementation lives in `Watered/Watered/Analytics/`:
 - `NoOpAnalyticsClient` performs no logging, storage, or transmission.
 - `DebugAnalyticsClient` is compiled only in Debug builds and writes explicitly formatted events through `wateredLog`.
 
-`WateredApp` selects the client and passes it through `WateredRootView` to `WateredTabView`. The no-argument root and tab initialisers use the no-op client, including previews. The tab view receives the dependency but does not call it yet.
+`WateredApp` selects the client and passes it through `WateredRootView` to `WateredTabView`. The no-argument root and tab initialisers use the no-op client, including previews. The tab view records the opening event and supplies the client to `DrinkSubmissionHandler` for successful submissions.
+
+`AddDrinkView` passes a `DrinkEntry` and the UI-owned `AddDrinkSubmissionMethod` to its parent. The handler translates `.form` or `.recent` into the analytics method only after saving succeeds. The sheet itself does not depend on analytics types or a provider. Submission method is not a new persisted drink field.
 
 A future provider adapter can implement the same protocol. Leaf views, model calculations, and formatting helpers do not need a vendor SDK dependency.
 
 ## Event Placement
 
-Events should come from meaningful app action boundaries. The first wiring under #86 should record Add Drink opening and successful drink submission through either the form or a recent-drink shortcut.
+Events come from explicit app actions:
 
-A successful submission event belongs after persistence succeeds, not merely after an entry is accepted into in-memory state. Loading existing records is not a new drink submission. Analytics must not determine whether the app action succeeds.
+1. The floating Add Drink button sets the sheet presentation state and records `addDrinkOpened`. This measures the opening action, not completion of the presentation animation.
+2. The form or a recent-drink shortcut creates an entry and reports its submission method to `WateredTabView`.
+3. `DrinkSubmissionHandler` calls the supplied persistence operation. `persistDrinkEntry` inserts the SwiftData record and explicitly calls `modelContext.save()`.
+4. After the save returns successfully, the handler updates `WateredStore` and records one `drinkAdded(method:)` event for that submission.
+5. The parent dismisses the sheet after the handler returns successfully.
+
+On a save error, the persistence operation rolls back pending context changes and rethrows. The handler does not update the store or record a success event. The parent keeps the sheet open and shows an alert so the submission can be retried.
+
+Loading existing records is not a new drink submission and emits no addition event. Analytics must not determine whether the app action succeeds. There is no network-delivery or global deduplication guarantee; the current client only handles local calls.
 
 Avoid analytics in:
 
@@ -71,7 +81,9 @@ The current typed contract contains only:
 | `addDrinkOpened` | `add_drink_opened` | None |
 | `drinkAdded(method:)` | `drink_added` | `method`: `form` or `recent` |
 
-These are definitions, not evidence that the app currently emits events.
+Both events are now called by the app. Debug output for opening, form submission, and recent-drink submission has been checked. Handler tests verify successful event counts and failure suppression; see [Testing Approach](Testing-Approach#analytics-tests).
+
+#86 lists possible initial events rather than requiring every candidate. This implementation deliberately uses the two events above; the broader property examples in the ticket are not part of the current contract.
 
 Display-unit and daily-goal change events are possible later additions, not part of the implemented contract. App-open, screen-view, goal-reached, and Learn-content events remain deferred until there is a clear product question behind them.
 

@@ -375,7 +375,9 @@ The provider-independent boundary is implemented in `0.4` under #85. It defines 
 
 Debug builds select a local `wateredLog` implementation. Release builds and no-argument preview construction use a no-op implementation. The dependency is passed from `WateredApp` through the root view to the tab view.
 
-The initial contract contains only Add Drink opening and successful drink addition, with `form` or `recent` as the submission method. It contains no drink amounts, types, goal values, entry identifiers, or user identities. App event emission remains separate work under #86.
+The initial contract contains only Add Drink opening and successful drink addition, with `form` or `recent` as the submission method. It contains no drink amounts, types, goal values, entry identifiers, or user identities. These events are now wired under #86.
+
+Drink addition is recorded only after an explicit successful save and the in-memory store update. `DrinkSubmissionHandler` owns that sequence and maps the UI submission method to the analytics method. The sheet remains independent of analytics; the parent handles dismissal or the save-error alert. Failed saves and loading existing entries do not produce successful-addition events.
 
 Provider selection remains open under #84. Apple-native reporting remains the baseline; discussion of Matomo and Simple Analytics has not resulted in adoption of either.
 
