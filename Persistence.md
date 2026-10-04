@@ -187,11 +187,13 @@ Tapping a shortcut creates a new manual entry with a new UUID and the current lo
 
 ## Drink Submission And Save Failure
 
-Both form submissions and recent-drink shortcuts pass through `DrinkSubmissionHandler`. Its supplied persistence operation, `WateredTabView.persistDrinkEntry`, creates a `PersistentDrinkEntry`, inserts it, and explicitly calls `modelContext.save()`.
+Both form submissions and recent-drink shortcuts pass through `DrinkSubmissionHandler`. Its supplied persistence operation, `WateredTabView.persistDrinkEntry`, delegates to `DrinkEntryPersistence.save`. The main-actor persistence component creates a `PersistentDrinkEntry`, inserts it into the supplied context, and explicitly calls `context.save()`. This extraction was implemented under [#115](https://github.com/franksedivy/watered-ios/issues/115).
 
 Only after that save succeeds does the handler update `WateredStore` and record the successful addition event. The parent then dismisses Add Drink. This flow does not rely on autosave to establish submission success.
 
-If saving throws, the persistence operation calls `modelContext.rollback()` and rethrows. The handler skips the store update and success event. Add Drink stays open with a save-error alert and retains its form selections for retry. Rollback applies to pending changes in the shared context, not just the inserted drink; this is not an isolated transaction API.
+If the before-save callback or saving throws, `DrinkEntryPersistence.save` calls `context.rollback()` and rethrows. The handler skips the store update and success event. Add Drink stays open with a save-error alert and retains its form selections for retry. Rollback applies to pending changes in the shared context, not just the inserted drink; this is not an isolated transaction API. That limitation is unchanged by #115 and requires a separately agreed and tested follow-up.
+
+The persistence component does not update `WateredStore`, present alerts, or emit product analytics. Debug launch-argument checks and the one-time failure flag remain in `WateredTabView` for #117; the view supplies the failure through a callback run after insertion and before saving.
 
 The submission method (`form` or `recent`) describes the interaction, not stored provenance. Both paths still create manually logged drinks.
 
@@ -202,6 +204,10 @@ The [failure/retry UI test](Testing-Approach#save-failure-and-retry) exercises t
 Individual drink deletion from Stats and the Debug-only bulk history reset were implemented under [#91](https://github.com/franksedivy/watered/issues/91).
 
 Both currently hard-delete the selected SwiftData records. Individual deletion targets a stable drink UUID. The app saves pending changes before deleting, saves the deletion before updating the in-memory store, and rolls back a failed deletion. These operations delete only drink records, preserving profile settings and goal history. If the bulk reset dismisses Profile after a goal edit, normal Profile-dismissal handling also commits that draft.
+
+Under #115, both paths delegate to `DrinkEntryPersistence.delete`. The caller supplies records belonging to the context. The component saves unrelated pending edits first, captures the records' UUIDs, marks the records for deletion, and explicitly saves. Only after success does it return the captured IDs for `WateredTabView` to remove from the in-memory history; callers do not need to read invalidated records.
+
+An empty record list returns an empty set without saving pending edits or invoking the before-save callback. An already-absent UUID reaches this path through the view's record lookup. If saving pending edits fails, deletion does not begin. If the deletion callback or save fails, the deletion is rolled back and the error propagates; previously saved settings edits remain intact and the in-memory history is not updated.
 
 There is no app-owned soft-delete flag or tombstone record. This documents the local-only implementation, not a decision about how deletions will propagate through future iCloud or HealthKit integrations.
 

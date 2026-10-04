@@ -89,7 +89,7 @@ Events come from explicit app actions:
 
 1. The floating Add Drink button sets the sheet presentation state and records `addDrinkOpened`. This measures the opening action, not completion of the presentation animation.
 2. The form or a recent-drink shortcut creates an entry and reports its submission method to `WateredTabView`.
-3. `DrinkSubmissionHandler` calls the supplied persistence operation. `persistDrinkEntry` inserts the SwiftData record and explicitly calls `modelContext.save()`.
+3. `DrinkSubmissionHandler` calls the supplied persistence operation. `WateredTabView.persistDrinkEntry` delegates to `DrinkEntryPersistence.save`, which inserts the SwiftData record and explicitly saves the context. The persistence component does not update the in-memory store or emit analytics.
 4. After the save returns successfully, the handler updates `WateredStore` and records one `drinkAdded(method:)` event for that submission.
 5. The parent dismisses the sheet after the handler returns successfully.
 

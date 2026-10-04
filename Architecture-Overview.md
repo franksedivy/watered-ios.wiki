@@ -67,7 +67,15 @@ On appearance, `WateredTabView` maps its queried drink records into `WateredStor
 
 Settings loading applies the saved display unit and current goal. First-run settings and initial goal history are saved together. A settings load or mapping failure leaves the current UI values unchanged and is logged. This is not a general recovery or migration mechanism.
 
-The view still owns drink write/delete operations, display-unit mutations, and Debug save-failure configuration. Separating those responsibilities is planned under [#114](https://github.com/franksedivy/watered-ios/issues/114) for 0.5, not implemented in 0.4.
+Under [#115](https://github.com/franksedivy/watered-ios/issues/115), drink insertion and deletion are delegated to `DrinkEntryPersistence`. Query observation, initial store loading, and presentation/state coordination remain in the view. Display-unit mutations and Debug save-failure configuration remain for #116 and #117 under [#114](https://github.com/franksedivy/watered-ios/issues/114).
+
+### Drink Persistence Operations
+
+`DrinkEntryPersistence` is a main-actor component that inserts or deletes drink records, explicitly saves the supplied context, and rolls back a failed operation. It does not update `WateredStore`, present UI, or emit product analytics.
+
+Deletion saves pending context changes first and captures the selected records' UUIDs before saving invalidates those records. It returns the deleted IDs only after success; `WateredTabView` then updates the in-memory history. Empty deletion returns an empty set without saving pending changes.
+
+Insertion retains the existing whole-context rollback behaviour. A failed insertion save can discard unrelated unsaved changes in the supplied context. Protecting those changes is a separate follow-up, not part of the extraction.
 
 ### Today View
 
@@ -96,7 +104,7 @@ Refreshing Today does not delete yesterday's drinks or reset persisted history. 
 
 `LearnView` currently presents Stats: a date-grouped list of retained drinks, newest first. `StatsDrinkEntryDetailView` shows the amount, type, source, UUID, and logged/created/updated timestamps.
 
-Individual deletion is available outside Debug builds. The detail view requests deletion by UUID, dismisses after success, and presents an error after failure. Persistence is handled by the parent, not by the detail view. The separate bulk history reset in Profile is Debug-only. See [Persistence](Persistence#drink-deletion) for save and rollback behaviour.
+Individual deletion is available outside Debug builds. The detail view requests deletion by UUID, dismisses after success, and presents an error after failure. The parent finds matching stored records and delegates deletion to `DrinkEntryPersistence`; the detail view does not own persistence. The separate bulk history reset in Profile is Debug-only and uses the same persistence operation. See [Persistence](Persistence#drink-deletion) for save and rollback behaviour.
 
 ### Today Shared Views
 
@@ -146,7 +154,7 @@ Recent drinks are derived by `WateredStore` from saved history and exposed as `R
 
 The initial sheet height is smaller without Recents and taller when shortcuts exist; both configurations allow expansion to full height.
 
-`WateredTabView.persistDrinkEntry` inserts and explicitly saves each submission. On failure it rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert.
+`WateredTabView.persistDrinkEntry` delegates insertion and explicit saving to `DrinkEntryPersistence.save`. On failure, the persistence component rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert. Debug failure-injection configuration still lives in the view and is supplied through a before-save callback.
 
 The change-time affordance, full drink catalogue, custom volume entry, and Add Drink settings/configuration screen remain future work.
 
@@ -250,6 +258,6 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 - Add the real drink catalogue destination for choosing from all drink types.
 - Decide whether custom volume entry is needed beyond predefined values.
 - Establish app-wide colour, typography, and theme tokens.
-- Separate persistence and Debug test configuration from `WateredTabView` under [#114](https://github.com/franksedivy/watered-ios/issues/114).
+- Complete the remaining display-unit persistence and Debug test-configuration extractions under [#114](https://github.com/franksedivy/watered-ios/issues/114); drink persistence has been extracted under #115.
 - Review whether `HydrationSummaryViewData` should remain view data or evolve into a fuller view model later.
 - Keep future Swift language-mode changes separate from SDK upgrades. The #88 warning cleanup is complete; current language-mode settings are recorded in [Decision Log](Decision-Log#target-the-latest-stable-ios-release).

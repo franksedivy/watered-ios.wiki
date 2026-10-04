@@ -39,6 +39,23 @@ Coverage includes:
 
 Mapping tests check value conversion. They do not verify disk persistence.
 
+### Drink Persistence Operations
+
+`DrinkEntryPersistenceTests.swift`, added under [#115](https://github.com/franksedivy/watered-ios/issues/115), covers:
+
+- saving a drink with its identity, amount, unit, timestamps, and source preserved
+- failed insertion preserving previously saved drinks
+- deleting one of two drinks with identical values using its UUID
+- bulk deletion preserving pending settings changes
+- failed deletion restoring drinks while preserving pending settings changes
+- empty deletion leaving pending changes unsaved and not invoking the save callback
+
+These six tests use isolated in-memory SwiftData containers with autosave disabled on the operation context. Separate contexts verify saved state. Failure tests throw from a before-save callback after insertion or marking records for deletion; they exercise rollback without forcing SwiftData itself to fail. They do not verify disk writes or app relaunches.
+
+The failed-insertion test does not establish that unrelated unsaved edits survive rollback. Insertion still rolls back the whole supplied context; deletion protects existing pending edits by saving them first.
+
+On 4 October 2026, the full suite, including UI tests, passed locally in Xcode after the #115 extraction and persistence tests. This is a local verification result, not a CI or Release test-suite result.
+
 ### Calendar Day Refresh
 
 `TodayCalendarDay` tests use a fixed calendar and time zone to check same-day inclusion, previous-day exclusion, and updating the active date. `WateredStore` tests separately check filtering retained history by calendar day.
@@ -104,7 +121,7 @@ UI tests use `-uiTestingInMemory` and an English/UK locale for clean stores and 
 
 `AddDrinkFailureUITests.testFailedSavePreservesVolumeAndAllowsRetry` selects 500 ml, submits, dismisses the save-error alert, and checks that the sheet still holds 500 ml. A second submission succeeds, dismisses the sheet, and leaves Today's total at 500 ml rather than 1000 ml.
 
-The test launches with both `-uiTestingInMemory` and `-uiTestingFailFirstDrinkSave`. In Debug builds only, `persistDrinkEntry` then throws a controlled error after inserting the first drink but before calling `modelContext.save()`. The one-time flag allows the retry to use the normal save path. Without both arguments, this failure is not injected; Release builds omit the injection code entirely.
+The test launches with both `-uiTestingInMemory` and `-uiTestingFailFirstDrinkSave`. In Debug builds only, `WateredTabView.persistDrinkEntry` supplies a callback to `DrinkEntryPersistence.save` that throws a controlled error after inserting the first drink but before calling `context.save()`. The one-time flag allows the retry to use the normal save path. The argument checks and flag remain in the view for #117. Without both arguments, this failure is not injected; Release builds omit the injection code entirely.
 
 This exercises the real rollback and alert paths around a simulated save error. It does not force SwiftData itself to throw, simulate disk exhaustion, or inspect disk records. Analytics suppression is asserted separately in the handler tests.
 
