@@ -22,7 +22,39 @@ The provider-independent analytics boundary is implemented in `0.4` under #85. D
 
 The first two event types are wired under #86: Add Drink opening and successful drink submission through either the form or Recents. Debug builds write these events locally; Release builds discard them.
 
-There is no production analytics SDK, network transport, event queue, user identity, or automatic capture. Provider selection remains open under #84; the boundary does not depend on that decision.
+There is no production analytics SDK, network transport, event queue, user identity, or automatic capture. The #84 review concludes with Apple-native reporting and local development logging as the 0.4 baseline. Provider selection is deferred; it does not block this milestone.
+
+## Apple-Native Options Review
+
+Reviewed for #84 on 4 October 2026. This records the reporting approach, not evidence that a production dashboard or TestFlight distribution has been configured.
+
+| Option | Useful signals | Limits and 0.4 decision |
+| --- | --- | --- |
+| App Store Connect Analytics | Store discovery, downloads, sessions, active devices, retention, and other Apple-defined metrics. | Use for high-level reporting when the app is distributed. It is not an ingestion endpoint for Watered's custom events. Usage metrics depend on analytics sharing and reporting thresholds; they are not a complete record of every user. |
+| TestFlight | Build installs, sessions, crashes, and tester feedback including comments and screenshots. | Use during beta testing to identify problems and collect qualitative feedback. It does not measure the custom Add Drink flow or replace product-event reporting. |
+| MetricKit | Performance and diagnostic reports, including resource use, crashes, and hangs; app instrumentation can add performance context. | Defer integration. It does not provide a ready-made dashboard for Watered's custom product events. Adding collection, report handling, and any off-device destination needs a separate purpose and privacy review. |
+| OSLog, Xcode console, and Console | Local visibility into app actions, persistence, errors, and the explicitly defined analytics events. | Keep the existing Debug logging for development. These logs are not a centrally collected usage dashboard or production event history. |
+| App-owned local counters | Could count selected interactions on one installation. | Do not add counters in 0.4. Current logs and deterministic tests cover development verification; local counters would not answer cross-user questions and would introduce storage/reset semantics without a current need. |
+
+Sources: [App Store Connect metric definitions](https://developer.apple.com/help/app-store-connect-analytics/reference/metrics-definitions/), [TestFlight build metrics](https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-build-status-and-metrics), [tester feedback](https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-tester-feedback), [MetricKit](https://developer.apple.com/documentation/metrickit), and [Apple logging](https://developer.apple.com/documentation/os/logging).
+
+### Reporting Gaps
+
+The selected baseline cannot centrally report how often Add Drink is opened and completed, compare form submission with Recents across users, or calculate cumulative litres reported by all installations. Debug events verify local behaviour only; they are not uploaded, and Release builds discard them.
+
+Answering those questions requires a separately reviewed collection and reporting mechanism, such as a provider adapter or an app-owned backend. It does not necessarily require a third-party SDK. Event counts alone also do not establish a reliable funnel without an agreed measurement design.
+
+### Privacy Tradeoffs
+
+Apple-native reporting avoids adding a third-party analytics SDK, but does not mean every reporting surface is anonymous. TestFlight feedback may contain tester identity, screenshots, and user-entered information. Limit access and avoid requesting drink histories or health details in feedback.
+
+Development logs can also expose sensitive values. Keep payloads minimal and review logs before sharing them; the typed analytics contract remains more restrictive than general diagnostics. No development log forwarding is authorised by this decision.
+
+Any future provider, counter upload, or MetricKit report upload needs a review of actual payloads, identifiers, retention, consent, and applicable privacy disclosures. Aggregate presentation alone does not establish anonymity.
+
+### 0.4 Decision
+
+Use Apple-provided reporting when distribution makes it available, retain local Debug event visibility, and keep Release analytics as a no-op. MetricKit integration, persistent local counters, production custom-event reporting, and aggregate-volume collection are deferred. #84 does not require provider selection or additional app code; revisit collection when a defined product question justifies it.
 
 ## Debug Logging Is Not Analytics
 
@@ -127,7 +159,7 @@ An aggregate dashboard or batched payload does not by itself make collection ano
 
 ## Provider Decision
 
-No provider has been selected. Apple-native reporting remains the baseline; custom product-event reporting is a separate decision under #84.
+No provider has been selected. #84 records the Apple-native review and the decision to defer production custom-event reporting beyond 0.4. Provider selection is a future decision, not an outstanding acceptance criterion for #84.
 
 Matomo and Simple Analytics have been discussed more recently than the original TelemetryDeck and Aptabase shortlist. None has been adopted. The choice should consider privacy, extensibility, dashboard needs, and the actual payload and metadata collected, rather than a provider's positioning alone.
 
@@ -162,7 +194,7 @@ No App Store privacy classification, including "Data Not Linked to You", has bee
 - [#36 Establish analytics architecture](https://github.com/franksedivy/watered-ios/issues/36)
 - [#41 Implement Apple-native debug logging](https://github.com/franksedivy/watered-ios/issues/41)
 - [#75 Analytics boundary parent](https://github.com/franksedivy/watered-ios/issues/75)
-- [#84 Provider research and reporting direction](https://github.com/franksedivy/watered-ios/issues/84)
+- [#84 Apple-native analytics and diagnostics review](https://github.com/franksedivy/watered-ios/issues/84)
 - [#85 Provider-independent boundary implementation](https://github.com/franksedivy/watered-ios/issues/85)
 - [#86 App event wiring](https://github.com/franksedivy/watered-ios/issues/86)
 

@@ -379,8 +379,21 @@ The initial contract contains only Add Drink opening and successful drink additi
 
 Drink addition is recorded only after an explicit successful save and the in-memory store update. `DrinkSubmissionHandler` owns that sequence and maps the UI submission method to the analytics method. The sheet remains independent of analytics; the parent handles dismissal or the save-error alert. Failed saves and loading existing entries do not produce successful-addition events.
 
-Provider selection remains open under #84. Apple-native reporting remains the baseline; discussion of Matomo and Simple Analytics has not resulted in adoption of either.
+The #84 review retains Apple-native reporting as the baseline and defers provider selection beyond 0.4. Discussion of Matomo and Simple Analytics has not resulted in adoption of either.
 
 The proposed cumulative litres metric needs a separate collection and privacy decision. It is not part of the current event contract, and no backend or App Store privacy classification has been agreed for it.
 
 Views and model objects should not depend directly on a provider SDK.
+
+## Use Apple-Native Reporting And Defer Production Analytics
+
+Decision recorded on 4 October 2026 for #84.
+
+- Use App Store Connect for high-level distribution and usage reporting when available, and TestFlight for beta feedback and diagnostics.
+- Retain OSLog-based Debug logging for development visibility. Release analytics remains a no-op.
+- Defer MetricKit integration and app-owned persistent counters; neither is required for the current development questions.
+- Accept that custom Add Drink usage, cross-user completion measurement, and cumulative volume cannot be centrally reported by this baseline.
+- Defer provider or backend selection until collection requirements and privacy tradeoffs have been reviewed. No SDK, network analytics, or production dashboard is introduced in 0.4.
+- Treat tester feedback and diagnostics as potentially sensitive. Apple-native tooling does not imply anonymity or authorise forwarding development logs.
+
+The review satisfies #84 without selecting a provider. The options, limitations, sources, and deferred work are recorded in [Analytics And Privacy](Analytics-And-Privacy#apple-native-options-review).
