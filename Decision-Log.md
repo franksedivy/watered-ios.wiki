@@ -59,7 +59,13 @@ This proves the unit-aware model can support multiple display units end to end.
 
 In 0.4, `AppSettings` and `PersistentAppSettings` replaced the temporary preference with SwiftData-backed settings. The selection survives relaunch. First-run defaults use US fluid ounces for a US measurement system and milliliters otherwise, including the UK; imperial fluid ounces can be selected manually. Saved settings take precedence over locale defaults.
 
-The display preference does not change the units stored on existing drinks or hydration goals. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for the current autosave boundary.
+The display preference does not change the units stored on existing drinks or hydration goals. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for the current save boundary.
+
+## Save Display-Unit Selections Explicitly
+
+Decided on 4 October 2026 under [#116](https://github.com/franksedivy/watered-ios/issues/116): explicitly save a selected display unit before applying it to the UI, replacing the autosave-only path. On failure, retain the previous selection and show an alert inside Profile. This prevents the app from silently presenting a preference that failed to save.
+
+`AppSettingsPersistence` owns the write and skips unchanged units. Existing pending edits are saved before mutation to protect them from rollback. Display-unit saves update current settings, not hydration-goal history. Goal edits remain drafts until Profile closes; the two settings deliberately have different commit points.
 
 ## Separate Raw Liquid From Hydration Contribution
 

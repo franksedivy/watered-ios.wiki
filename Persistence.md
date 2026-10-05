@@ -152,9 +152,15 @@ Display units and the daily hydration goal survive relaunch. Using the same pers
 
 `WateredTabView` applies loaded settings to the runtime display unit and daily goal. Loading or mapping failures leave the current UI values unchanged and produce a debug log; no recovery UI is implemented for that path.
 
-Display-unit changes currently mutate the queried settings record and its `updatedAt` timestamp through `WateredTabView.saveDisplayUnit`. This path relies on SwiftData autosave rather than explicitly saving or presenting a save-error alert. It is separate from the explicit saves used for new drinks and goal commits. Applying a loaded unit can also trigger this change handler; it is not currently guarded against an unchanged stored value.
+Under [#116](https://github.com/franksedivy/watered-ios/issues/116), Profile's selection passes through the `profileDisplayUnit` binding to `WateredTabView.commitDisplayUnit`. That action obtains settings through `AppSettingsPersistence.loadOrCreate` and calls `AppSettingsPersistence.saveDisplayUnit`. The selected runtime unit changes only after the operation returns successfully. This replaces the previous autosave-only path; the view no longer inserts or mutates settings records directly.
 
-Changing display units does not rewrite drink amounts, change the goal's stored unit, or append goal history. Moving this operation into `AppSettingsPersistence` and reviewing its save contract are planned under [#116](https://github.com/franksedivy/watered-ios/issues/116), not part of the 0.4 implementation.
+An unchanged stored unit returns `false` without writing, changing timestamps, or invoking the before-save callback. Loading saved settings assigns runtime values directly rather than using Profile's binding setter, so loading does not trigger another save.
+
+For a changed unit, the persistence operation saves unrelated pending context edits first, updates `displayUnitID` and settings `updatedAt`, invokes the optional callback, and explicitly saves. If saving pending edits fails, the unit mutation does not begin. If the callback or unit save fails, rollback restores the previous unit and settings timestamp without discarding the edits saved before the operation.
+
+The caller logs a failure, keeps the previous runtime selection, and presents an alert inside Profile. The sheet stays open for retry. Settings creation still uses the shared first-run path and its initial goal-history record; there is no separate creation path for unit switching.
+
+Changing display units does not rewrite drink amounts, change the goal's stored unit, or append or alter existing goal history. Unit selections commit immediately; goal drafts still commit on Profile dismissal.
 
 ## Goal Editing
 
@@ -193,7 +199,7 @@ Only after that save succeeds does the handler update `WateredStore` and record 
 
 If the before-save callback or saving throws, `DrinkEntryPersistence.save` calls `context.rollback()` and rethrows. The handler skips the store update and success event. Add Drink stays open with a save-error alert and retains its form selections for retry. Rollback applies to pending changes in the shared context, not just the inserted drink; this is not an isolated transaction API. That limitation is unchanged by #115 and requires a separately agreed and tested follow-up.
 
-The persistence component does not update `WateredStore`, present alerts, or emit product analytics. Debug launch-argument checks and the one-time failure flag remain in `WateredTabView` for #117; the view supplies the failure through a callback run after insertion and before saving.
+The persistence component does not update `WateredStore`, present alerts, or emit product analytics. Under [#117](https://github.com/franksedivy/watered-ios/issues/117), `AppLaunchConfiguration` validates the test arguments and an app-owned `DebugSaveFailureController` tracks one-time drink and display-unit failures. The tab view only forwards supplied callbacks. The drink callback runs after insertion and before saving; the unit callback runs after settings mutation and before saving. The controller is absent from Release builds, which use empty callbacks.
 
 The submission method (`form` or `recent`) describes the interaction, not stored provenance. Both paths still create manually logged drinks.
 

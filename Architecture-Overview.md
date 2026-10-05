@@ -30,6 +30,7 @@ The current guiding principle remains:
 
 - `WateredApp.swift` starts the SwiftUI app and opens `WateredRootView`.
 - It registers the SwiftData models for drinks, current settings, and goal history. Debug UI tests can request isolated in-memory storage; normal launches use local persistent storage.
+- `AppLaunchConfiguration` interprets launch arguments. `WateredApp` uses it to select storage and, in Debug builds, retains a `DebugSaveFailureController` in app-level state.
 - `WateredRootView.swift` provides a named root view instead of using a generic template-style `ContentView`.
 
 `ContentView` has been removed.
@@ -49,6 +50,7 @@ Current state includes:
 - selected display unit and daily goal, loaded from persistent settings
 - the uncommitted Profile goal draft
 - Add Drink save-error presentation
+- display-unit save-error presentation inside Profile
 - the active local calendar day and goal-save error presentation
 
 This state lives above Today, Add Drink, and Profile because those screens need access to shared app-level values.
@@ -67,7 +69,7 @@ On appearance, `WateredTabView` maps its queried drink records into `WateredStor
 
 Settings loading applies the saved display unit and current goal. First-run settings and initial goal history are saved together. A settings load or mapping failure leaves the current UI values unchanged and is logged. This is not a general recovery or migration mechanism.
 
-Under [#115](https://github.com/franksedivy/watered-ios/issues/115), drink insertion and deletion are delegated to `DrinkEntryPersistence`. Query observation, initial store loading, and presentation/state coordination remain in the view. Display-unit mutations and Debug save-failure configuration remain for #116 and #117 under [#114](https://github.com/franksedivy/watered-ios/issues/114).
+Under [#114](https://github.com/franksedivy/watered-ios/issues/114), drink insertion and deletion delegate to `DrinkEntryPersistence` (#115), display-unit writes delegate to `AppSettingsPersistence` (#116), and Debug save-failure configuration is supplied from app startup (#117). Drink-query observation, initial store loading, and presentation/state coordination remain in the view. Settings are loaded through `AppSettingsPersistence.loadOrCreate`; the tab view no longer owns a settings query or directly mutates its records.
 
 ### Drink Persistence Operations
 
@@ -125,7 +127,9 @@ This keeps `TodayView` focused on coordination rather than layout details.
 
 Profile can change the unit, but it does not own the unit state.
 
-Display-unit changes mutate the settings record through the parent and currently rely on SwiftData autosave. The final goal draft is explicitly saved on Profile dismissal, with a history record when the goal changes. These are separate persistence paths.
+Profile's display-unit binding calls `WateredTabView.commitDisplayUnit`, which explicitly saves through `AppSettingsPersistence.saveDisplayUnit` before applying the selection to app state. A failed save keeps the previous selection and presents an alert inside Profile. Unchanged units produce no writes; loading saved settings updates runtime state without invoking the binding's setter.
+
+The final goal draft is still committed only when Profile closes, with a history record when the goal changes. Its save-error alert is attached outside the sheet so it can appear after dismissal. Unit selection and goal editing intentionally have different commit points. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for transaction boundaries.
 
 ### Add Drink
 
@@ -154,7 +158,7 @@ Recent drinks are derived by `WateredStore` from saved history and exposed as `R
 
 The initial sheet height is smaller without Recents and taller when shortcuts exist; both configurations allow expansion to full height.
 
-`WateredTabView.persistDrinkEntry` delegates insertion and explicit saving to `DrinkEntryPersistence.save`. On failure, the persistence component rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert. Debug failure-injection configuration still lives in the view and is supplied through a before-save callback.
+`WateredTabView.persistDrinkEntry` delegates insertion and explicit saving to `DrinkEntryPersistence.save`. On failure, the persistence component rolls back pending context changes and rethrows. The handler updates the store and records analytics only after this operation succeeds; the parent owns dismissal and the alert. The view forwards the before-save callback supplied at app startup; it does not read test arguments or track simulated failures.
 
 The change-time affordance, full drink catalogue, custom volume entry, and Add Drink settings/configuration screen remain future work.
 
@@ -195,6 +199,14 @@ Debug logging is used to make app behaviour visible while learning and prototypi
 Logs should describe meaningful state changes and responsibility boundaries, such as navigation changes, display-unit changes, Add Drink opening, form submission, recent-drink submission, and entries being added to app state.
 
 Logs should avoid noisy SwiftUI render tracing from computed properties unless that is intentionally being investigated.
+
+### Debug Save-Failure Configuration
+
+`AppLaunchConfiguration.swift` lives in App and interprets the launch arguments for both build configurations. Debug failure requests require `-uiTestingInMemory` plus the corresponding `-uiTestingFailFirstDrinkSave` or `-uiTestingFailFirstDisplayUnitSave` flag. Release ignores all three flags and uses persistent storage.
+
+`DebugSaveFailureController.swift` lives in Debug and is compiled only in Debug builds. `WateredApp` retains one controller across view updates and supplies its two callbacks through `WateredRootView` to `WateredTabView`. Each configured failure is consumed independently before throwing, allowing a retry to succeed. The persistence operations invoke those callbacks after mutation and before saving, preserving rollback coverage.
+
+Release uses the callbacks' empty defaults and does not construct a failure controller. This is a small UI-test hook, not a general fault-injection framework. See [Testing Approach](Testing-Approach#launch-configuration-and-failure-controller).
 
 ### Analytics
 
@@ -258,6 +270,6 @@ This structure is a guide, not a rigid rule. If a file reads more clearly with a
 - Add the real drink catalogue destination for choosing from all drink types.
 - Decide whether custom volume entry is needed beyond predefined values.
 - Establish app-wide colour, typography, and theme tokens.
-- Complete the remaining display-unit persistence and Debug test-configuration extractions under [#114](https://github.com/franksedivy/watered-ios/issues/114); drink persistence has been extracted under #115.
+- Address the existing whole-context insertion rollback limitation separately from the extractions under [#114](https://github.com/franksedivy/watered-ios/issues/114).
 - Review whether `HydrationSummaryViewData` should remain view data or evolve into a fuller view model later.
 - Keep future Swift language-mode changes separate from SDK upgrades. The #88 warning cleanup is complete; current language-mode settings are recorded in [Decision Log](Decision-Log#target-the-latest-stable-ios-release).

@@ -76,6 +76,32 @@ The first four tests use isolated in-memory SwiftData containers and read saved 
 
 `ProfileUITests.swift` checks that repeated stepper edits followed by swipe dismissal and reopening retain the final goal. It does not inspect intermediate writes or history counts.
 
+### Display-Unit Persistence
+
+Under [#116](https://github.com/franksedivy/watered-ios/issues/116), `AppSettingsPersistenceTests.swift` also checks that:
+
+- a changed display unit is explicitly saved without modifying the goal or its history
+- an unchanged unit skips saving and the callback, preserving settings timestamps
+- failure after mutation restores the previous unit and timestamp
+- an unrelated pending drink is saved before the unit mutation and survives its rollback
+- reopening a disk-backed store retains the unit and settings timestamps without replacing or appending goal history
+
+The first four tests use isolated in-memory containers and separate verification contexts. The reopening test writes to a temporary disk store, then opens it through a new container with CloudKit and autosave disabled. It is not an app-process restart test. Failures are injected through the before-save callback, not caused by an actual disk-write failure.
+
+### Launch Configuration And Failure Controller
+
+Under [#117](https://github.com/franksedivy/watered-ios/issues/117), `AppLaunchConfigurationTests.swift` checks that failure flags without isolated storage enable neither failure. Its Debug-only test covers isolated storage alone, either requested failure independently, and both together. Its Release-only test supplies all test flags and expects persistent storage with both failures disabled.
+
+`DebugSaveFailureControllerTests.swift` is compiled only in Debug builds. It checks that the configured drink and display-unit failures each occur once independently, retries succeed, and unconfigured callbacks remain harmless on repeated calls.
+
+### Verified On 5 October 2026
+
+- The full Debug suite, including UI tests, passed locally in Xcode after the #116/#117 changes.
+- The targeted Release command for `WateredTests/AppLaunchConfigurationTests` completed with `TEST SUCCEEDED` on the iPhone Air simulator. It used `ENABLE_TESTABILITY=YES` for `@testable import`, without defining `DEBUG` or changing the saved scheme.
+- Manual unit-switching checks confirmed the selection remains after closing and reopening Profile and after relaunching the app.
+
+These are local results, not CI results. The Release run was a targeted test build with testability enabled, not a full Release test suite or a production archive. UI tests depend on Debug-only isolated storage and failure configuration; they were not run in Release.
+
 ## Analytics Tests
 
 `AnalyticsEventTests.swift` covers the provider-independent event contract:
@@ -114,16 +140,23 @@ Current coverage includes:
 - dismissing deletion confirmation without deleting
 - clearing drinks through the Debug reset while preserving profile settings
 - committing the final Profile goal on dismissal
+- retaining the previous unit after a failed save, retrying, and retaining the new selection when Profile reopens
 
-UI tests use `-uiTestingInMemory` and an English/UK locale for clean stores and predictable units. They do not test persistence across app launches.
+UI tests run in Debug and use `-uiTestingInMemory` and an English/UK locale for clean stores and predictable units. They do not test persistence across app launches. Release deliberately ignores these test arguments.
 
 ### Save Failure And Retry
 
 `AddDrinkFailureUITests.testFailedSavePreservesVolumeAndAllowsRetry` selects 500 ml, submits, dismisses the save-error alert, and checks that the sheet still holds 500 ml. A second submission succeeds, dismisses the sheet, and leaves Today's total at 500 ml rather than 1000 ml.
 
-The test launches with both `-uiTestingInMemory` and `-uiTestingFailFirstDrinkSave`. In Debug builds only, `WateredTabView.persistDrinkEntry` supplies a callback to `DrinkEntryPersistence.save` that throws a controlled error after inserting the first drink but before calling `context.save()`. The one-time flag allows the retry to use the normal save path. The argument checks and flag remain in the view for #117. Without both arguments, this failure is not injected; Release builds omit the injection code entirely.
+The test launches with both `-uiTestingInMemory` and `-uiTestingFailFirstDrinkSave`. `AppLaunchConfiguration` requires both arguments in Debug. `WateredApp` retains a `DebugSaveFailureController` and passes its callback through the root and tab views to `DrinkEntryPersistence.save`. The callback throws after inserting the first drink but before calling `context.save()`. The controller consumes the failure before throwing, allowing the retry to use the normal save path. The tab view no longer reads launch arguments or owns the one-time flag. Release omits the controller and ignores test arguments.
 
 This exercises the real rollback and alert paths around a simulated save error. It does not force SwiftData itself to throw, simulate disk exhaustion, or inspect disk records. Analytics suppression is asserted separately in the handler tests.
+
+### Display-Unit Failure And Retry
+
+`ProfileUITests.testFailedDisplayUnitSavePreservesSelectionAndAllowsRetry` launches with `-uiTestingInMemory` and `-uiTestingFailFirstDisplayUnitSave`. It opens Profile with metric units selected, requests US fluid ounces, and verifies the save-error alert. After dismissing the alert, Profile remains open with the metric selection unchanged. Retrying selects US fluid ounces; closing and reopening Profile retains that selection.
+
+The app-owned controller supplies the failure after the settings mutation and before saving. The persistence unit tests separately verify rollback, saved records, pending-edit protection, and disk-store reopening. The UI test does not inspect disk records or relaunch the app.
 
 ### Test Plan And Execution
 
@@ -157,10 +190,9 @@ These checks cover [#80](https://github.com/franksedivy/watered/issues/80) and g
 
 ### Not Yet Verified
 
-- A fresh full-suite and Release check after the final #86 failure-injection and test-plan changes
 - System-notification delivery and background/resume, daylight-saving, or runtime time-zone behaviour for Today refresh
 - Goal-history retention after drink deletion or bulk reset
-- Actual SwiftData or disk-write errors, rather than the injected Add Drink failure above
+- Actual SwiftData or disk-write errors, rather than the injected drink and display-unit failures above
 - Goal-save failure, rollback, and its separate alert
 - Reinstall, device migration, or iCloud restoration
 
