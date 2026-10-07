@@ -181,7 +181,19 @@ If the goal save fails, the settings mutation and new history insertion are roll
 
 `WateredTabView` reads SwiftData drink records sorted by `loggedAt`, maps them into `DrinkEntry` values, and replaces the in-memory history in `WateredStore`. This runs on appearance and when the drink query changes. Loading existing entries does not emit drink-addition analytics.
 
-The mapper rejects unrecognised drink-type, unit, or source identifiers. The loader skips these records and logs their count; it does not delete them from disk or display a recovery warning. Such records are absent from Today, Stats, and Recents even though they remain stored. This is a current limitation, not a completed migration or unknown-catalogue-item policy. Catalogue compatibility work is planned under [#100](https://github.com/franksedivy/watered-ios/issues/100) and [#103](https://github.com/franksedivy/watered-ios/issues/103).
+The mapper rejects unrecognised drink-type, unit, or source identifiers. The loader skips these records and logs their count; it does not delete them from disk or display a recovery warning. Such records are absent from Today, Stats, and Recents even though they remain stored. This is a current limitation, not the agreed future unknown-catalogue-item policy. Catalogue identity and saved-history work is planned under [#100](https://github.com/franksedivy/watered-ios/issues/100) and [#103](https://github.com/franksedivy/watered-ios/issues/103).
+
+### Planned Catalogue Snapshots
+
+Agreed on 7 October 2026; not implemented. The 0.5 catalogue uses bundled JSON rather than SwiftData catalogue definitions. A future last-known-good cache is separate from persisted user drink history.
+
+When a drink is logged, preserve its stable identity, fallback display information, selected preparation, amount/unit, calculated contribution and optional caffeine estimate, plus the catalogue/rule version used. Preserve entry UUID, timestamps and provenance independently. Exact schema fields and storage representation will be reviewed under #100/#103.
+
+Catalogue changes apply to new logs only. Reading history, calculating Today, reopening the store and retrying pending HealthKit work must not resolve old entries against changed recipes. Saved facts needed for the approved export mapping must remain reproducible; #95/#96 define the additional policy and per-type export state required, separately from the drink's provenance.
+
+Retired or removed definitions must not make logged entries disappear. Keep history visible and deletable using stored information, and exclude unavailable definitions from new selection and one-tap Recents. Repeating an available recent drink creates a new entry using active rules. Unknown estimates remain unknown, not zero or a guessed full contribution.
+
+There are no production users, so preserving the nine old IDs, 0.4 compatibility aliases and development-store migration fixtures is not required. A schema-changing development reset may be documented and performed explicitly; do not reset stores automatically. Fresh-store persistence/reopen and preservation across subsequent catalogue updates are required tests. This exception is not a future production migration policy.
 
 ## Recent Drinks From History
 
@@ -265,8 +277,9 @@ HealthKit integration is not implemented in `0.4`. The first integration is opti
 | Watered field or concept | Export assumption |
 | --- | --- |
 | Entry UUID | Stable Watered identity; a candidate for export deduplication, not the HealthKit sample UUID itself. |
-| `drinkTypeID` | Catalogue lookup determines eligibility and quantity rules once agreed. |
-| Amount and unit | Convert to the agreed HealthKit volume quantity without using rounded display strings. |
+| `drinkTypeID` and saved calculation context | Identify the logged drink and use its saved facts under the approved export policy; do not reinterpret its recipe through the newest catalogue. |
+| Amount and unit | Convert to the agreed HealthKit water quantity without using rounded display strings. |
+| Saved caffeine estimate (planned) | Map a known estimate to the approved caffeine mass quantity; unknown is not zero. |
 | `loggedAt` | Basis for the sample date, not `createdAt`, `updatedAt`, or the time export succeeds. Exact start/end mapping remains part of the export policy. |
 | `source` | Remains `manual` after export. Watered provenance, HealthKit sample-source attribution, and export status are separate concepts. |
 | Settings and goal history | Remain Watered-owned; not part of the first drink export. |
@@ -274,6 +287,10 @@ HealthKit integration is not implemented in `0.4`. The first integration is opti
 Apple defines `dietaryWater` as consumed water measured in volume units. Watered's estimated hydration effect is a different concept and must not automatically become that quantity, particularly when an alcohol estimate is negative. Raw drink volume and estimated water content also need an explicit mapping decision. Eligibility for non-water, alcoholic, and unknown-contribution drinks remains unresolved. See [Apple's dietaryWater definition](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/dietarywater).
 
 Agree those rules and examples before coding, under [#95](https://github.com/franksedivy/watered/issues/95).
+
+On 7 October 2026, the planned 0.5 scope was narrowed to hydration and caffeine tracking and expanded explicitly to optional `dietaryCaffeine` export alongside water. Sugar and other nutrition export remain deferred. This is a scope decision, not an implemented integration or a completed quantity/eligibility policy. [Apple's dietaryCaffeine type](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/dietarycaffeine) uses mass units.
+
+One logged drink may produce water and caffeine samples with separate authorization, success, retry and cleanup outcomes. #95/#96 must define unknown/zero handling, per-type identity and partial-failure behaviour. Retrying one failed type must not duplicate the successful type or adopt new catalogue estimates. No historical recalculation/re-export is triggered by a catalogue update.
 
 Export may require sample linkage, status, retry state, and revision metadata. Their storage location is not decided. Evaluate HealthKit's [sync identifier and version metadata](https://developer.apple.com/documentation/healthkit/hkmetadatakeysyncidentifier) for repeatable export rather than assuming each retry should create another sample. Lifecycle and deletion decisions are tracked in [#96](https://github.com/franksedivy/watered/issues/96); no speculative export fields are added in `0.4`.
 

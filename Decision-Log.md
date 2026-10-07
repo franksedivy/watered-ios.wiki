@@ -367,6 +367,40 @@ Implemented in `0.4` under [#93](https://github.com/franksedivy/watered/issues/9
 
 Historical reporting, past-day goal selection, and calculated recommendations are not implemented by this decision. See [Persistence](Persistence#historical-hydration-goals) for the stored shape and [Testing Approach](Testing-Approach#hydration-goal-history) for verification limits.
 
+## Use An Offline-First JSON Drink Catalogue
+
+Decision recorded on 7 October 2026 for #99/#100. Agreed direction; not implemented.
+
+- Start with bundled JSON decoded into typed Swift models, with stable category/drink IDs, explicit ordering, version information, retirement status and validated references.
+- There are no existing production users. Do not require compatibility aliases for the nine old drink IDs or an upgrade path from 0.4 development stores. Establish clean IDs now and keep them stable going forward. Any necessary development-store reset must be explicit, not automatic.
+- Future catalogue delivery can be online while the app remains offline-first: bundled first-launch fallback, last-known-good local catalogue, non-blocking checks and validation before atomic activation.
+- Keep bundled assets/SF Symbols and allow future downloaded/cached assets with fallbacks. A failed asset fetch must not prevent logging.
+- Remote content must fit capabilities understood by the installed app; schema changes, new controls or calculation methods may still require an app release.
+- Track remote delivery separately in #120; it does not block the initial bundled catalogue in 0.5. Hosting and update scheduling are not selected yet.
+
+See [Drink Types And Contributions](Drink-Types-And-Contributions#proposal-expanded-drink-catalogue) for the draft list and unresolved content details.
+
+## Preserve Logged Contribution And Caffeine Estimates
+
+Decision recorded on 7 October 2026 for #100/#103. Agreed direction; not implemented.
+
+A drink uses the active rules when it is logged. Save its chosen preparation, calculated hydration contribution and available caffeine estimate with rule/catalogue version information. The persistence layout remains implementation work; a mutable current-catalogue lookup alone is not sufficient to preserve historical results.
+
+New catalogue versions apply to new logs only. Existing entries, totals and already exported quantities do not change automatically. Pending export/retry must not recalculate an entry using a newer drink recipe. Any future historical recalculation and HealthKit reconciliation requires separate scope and consent.
+
+Retired or missing drinks remain visible and deletable in history using saved information, but cannot be selected for new logging, including through Recents. A new log created from an available recent drink uses active rules, not the previous entry's saved calculation. Missing definitions must not cause silent record omission or guessed eligibility/contribution.
+
+## Focus Initial Tracking On Hydration And Caffeine
+
+Decision recorded on 7 October 2026 for #99 and #106. Agreed scope; not implemented.
+
+- Track drink identity/volume, hydration contribution, relevant alcohol content and optional evidenced caffeine estimates.
+- Include shot count and regular/decaf modifiers where applicable. Milk-based coffee volume stays independent of shot count.
+- Defer sugar and general nutrient tracking, CBD dosage, milk preferences, onboarding milk selection and per-drink milk overrides. Keep standalone milk/alternative drinks selectable and use documented generic recipes for mixed drinks.
+- Keep hot/iced and still/sparkling as preparation concepts without requiring a full recipe editor. Detailed interaction scope belongs in #104.
+- Include optional water and caffeine HealthKit export, with per-type write authorization and no general read/import access. Other nutrient export is not authorised.
+- #95/#96 must still review exact eligibility/quantity/date rules, opt-in/backfill, partial authorization, per-sample retry and deletion. Caffeine support does not imply that every drink has a known caffeine value or that unknown equals zero.
+
 # Analytics & Privacy
 
 ## Keep Watered Analytics Private By Default
