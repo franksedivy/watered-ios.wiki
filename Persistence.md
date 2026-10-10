@@ -185,9 +185,26 @@ The mapper rejects unrecognised drink-type, unit, or source identifiers. The loa
 
 ### Planned Catalogue Snapshots
 
-Agreed on 7 October 2026; not implemented. The 0.5 catalogue uses bundled JSON rather than SwiftData catalogue definitions. A future last-known-good cache is separate from persisted user drink history.
+History policy agreed on 7 October 2026; saved-entry contract clarified on 10 October 2026. Snapshot persistence is not implemented yet; it belongs to #103. The 0.5 catalogue uses bundled JSON rather than SwiftData catalogue definitions. A future last-known-good cache is separate from persisted user drink history.
 
-When a drink is logged, preserve its stable identity, fallback display information, selected preparation, amount/unit, calculated contribution and optional caffeine estimate, plus the catalogue/rule version used. Preserve entry UUID, timestamps and provenance independently. Exact schema fields and storage representation will be reviewed under #100/#103.
+Keep the existing entry UUID, amount/unit, logged date, creation/update timestamps and source. The agreed additional or replacement fields are:
+
+| Field | Contract |
+| --- | --- |
+| `drinkID` | Stable catalogue identity, replacing the old drink-type identifier. |
+| `drinkName` | Saved readable display fallback when a definition is unavailable. |
+| `caffeineVariant` | The regular/decaf option used when logging. |
+| `shotCount` | Selected shot count, or `nil` when not applicable. |
+| `hydrationContribution` | Resolved hydration contribution in millilitres; `nil` means unknown. |
+| `caffeineAmount` | Resolved caffeine in milligrams; `nil` means unknown, while zero means known zero. |
+| `catalogueVersion` | Identifies the catalogue content used when logging. |
+| `calculationVersion` | Identifies the application calculation logic used when logging. |
+
+These are logical model fields, not a prescribed SwiftData storage layout. Units must be explicit in documentation and the typed model rather than embedded in property names. #103 defines the concrete storage representation and mapping without changing these meanings.
+
+Currently, `DrinkEntry` calculates hydration from its drink type when accessed. #103 replaces that behaviour with reading the saved resolved result. Do not copy the entire catalogue definition into each entry or require a current definition to display historical records.
+
+`schemaVersion` describes catalogue JSON compatibility, `version` identifies catalogue content, and `calculationVersion` independently identifies calculation logic. Save the catalogue content version as `catalogueVersion`; it must not be confused with the schema version. Version identifiers provide context, not an instruction to recalculate history.
 
 Catalogue changes apply to new logs only. Reading history, calculating Today, reopening the store and retrying pending HealthKit work must not resolve old entries against changed recipes. Saved facts needed for the approved export mapping must remain reproducible; #95/#96 define the additional policy and per-type export state required, separately from the drink's provenance.
 

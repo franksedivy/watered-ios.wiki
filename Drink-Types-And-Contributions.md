@@ -163,6 +163,18 @@ The earlier proposal considered total sugar, carbohydrate, protein, sodium, CBD 
 
 Milk and plant alternatives remain separate standalone drinks. A generic latte is not personalised to someone's milk choice, and its estimates must not claim otherwise. A CBD drink remains selectable without a tracked CBD dose or a CBD-specific hydration adjustment.
 
+### Catalogue Contract Clarifications
+
+Agreed on 10 October 2026 for #100 and its downstream implementation tickets:
+
+- Keep `name` as the readable fallback. Derive localisation keys from stable IDs rather than requiring another JSON field. Localisation integration remains implementation work; fallback names must remain usable when a translation is unavailable.
+- `schemaVersion` describes JSON compatibility; `version` identifies catalogue content. Version application calculation logic separately. Saved entries retain both the content version and calculation version used when logging; see [Persistence](Persistence#planned-catalogue-snapshots).
+- Use a drink's optional `defaultVolume`, expressed in millilitres, converted to the selected display unit. When absent, retain the existing form defaults: 330 ml, 12 US fl oz or 8 imperial fl oz, according to the selected unit. Shared volume presets remain outside the catalogue for now.
+- The form must be able to select a supplied default even when it is not one of its shared presets. The picker integration belongs to #104; the catalogue model does not require a per-drink preset list.
+- Saved entries preserve identity, fallback name, preparation, amount/unit and resolved estimates rather than copying an entire definition. #103 implements the agreed snapshot contract; #95/#96 retain ownership of HealthKit policy and export state.
+
+These decisions do not mean that catalogue-driven selection, localisation or snapshot persistence is already wired into the app.
+
 ### Offline-First Catalogue Updates
 
 Future delivery is tracked in [#120](https://github.com/franksedivy/watered-ios/issues/120), separately from the initial bundled implementation:
