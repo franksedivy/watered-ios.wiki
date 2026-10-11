@@ -105,6 +105,8 @@ This is why `Other` currently has unknown hydration contribution.
 
 ## Alcohol Hydration Modelling
 
+> **Status update, 11 October 2026:** This section records the first-pass implementation, not a validated physiological loss estimate. The provisional supplementary-water direction below does not yet replace that calculation. See [[Research: Alcohol And Hydration]] for the evidence and source-unit audit.
+
 For ticket [#17](https://github.com/franksedivy/watered/issues/17), Watered models alcohol through hydration contribution rather than simple water content.
 
 These decisions are based on the alcohol research captured in [[Research Notes]].
@@ -186,6 +188,35 @@ hydration contribution = drink volume - ((drink volume multiplied by ABV fractio
 ```
 
 This allows alcoholic drinks to have positive, zero, or negative hydration contribution.
+
+## Add An Alcohol Warning And A Separate Supplementary Water Recommendation
+
+**Date:** 11 October 2026.
+
+**Status:** Agreed provisional product direction; not implemented. Numerical policy requires further definition and clinical review before release.
+
+Keep the user's base daily hydration goal unchanged. When alcohol is logged, show a warning and a separately labelled **Suggested additional water** segment. Display alcohol consumed as an intake estimate, not a blood alcohol level or an assertion of current impairment.
+
+Use approximately **350 ml alongside a typical alcoholic drink** as the starting recommendation to evaluate. This rounds Cleveland Clinic's practical advice of 12 US fluid ounces, approximately 355 ml, after an alcoholic drink. NHS advice supports alternating alcoholic drinks with water or non-alcoholic drinks but does not specify a volume. Neither source establishes an extra daily requirement above an already-completed goal. [Cleveland Clinic](https://health.clevelandclinic.org/does-alcohol-dehydrate-you), [NHS](https://www.nhs.uk/live-well/alcohol-advice/tips-on-cutting-down-alcohol/).
+
+Water logged alongside alcohol should count toward the recommendation; it should not be requested again. Additional alcoholic drinks can increase the recommendation, but no unlimited per-bottle formula, scaling coefficient or safety cap is approved.
+
+Proposed short warning:
+
+> **Alcohol affects hydration**
+> Alcohol can increase fluid loss. Alternate alcoholic drinks with water.
+
+Completing the base goal or supplementary segment must not imply that alcohol's effects have been cancelled. Supporting information should explain that drinking water does not reduce intoxication.
+
+Still to decide:
+
+- The main-goal contribution of alcoholic drinks and the meaning of the main progress measure.
+- What constitutes a typical serving, including different strengths and multiple servings in one entry.
+- Accumulation, time window, limits and medical exceptions.
+- Which water entries qualify and how progress is allocated without duplicate accounting.
+- Backdated entries, corrections, unknown ABV and recommendation history.
+
+This decision does not change application calculations, saved goals, historical entries or HealthKit exports. See [[Research: Alcohol And Hydration]] for the detailed rationale, evidence limitations and review requirements.
 
 # User Interface
 

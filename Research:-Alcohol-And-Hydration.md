@@ -1,11 +1,12 @@
 * **Review date:** 10 October 2026  
-* **Status:** Evidence review for discussion. Not a clinical guideline, approved product policy, or implementation specification.  
+* **Product follow-up:** 11 October 2026.
+* **Status:** Evidence review with an agreed provisional product direction. Not a clinical guideline or a production-ready calculation specification.
 * **Scope:** Alcohol, fluid balance, dehydration, rehydration and the implications for Watered.  
 * **Related pages:** [[Research Notes]], [[Drink Types And Contributions]], [[Hydration Model]], [[Persistence]].
 
 This review investigates both sides of the product question: whether Watered should account for an alcohol-related hydration effect, and whether research supports expressing that effect as a precise deduction or additional water target. It does not assume that either a penalty or no penalty is the right answer.
 
-No application rules, historical entries or HealthKit export behaviour were changed as part of this review. Product decisions remain open.
+No application rules, historical entries or HealthKit export behaviour were changed as part of this review. The 11 October follow-up selects a provisional alcohol-aware experience with a separate supplementary water recommendation. Its calculation and the alcoholic drink's contribution to the main goal remain unresolved.
 
 ## Contents
 
@@ -18,6 +19,7 @@ No application rules, historical entries or HealthKit export behaviour were chan
 - [Audit of the existing formula](#audit-of-the-existing-formula)
 - [Competitor behaviour](#competitor-behaviour)
 - [Options for Watered](#options-for-watered)
+- [Provisional product direction](#provisional-product-direction)
 - [Safety and communication](#safety-and-communication)
 - [Decisions and further work](#decisions-and-further-work)
 - [Search record and limitations](#search-record-and-limitations)
@@ -43,7 +45,7 @@ Confidence below is this review's qualitative judgement about the specific claim
 | Does drinking water cancel alcohol's effects or reliably prevent a hangover? | No. Hydration is only one part of the picture. | Public-health guidance and hangover research do not support that promise. [S28][s28] [S29][s29] [S30][s30] |
 | Can Watered show something useful without inventing a water debt? | Yes: estimated alcohol consumed, fluid logged and appropriately qualified context. | A product inference, not a clinical trial finding. A separate alcohol display does not settle hydration credit policy. |
 
-**Research recommendation, not an agreed product decision:** make alcohol visible as its own exposure measure; subject any numeric hydration adjustment to a separate evidence and safety decision. Do not describe either the existing formula or a replacement as measured dehydration.
+**Research recommendation:** make alcohol visible as its own exposure measure; subject any numeric hydration adjustment to a separate evidence and safety decision. Do not describe either the existing formula or a replacement as measured dehydration. The provisional product direction agreed on 11 October is recorded below and does not change this evidence assessment.
 
 ## Questions And Method
 
@@ -313,11 +315,11 @@ Known volume and strength make exposure more directly estimable than physiologic
 | **Alcohol exposure plus contextual guidance, without numeric water debt** | Shows a meaningful effect on the interface using more directly estimable data; avoids presenting an unvalidated replacement requirement. | Does not answer the separate question of hydration credit. May feel less prescriptive than competing trackers; needs thoughtful explanation and design. |
 | **Time- and context-dependent physiological model** | Could represent the research more faithfully in principle. | Requires inputs the app does not reliably know and validation not supplied by these studies. Considerable complexity and risk of false personalisation. Not justified merely by adding weather or body weight. |
 
-The evidence review does **not** select one of these policies. It provides reasons to be cautious with precise loss estimates while recognising the user's concern that alcohol should have visible consequences.
+The evidence alone does **not** select one of these policies. The subsequent product discussion selected a separate supplementary water recommendation for further development, with the conditions recorded below. This is a product choice, not a finding that a particular replacement dose has been validated.
 
 ### Proposed alcohol-aware day
 
-For discussion, not approved scope:
+Design considerations supporting the provisional direction; detailed implementation remains open:
 
 - A known alcohol-containing entry reveals an alcohol section alongside the day's fluid/hydration and caffeine information.
 - It displays estimated alcohol consumed, derived from the recorded serving and strength, rather than a vague penalty score.
@@ -342,6 +344,59 @@ These are implications of the agreed immutable-history approach, not instruction
 | Goal history | Preserve the user's chosen goal separately from any future contextual adjustment. |
 
 HealthKit needs its own semantic decision. Do not export a negative hydration contribution or an extra-water goal as if it were a consumed quantity. Existing separate water/caffeine export boundaries should remain explicit; this review does not approve a new alcohol export type or change the existing export policy.
+
+## Provisional Product Direction
+
+**Agreed on 11 October 2026. Documentation only; not implemented or clinically reviewed.** See also [[Decision Log]].
+
+### Agreed behaviour
+
+- Preserve the user's base daily hydration goal. Alcohol does not rewrite the saved goal or its history.
+- Logging alcohol reveals a visible warning and a separate **Suggested additional water** segment alongside ordinary daily progress.
+- Use approximately **350 ml alongside a typical alcoholic drink** as the provisional starting recommendation. Further alcoholic drinks can increase the supplementary recommendation, but serving definitions, accumulation rules and limits are not yet agreed.
+- Credit water already logged alongside the drinking period toward the recommendation. Do not require the user to drink the same amount again because the warning appeared later.
+- Show estimated alcohol consumed separately from hydration progress. Do not present it as blood alcohol concentration, alcohol remaining in the body or current impairment.
+- Keep the warning visible when the water goal is reached. Completing either target does not mean alcohol's effects have been cancelled.
+
+The intended daily presentation remains one intake record, not duplicate drink entries. The exact allocation of progress between the main and supplementary segments still needs definition, including what qualifies as water logged alongside alcohol. Neither full hydration credit nor zero credit for beer or wine has been agreed.
+
+### Basis for the starting quantity
+
+| Source | Guidance | What it supports |
+| --- | --- | --- |
+| NHS, *Tips on cutting down on alcohol* | Alternate alcoholic drinks with water or other non-alcoholic drinks; no volume specified. | A practical alternating-drinks behaviour, not a numerical replacement formula. [S31][s31] |
+| Cleveland Clinic, *Why Does Alcohol Dehydrate You?*, 15 May 2026 | A registered dietitian recommends 12 US fluid ounces of water after each alcoholic drink, approximately 355 ml. | A concrete glass-sized recommendation to support hydration and slow alcohol intake. It is clinician advice, not a controlled-trial estimate of fluid loss. [S46][s46] |
+
+The **350 ml** candidate rounds the Cleveland Clinic advice for product exploration. It is not derived from the historic ten-to-one formula, an ABV threshold or a claim that one beer causes 350 ml of dehydration. Only the stated practical advice is being used here; this does not endorse every physiological generalisation in that article.
+
+Neither source establishes that this water must be consumed **in addition to an already-completed daily goal**. Presenting a supplementary target is Watered's product interpretation and requires review. The evidence does not establish an unlimited linear rule per bottle, a dose per gram of ethanol or a universal safety cap.
+
+### Warning and presentation
+
+Proposed short warning, reflected in the design exploration:
+
+> **Alcohol affects hydration**
+> Alcohol can increase fluid loss. Alternate alcoholic drinks with water.
+
+Supporting explanation:
+
+> Drinking water does not reduce alcohol's intoxicating effects.
+
+Use **Suggested additional water**, not **dehydration**, **water owed** or **alcohol compensated**. A logged or backdated drink does not establish that the user is currently under the influence. An extended bar must show the actual recommendation rather than an arbitrary fixed endpoint such as 125%.
+
+### Decisions required before implementation or release
+
+| Decision | Unresolved detail |
+| --- | --- |
+| Main-goal contribution | What beer, wine and other alcoholic drinks contribute, and what the main progress measure represents. Avoid applying the old alcohol deduction and a new compensatory target without an explicit rationale. |
+| Typical serving | How volume, strength and mixed drinks affect the recommendation. A bottle is not a standard alcohol dose, and a log entry can contain multiple servings. |
+| Accumulation and limits | How the recommendation grows, its time horizon and a clinically reviewed stopping rule. No unlimited catch-up requirement is approved. |
+| Crediting water | Which logged drinks qualify, the time window, and how existing water advances the two segments without duplicate accounting. |
+| Corrections and history | Behaviour for backdated, edited or deleted entries; policy versioning without silently recalculating historical contribution estimates. |
+| Uncertain alcohol content | How assumed, unknown and trace ABV affect activation and presentation. |
+| Safety review | Wording, pacing, medical exceptions and prescribed fluid restrictions. The app must not encourage forced or rapid drinking to complete a bar. |
+
+Clinical review is required before shipping the numerical recommendation. The current approval is for the product direction and a starting quantity to evaluate, not for a personalised treatment or production calculation.
 
 ## Safety And Communication
 
@@ -382,7 +437,7 @@ People with alcohol dependence, kidney or liver disease, pregnancy, medication i
 2. The gram-versus-millilitre discrepancy is material and unresolved at the original-experiment level.
 3. There is evidence of alcohol-related diuresis, but not a validated universal daily-goal penalty.
 4. Neutral findings from small beer studies do not establish equivalence, safety or full hydration credit for every alcoholic drink.
-5. The strongest immediate product opportunity is making alcohol exposure understandable without disguising model uncertainty. That remains a recommendation for discussion.
+5. Making alcohol exposure understandable without disguising model uncertainty remains important. The provisional product direction now combines this with a separately labelled water recommendation; its numerical policy still needs review.
 
 ### Decisions still needed
 
@@ -390,8 +445,8 @@ People with alcohol dependence, kidney or liver disease, pregnancy, medication i
 | --- | --- |
 | Keep, replace or retire the existing formula? | Direct review of its derivation and a recorded product/clinical decision. Do not silently change 10 ml/ml to 10 ml/g and call the problem solved. |
 | What does the main progress ring represent? | Beverage volume, estimated dietary water, hydration contribution or a different explicitly named metric. |
-| Should alcohol change the target? | Justification for the calculation, time horizon, uncertainty and safety behaviour; no supported default magnitude is selected here. |
-| What is shown on the first alcoholic entry? | Exposure measure, explanatory wording and interaction design; test that users do not read it as a sobriety or compensation tool. |
+| How should the supplementary recommendation work? | The separate-target direction and approximately 350 ml starting candidate are provisional. Define serving, time window, accumulation, limits and crediting before implementation; obtain clinical review before release. |
+| How should the agreed warning and exposure display be presented? | Final interaction and accessibility details; test that users do not read goal completion as sobriety or compensation. |
 | How are defaults and unknown ABV handled? | Catalogue provenance, overrides and partial-total presentation. |
 | How does this interact with history and export? | Versioned estimates and explicit separation of consumed quantities from interpreted effects. |
 
@@ -419,6 +474,8 @@ People with alcohol dependence, kidney or liver disease, pregnancy, medication i
 ### Coverage
 
 Searches were performed on 10 October 2026. Sources accessed included web-indexed PubMed and PMC records; journal pages from physiology, nutrition, sports medicine and alcohol research; university-hosted manuscripts; UKHSA, WHO, EFSA, NIAAA, NHS and CDC/NIOSH publications; ILCOR material; and a ClinicalTrials.gov record.
+
+A focused follow-up on 11 October checked practical water-alongside-alcohol guidance, re-read the NHS advice and added the Cleveland Clinic recommendation as S46. This was not a repeat of the full literature search or validation of a supplementary daily target.
 
 The literature trail includes Journal of Physiology, Journal of Clinical Investigation, American Journal of Physiology, Journal of Applied Physiology, Alcohol and Alcoholism, Alcohol, Alcoholism: Clinical and Experimental Research, Nutrients, Nutrition Bulletin, Frontiers in Nutrition, Journal of Athletic Training, International Journal of Sport Nutrition and Exercise Metabolism, Applied Physiology, Nutrition, and Metabolism, Environmental Health, Endocrines and BMJ. These were reached through targeted searches and citation chasing, not a cover-to-cover search of every issue.
 
@@ -495,7 +552,7 @@ Links identify original articles, official publications or their PubMed records.
 
 - **S29. Mackus and colleagues.** *Alcohol hangover versus dehydration revisited: The effect of drinking water to prevent or alleviate the alcohol hangover*. Alcohol, 2024;121:9-18. DOI: 10.1016/j.alcohol.2024.07.006. **A/I.** Commercial relationships disclosed. [PubMed][s29].
 - **S30. NIAAA.** *Hangovers*. Official public-health information, accessed 10 October 2026. **F/I.** [Fact sheet][s30].
-- **S31. NHS.** *Tips on cutting down alcohol*. Accessed 10 October 2026. **I.** [Guidance][s31].
+- **S31. NHS.** *Tips on cutting down on alcohol*. Reviewed 9 April 2026; full page read on 11 October 2026. **F.** [Guidance][s31].
 - **S32. CDC/NIOSH.** *Workplace Recommendations: Heat Stress*. Accessed 10 October 2026. **I.** [Recommendations][s32].
 - **S33. WHO.** *Alcohol*. Fact sheet, 28 June 2024. **I.** [Fact sheet][s33].
 - **S34. McDermott and colleagues.** *National Athletic Trainers' Association Position Statement: Fluid Replacement for the Physically Active*. Journal of Athletic Training, 2017. DOI: 10.4085/1062-6050-52.9.02. **A/I.** [PubMed][s34].
@@ -509,6 +566,7 @@ Links identify original articles, official publications or their PubMed records.
 - **S43. ClinicalTrials.gov.** *Ethanol Consumption in the Heat*, NCT06935045. **L:** registry identified; results not verified. [Registry][s43].
 - **S44. Pittler and colleagues.** *Interventions for preventing or treating alcohol hangover: systematic review of randomised controlled trials*. BMJ, 2005;331:1515. **I.** [Review][s44].
 - **S45. National Collaborating Centre for Environmental Health.** *Heat Advice: Alcohol and Caffeine*. 2010, archived evidence brief. **I.** Historical context only. [Archived brief][s45].
+- **S46. Cleveland Clinic.** *Why Does Alcohol Dehydrate You?* 15 May 2026; registered dietitian Julia Zumpano quoted; full page read on 11 October 2026. **F.** Practical patient guidance, not a clinical trial or validation of an extra daily water target. [Article][s46].
 
 [s01]: https://assets.publishing.service.gov.uk/media/6932d5954bedc0e76230414a/Minimum-amount-of-alcohol-to-cause-dehydration-rapid-evidence-summary.pdf
 [s02]: https://pmc.ncbi.nlm.nih.gov/articles/PMC11789751/
@@ -555,3 +613,4 @@ Links identify original articles, official publications or their PubMed records.
 [s43]: https://clinicaltrials.gov/study/NCT06935045
 [s44]: https://www.bmj.com/content/331/7531/1515
 [s45]: https://ncceh.ca/resources/evidence-briefs/archived-heat-advice-alcohol-and-caffeine
+[s46]: https://health.clevelandclinic.org/does-alcohol-dehydrate-you

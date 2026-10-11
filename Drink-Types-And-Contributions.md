@@ -16,7 +16,7 @@ Watered now uses hydration contribution rules rather than assuming every drink h
 
 ## Alcohol Contribution
 
-> **Evidence review, 10 October 2026:** The formula below is the documented first-pass heuristic, not a measured physiological loss. See [[Alcohol And Hydration Research]] for the source audit, limitations and unresolved product options. This review does not change the implemented rules or historical entries.
+> **Evidence and product update, 11 October 2026:** The formula below is the documented first-pass heuristic, not a measured physiological loss. A separate alcohol warning and supplementary water recommendation are now the provisional product direction. Approximately 350 ml alongside a typical alcoholic drink is a guidance-based starting candidate, not a validated fluid-loss calculation. The drink's main-goal contribution and the supplementary calculation remain unresolved. See [[Research: Alcohol And Hydration]] and [[Decision Log]]. This documentation does not change the implemented rules or historical entries.
 
 Alcoholic drinks use a first-pass alcohol impact formula.
 

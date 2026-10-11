@@ -27,7 +27,7 @@ Storage is local-only. HealthKit, iCloud sync, and production analytics collecti
 - [[Persistence]]
 - [[Analytics And Privacy]]
 - [[Research Notes]]
-- [[Alcohol And Hydration Research]]
+- [[Research: Alcohol And Hydration]]
 - [[Testing Approach]]
 - [[Decision Log]]
 - [[Design Engineer's Diary]]
