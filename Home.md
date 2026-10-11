@@ -1,39 +1,62 @@
-Welcome to the Watered project Wiki.
+Watered is a private, offline-first hydration tracker for iOS, built with Swift and SwiftUI. The ambition is a useful daily companion with tactile drink visuals and thoughtful guidance, grounded in reliable data and clearly stated assumptions.
 
-Watered is an iOS hydration tracker built as a Swift and SwiftUI learning project. The app is being built model-first: core behaviour first, richer UI later.
+This wiki records the architecture, research, product decisions and development approach. Implemented behaviour is distinguished from proposals and future work.
 
-## Current Focus
+## Current Status
 
-The current milestone is `0.4 Persistence & Analytics`. Implementation is complete and the milestone is in documentation and release review.
+**Updated:** 11 October 2026.
 
-This includes:
+`0.4 Persistence & Analytics` is complete. The current milestone is [0.5 Drink Catalogue & HealthKit syncing](https://github.com/franksedivy/watered-ios/milestone/5).
 
-* saving logged drink entries locally
-* restoring drink entries after app restart
-* persisting display unit and hydration goal settings
-* retaining committed hydration goal changes as separate history
-* deriving recent drinks from saved history
-* filtering Today by local calendar day and inspecting or deleting entries in Stats
-* shaping data for future iCloud sync and HealthKit integration
-* recording the first privacy-aware product events locally through the app-owned analytics boundary
+### Completed Foundations
 
-Storage is local-only. HealthKit, iCloud sync, and production analytics collection are not implemented. The planned `0.5` milestone covers the drink catalogue and optional HealthKit export; it is not part of the current implementation.
+- Drink logging, recent-drink shortcuts, Today summaries and individual drink deletion.
+- Local SwiftData persistence for drinks, display units, the daily goal and committed goal-change history.
+- Local calendar-day filtering and Stats views for inspecting saved entries.
+- An app-owned analytics boundary: local diagnostic events in Debug, with no production analytics collection.
+- Persistence responsibilities extracted from the navigation view, including explicit display-unit saves and app-level Debug failure configuration. [#114](https://github.com/franksedivy/watered-ios/issues/114)
+- The bundled JSON catalogue contract, validation, lookup and local loader, with hydration/caffeine rule and preparation models. The bundled data is still a minimal development seed, not the full catalogue or a replacement for the current drink picker. [#100](https://github.com/franksedivy/watered-ios/issues/100)
 
-## Wiki Pages
+### Current Work
 
-- [[Architecture Overview]]
-- [[Hydration Model]]
-- [[Drink Types And Contributions]]
-- [[Persistence]]
-- [[Analytics And Privacy]]
-- [[Research Notes]]
-- [[Research: Alcohol And Hydration]]
-- [[Testing Approach]]
-- [[Decision Log]]
-- [[Design Engineer's Diary]]
+The next catalogue step is reviewing hydration and caffeine estimates, including alcohol contribution policy. The alcohol research now records a provisional warning and separate supplementary-water recommendation. This is a documented direction, not implemented behaviour; main-goal contribution, serving definitions, accumulation and safety limits remain open. See [[Research: Alcohol And Hydration]] and [[Decision Log]].
 
-## Guiding Principle
-1. Models calculate.
-2. Snapshots summarise.
-3. View data prepares.
-4. Views display.
+The remaining 0.5 work covers:
+
+- **Catalogue content and integration:** reviewed drink definitions, saved catalogue identities and immutable estimates, Add Drink/Recents selection, and integration tests. [#99](https://github.com/franksedivy/watered-ios/issues/99)
+- **Optional HealthKit export:** water and caffeine mapping, opt-in, independent export outcomes, retries, deletion and device verification. General HealthKit reading/import is outside the initial scope. [#106](https://github.com/franksedivy/watered-ios/issues/106)
+- **Research and readiness:** overhydration guidance and future iCloud schema, conflict and deletion considerations. These do not enable warning thresholds or cloud sync. [#40](https://github.com/franksedivy/watered-ios/issues/40), [#97](https://github.com/franksedivy/watered-ios/issues/97)
+- **Release review:** reconcile documentation, implementation and verification before tagging 0.5. [#113](https://github.com/franksedivy/watered-ios/issues/113)
+
+Storage remains local-only. HealthKit export, iCloud sync, remote catalogue updates, widgets, a Watch app and production analytics collection are not implemented.
+
+## Wiki Guide
+
+### Architecture And Behaviour
+
+- [[Architecture Overview]] - application layers, ownership and data flow.
+- [[Hydration Model]] - amounts, units, contribution calculations and summaries.
+- [[Drink Types And Contributions]] - current rules and the expanded catalogue proposal.
+- [[Persistence]] - local storage, goal history and future integration boundaries.
+- [[Analytics And Privacy]] - event scope, privacy decisions and collection status.
+
+### Research And Decisions
+
+- [[Research Notes]] - model assumptions and earlier research; read alongside the newer alcohol review.
+- [[Research: Alcohol And Hydration]] - evidence, limitations and provisional product direction.
+- [[Decision Log]] - recorded choices, rationale and explicitly provisional decisions.
+
+### Development
+
+- [[Testing Approach]] - test structure, coverage and verification practices.
+- [[Design Engineer's Diary]] - reflections on building and learning.
+
+## Working Principles
+
+1. Models calculate. Snapshots summarise. View data prepares. Views display.
+2. Keep logging available offline and local saving independent of optional integrations.
+3. Preserve recorded history; new catalogue rules must not silently reinterpret past entries.
+4. Distinguish measured facts, estimates, recommendations and unknown values.
+5. Deliver focused changes through reviewed pull requests, with relevant tests and documentation.
+
+Wiki changes are reviewed in the local checkout before committing and pushing. Release tagging is a separate step.
