@@ -1,7 +1,7 @@
-**Review date:** 10 October 2026  
-**Status:** Evidence review for discussion. Not a clinical guideline, approved product policy, or implementation specification.  
-**Scope:** Alcohol, fluid balance, dehydration, rehydration and the implications for Watered.  
-**Related pages:** [[Research Notes]], [[Drink Types And Contributions]], [[Hydration Model]], [[Persistence]].
+* **Review date:** 10 October 2026  
+* **Status:** Evidence review for discussion. Not a clinical guideline, approved product policy, or implementation specification.  
+* **Scope:** Alcohol, fluid balance, dehydration, rehydration and the implications for Watered.  
+* **Related pages:** [[Research Notes]], [[Drink Types And Contributions]], [[Hydration Model]], [[Persistence]].
 
 This review investigates both sides of the product question: whether Watered should account for an alcohol-related hydration effect, and whether research supports expressing that effect as a precise deduction or additional water target. It does not assume that either a penalty or no penalty is the right answer.
 
