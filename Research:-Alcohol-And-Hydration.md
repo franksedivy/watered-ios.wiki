@@ -1,5 +1,3 @@
-# Alcohol And Hydration Research
-
 **Review date:** 10 October 2026  
 **Status:** Evidence review for discussion. Not a clinical guideline, approved product policy, or implementation specification.  
 **Scope:** Alcohol, fluid balance, dehydration, rehydration and the implications for Watered.  
