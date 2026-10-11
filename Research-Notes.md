@@ -1,6 +1,8 @@
 This page captures research and assumptions used to inform Watered's hydration model.
 These notes are used for product and model decisions. They are not medical advice.
 
+> **Alcohol evidence update, 10 October 2026:** See [[Alcohol And Hydration Research]] for the expanded evidence review. The alcohol formula and recommendations below record the earlier working approach, not a validated individual water-loss estimate. The new review identifies a gram-versus-millilitre discrepancy in the source literature and leaves the product policy open. No application calculation has been changed by this documentation update.
+
 ## Purpose
 Watered needs to estimate how different drinks contribute toward a hydration target.
 

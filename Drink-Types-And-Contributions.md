@@ -16,6 +16,8 @@ Watered now uses hydration contribution rules rather than assuming every drink h
 
 ## Alcohol Contribution
 
+> **Evidence review, 10 October 2026:** The formula below is the documented first-pass heuristic, not a measured physiological loss. See [[Alcohol And Hydration Research]] for the source audit, limitations and unresolved product options. This review does not change the implemented rules or historical entries.
+
 Alcoholic drinks use a first-pass alcohol impact formula.
 
 Beer and cider usually remain positive but reduced.
