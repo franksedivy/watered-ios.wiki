@@ -2,6 +2,8 @@
 
 Watered now uses hydration contribution rules rather than assuming every drink has a simple water-content ratio.
 
+The [drink hydration evidence review](Research:-Drink-Hydration-Evidence) and [manufacturer audit](Research:-Drink-Manufacturer-Audit) examine the expanded list. They do not change the rules below; manufacturer recipes, measured retention and app contribution percentages are kept separate.
+
 | Drink Type | Rule | Current Assumption |
 | --- | --- | ---: |
 | Water | Ratio | 1.0 |

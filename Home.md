@@ -42,6 +42,7 @@ Storage remains local-only. HealthKit export, iCloud sync, remote catalogue upda
 
 ### Research And Decisions
 
+- [[Research: Drink Hydration Evidence]] - drink-by-drink research findings, study limits and manufacturer audit; proposed values remain unapproved.
 - [[Research Notes]] - model assumptions and earlier research; read alongside the newer alcohol review.
 - [[Research: Alcohol And Hydration]] - evidence, limitations and provisional product direction.
 - [[Decision Log]] - recorded choices, rationale and explicitly provisional decisions.
