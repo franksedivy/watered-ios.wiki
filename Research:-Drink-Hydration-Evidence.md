@@ -15,7 +15,7 @@ The distinction matters: **water in a drink, fluid retained during an experiment
 - Alcohol needs its own policy. Manufacturer ABV is usable composition data; an ABV-based hydration penalty is a separate, unvalidated modelling choice. [E13; [alcohol review](Research:-Alcohol-And-Hydration)]
 - No reviewed evidence establishes the supplied My Water percentages as general physiological coefficients. This does not prove every percentage is wrong; it means their derivation remains unverified.
 
-The [manufacturer appendix](Research:-Drink-Manufacturer-Audit) covers all **69 supplied drink labels**, with two producer/brand examples or explicitly qualified adjacent examples per label. Product examples are not independent clinical studies. The appendix retains the competitor values for comparison, not endorsement.
+The [manufacturer appendix](Research:-Drink-Manufacturer-Audit) covers all **69 supplied drink labels plus plain cow's milk and goat's milk, added on 17 October 2026: 71 entries in total**, with two producer/brand examples or explicitly qualified adjacent examples per entry. Product examples are not independent clinical studies. The appendix retains the supplied competitor values for comparison, not endorsement; no competitor values were supplied for the two added milks. The cited cow's milk studies do not establish goat-specific hydration results.
 
 ## What Was Researched
 
