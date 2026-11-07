@@ -2,6 +2,12 @@ This log records significant choices and their rationale. Detailed behaviour liv
 
 ## 7 November 2026
 
+### Use Explicit Caffeine and Alcohol Content Objects
+
+**Agreed; implementation proposed in [PR #147](https://github.com/franksedivy/watered-ios/pull/147).** Use one typed object per content property: `none`, `unknown`, or caffeine `options` / alcohol `abv`. Omit irrelevant fields and reject contradictory or missing required data. Group caffeine defaults with their options; author alcohol ABV once, separately from hydration policy. Preserve all saved history and the reviewed coffee values. This remains part of #102.
+
+[Decision details and schema/history boundaries](Coffee-Estimate-Decisions#follow-up-simpler-caffeine-and-alcohol-json).
+
 ### Keep Fixed Hydration Contributions and Adopt Reviewed Coffee Caffeine Defaults
 
 **Agreed; implementation merged in [PR #146](https://github.com/franksedivy/watered-ios/pull/146) on 7 November 2026. This does not establish a released app version.** Keep fluid intake separate from goal credit and retain existing per-drink hydration percentages. Shots and decaf affect caffeine only. Every espresso-based drink offers 0–4 shots with drink-specific defaults; brewed Coffee with milk and ready-to-drink Cold brew use volume-based estimates. Display contribution percentages rounded down to at most one decimal without changing calculation precision. Preserve all saved history; new logs and supported repeats use active rules.

@@ -68,6 +68,18 @@ PR #146 introduced content version `development-4`; manifest 1, schema 2 and cal
 
 The repository [Drink Catalogue Files](https://github.com/franksedivy/watered-ios/blob/c3e55fb711f9dcce95a28c0367e6eb3d5adcd0ef/Docs/Drink-Catalogue-Files.md) owns implementation details. [PR #146](https://github.com/franksedivy/watered-ios/pull/146) owns verification and delivery status.
 
+## Follow-up: simpler caffeine and alcohol JSON
+
+**Agreed 7 November 2026; implementation proposed in [PR #147](https://github.com/franksedivy/watered-ios/pull/147), not yet merged.** Keep this structure change within #102. Each drink declares a `caffeine` and an `alcohol` object with an explicit `kind`; there are no separate `containsCaffeine` or `containsAlcohol` switches.
+
+- Water declares `caffeine: {"kind":"none"}` and `alcohol: {"kind":"none"}` without caffeine options.
+- Configurable caffeine uses `kind: "options"`, with `defaultVariant` and `options` inside the same object. Reviewed coffee estimates and shot defaults stay unchanged.
+- Alcohol uses `kind: "abv"` and a fractional `value` (0.05 means 5%). ABV is authored once; an independently selected alcohol hydration rule uses it without a duplicate `defaultABV` field.
+- `kind: "unknown"` preserves uncertainty. Missing required values and contradictory fields fail validation rather than silently becoming zero.
+- Catalogue schema 3 / content `development-5` retains legacy catalogue reading. Saved-entry formats, captured history and calculation version 2 remain unchanged. Supported repeats create new entries using current rules.
+
+Alcohol hydration policy and HealthKit mapping remain separate decisions. The schema does not introduce alcoholic seed drinks or new coefficients. [Repository format and validation contract](https://github.com/franksedivy/watered-ios/blob/4f1e5f45b55d789c47ef753d6528d38af0781bd9/Docs/Drink-Catalogue-Files.md) owns implementation details; PR #147 owns verification and delivery status.
+
 ## Scope boundaries
 
 The actual seeded inventory is 11 drinks (four waters, seven coffees), not the 64-entry provisional proposal or the manufacturer appendix's 71 research labels. No catalogue expansion was approved here.
