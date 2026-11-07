@@ -1,3 +1,5 @@
+> **7 November 2026 decision update:** [Coffee estimate decisions](Coffee-Estimate-Decisions) records the approved fixed hydration percentages, regular/decaf caffeine defaults, per-drink shot defaults and saved-history policy. The current seed has 11 drinks. Earlier recipe calculations and pending coffee sign-offs below are historical research context, not dynamic shot-based hydration rules. The decision record takes precedence for those 11 drinks; other proposals remain unapproved. Implementation is proposed in [PR #146](https://github.com/franksedivy/watered-ios/pull/146), not merged or released. Repository documentation owns current implementation details.
+
 Watered deliberately separates raw liquid intake from hydration contribution.
 This matters because not every drink contributes to hydration equally.
 
@@ -17,7 +19,7 @@ If the user drinks `1 L` of juice, total liquid volume is still `1 L`.
 
 This is the estimated hydration contribution from the drinks logged so far.
 
-If the user drinks `1 L` of juice and juice has a hydration ratio of `0.89`, estimated water volume is `890 ml`.
+If the user drinks `1 L` of juice and juice has a hydration ratio of `0.89`, estimated goal credit is `890 ml`.
 
 ### Remaining Hydration Volume
 
