@@ -1,6 +1,6 @@
 # Coffee estimate decisions — 7 November 2026
 
-**Status: agreed with Frank; implementation proposed in [PR #146](https://github.com/franksedivy/watered-ios/pull/146), not merged or released.** This records the decisions from the #102 review. Hosted verification is reported in the PR; this page is not release evidence.
+**Status: agreed with Frank; implementation merged in [PR #146](https://github.com/franksedivy/watered-ios/pull/146) on 7 November 2026. This does not establish a released app version.** This records the decisions from the #102 review. Hosted verification is reported in the PR; this page is not release evidence.
 
 ## Hydration meaning and fixed contributions
 
@@ -24,7 +24,7 @@ Retain the existing per-drink percentages. They are product accounting assumptio
 
 Shots and regular/decaf do not change these percentages or the total logged cup volume. Dynamic ingredient blending was considered and declined because the small differences do not justify the added complexity. The earlier 91% latte example was illustrative rounding; its retained catalogue value is 90.6%.
 
-Display contribution percentages rounded down to at most one decimal place, retaining full precision in calculations and saved estimates. The proposed implementation uses mathematical floor, including for negative historical values. Daily goal-progress formatting is separate.
+Display contribution percentages rounded down to at most one decimal place, retaining full precision in calculations and saved estimates. The implementation uses mathematical floor, including for negative historical values. Daily goal-progress formatting is separate.
 
 ## Caffeine and preparation
 
@@ -64,7 +64,7 @@ The [hydration evidence review](Research:-Drink-Hydration-Evidence) remains rele
 
 New logs, including supported recent-drink repeats, use the active catalogue. Saved entries retain their original preparation, resolved estimates and versions; old unknown caffeine remains unknown. No historical recalculation, database reset or migration is authorised.
 
-PR #146 proposes content version `development-4`; manifest 1, schema 2 and calculation version 2 stay unchanged because the existing typed rules support these values. Supported repeats retain their previously selected shots even if a default changes. Older Iced coffee entries have no shot count: they remain readable but are excluded from Recents under the existing unsupported-preparation rule, rather than guessing shots.
+PR #146 introduced content version `development-4`; manifest 1, schema 2 and calculation version 2 stay unchanged because the existing typed rules support these values. Supported repeats retain their previously selected shots even if a default changes. Older Iced coffee entries have no shot count: they remain readable but are excluded from Recents under the existing unsupported-preparation rule, rather than guessing shots.
 
 The repository [Drink Catalogue Files](https://github.com/franksedivy/watered-ios/blob/c3e55fb711f9dcce95a28c0367e6eb3d5adcd0ef/Docs/Drink-Catalogue-Files.md) owns implementation details. [PR #146](https://github.com/franksedivy/watered-ios/pull/146) owns verification and delivery status.
 

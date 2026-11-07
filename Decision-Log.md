@@ -4,7 +4,7 @@ This log records significant choices and their rationale. Detailed behaviour liv
 
 ### Keep Fixed Hydration Contributions and Adopt Reviewed Coffee Caffeine Defaults
 
-**Agreed; implementation proposed in [PR #146](https://github.com/franksedivy/watered-ios/pull/146), not merged or released.** Keep fluid intake separate from goal credit and retain existing per-drink hydration percentages. Shots and decaf affect caffeine only. Every espresso-based drink offers 0–4 shots with drink-specific defaults; brewed Coffee with milk and ready-to-drink Cold brew use volume-based estimates. Display contribution percentages rounded down to at most one decimal without changing calculation precision. Preserve all saved history; new logs and supported repeats use active rules.
+**Agreed; implementation merged in [PR #146](https://github.com/franksedivy/watered-ios/pull/146) on 7 November 2026. This does not establish a released app version.** Keep fluid intake separate from goal credit and retain existing per-drink hydration percentages. Shots and decaf affect caffeine only. Every espresso-based drink offers 0–4 shots with drink-specific defaults; brewed Coffee with milk and ready-to-drink Cold brew use volume-based estimates. Display contribution percentages rounded down to at most one decimal without changing calculation precision. Preserve all saved history; new logs and supported repeats use active rules.
 
 [Full decision tables, assumptions, history policy and scope](Coffee-Estimate-Decisions). Alcohol, HealthKit mapping and native menu warnings remain separate; #102 remains open.
 
