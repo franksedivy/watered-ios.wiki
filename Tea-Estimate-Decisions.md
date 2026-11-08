@@ -1,4 +1,4 @@
-# Plain tea estimate decisions — 8 November 2026
+# Tea estimate decisions — 8 November 2026
 
 **Agreed with Frank under [#102](https://github.com/franksedivy/watered-ios/issues/102); population under [#101](https://github.com/franksedivy/watered-ios/issues/101) is proposed in [PR #148](https://github.com/franksedivy/watered-ios/pull/148), not yet merged.**
 
@@ -31,4 +31,23 @@ PR #148 proposes content `development-6`: 15 drinks across Water, Coffee and Tea
 
 The [repository format and tea contract](https://github.com/franksedivy/watered-ios/blob/f5486ac32e9b58e336924bea5bdfccaa998aaca8/Docs/Drink-Catalogue-Files.md#plain-tea--approved-8-november-2026-101--102) owns implementation details. PR #148 owns verification and delivery status. Existing artwork fallbacks are sufficient for this batch; final custom artwork is separate.
 
-Matcha, Matcha latte, Yerba mate, bubble teas and bottled/canned iced tea remain unapproved here. This batch does not close #101 or #102. Alcohol hydration policy and HealthKit mapping remain separate.
+The six remaining teas were subsequently approved below. Neither batch closes the wider #101 or #102. Alcohol hydration policy and HealthKit mapping remain separate.
+
+## Approved second batch — 8 November 2026
+
+| Drink / stable ID | Default serving | Hydration credit | Regular caffeine per 250 ml | Caffeine-free option |
+| --- | ---: | ---: | ---: | --- |
+| Matcha / `matcha` | 250 ml | 99% | 60 mg | No |
+| Matcha latte / `matcha-latte` | 250 ml | 92% | 60 mg | No |
+| Bubble milk tea / `bubble-milk-tea` | 250 ml | 93% | 60 mg | No |
+| Bubble fruit tea / `bubble-fruit-tea` | 250 ml | 95% | 30 mg | Yes: 0 mg |
+| Yerba mate / `yerba-mate` | 250 ml | 99% | 80 mg | No |
+| Iced tea / `iced-tea` | 330 ml | 95% | 20 mg | Yes: 0 mg |
+
+The two **Caffeine-free** toggles start off and represent a recipe without a caffeinated tea base, not decaffeination. Hydration stays fixed for both variants. No other preparation controls are included. Bubble-tea volume is drinkable liquid only, excluding pearls, jelly and unconsumed ice. Iced tea means lightly sweetened bottled/canned tea. Matcha and brewed mate have the same hot/cold estimates; bottled energy-style mate is excluded.
+
+Matcha assumes 2 g powder per 250 ml; Matcha latte uses the same dose with 50 ml water and 200 ml milk. Bubble milk tea retains the audit's 150 ml lightly sweetened tea / 100 ml milk recipe. These are generic accounting and caffeine assumptions, not universal measured hydration values. The Iced tea caffeine default is an agreed approximation; stronger branded products can contain substantially more.
+
+The [repository decision record and sources](https://github.com/franksedivy/watered-ios/blob/2071114604f68cac206f241339f41a445234bdec/Docs/Drink-Catalogue-Files.md#remaining-teas--approved-8-november-2026-99--101--102) owns full recipes, source limitations and implementation details. The six-tea implementation is on `feature/101-six-teas` at `2071114`, content `development-7` (21 drinks), with no PR requested or created. [Hosted CI](https://github.com/franksedivy/watered-ios/actions/runs/42525199824) is in progress; local Xcode 27.2 build-for-testing passed, without local simulator execution. Physical-device review remains outstanding.
+
+The distinct `caffeine-free` stored value is additive; existing regular/decaf raw values and all saved estimates remain unchanged. No historical recalculation or database reset. Supported repeats create fresh entries under current rules. Manifest 1, schema 3 and calculation version 2 are unchanged. New artwork uses existing fallbacks. Sheet layout/animation remains separate in #149; no PR is created without Frank's explicit request.
