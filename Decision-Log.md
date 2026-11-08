@@ -1,10 +1,18 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## 8 November 2026
+
+### Add Four Plain Teas With Shared Serving and Hydration Defaults
+
+**Agreed under #102; implementation proposed in [PR #148](https://github.com/franksedivy/watered-ios/pull/148) under #101.** Black, Green, White and caffeine-free Herbal use 250 ml serving defaults and 99% goal credit, equally hot or cold. Regular caffeine is 50/30/30/0 mg per 250 ml; decaf Black/Green/White use 5 mg. Explicit user volume choices and restored drafts take precedence over defaults. Preserve all saved history; the rest of the catalogue remains open.
+
+[Full tea decisions, sources and uncertainty](Tea-Estimate-Decisions).
+
 ## 7 November 2026
 
 ### Use Explicit Caffeine and Alcohol Content Objects
 
-**Agreed; implementation proposed in [PR #147](https://github.com/franksedivy/watered-ios/pull/147).** Use one typed object per content property: `none`, `unknown`, or caffeine `options` / alcohol `abv`. Omit irrelevant fields and reject contradictory or missing required data. Group caffeine defaults with their options; author alcohol ABV once, separately from hydration policy. Preserve all saved history and the reviewed coffee values. This remains part of #102.
+**Agreed; implementation merged in [PR #147](https://github.com/franksedivy/watered-ios/pull/147).** Use one typed object per content property: `none`, `unknown`, or caffeine `options` / alcohol `abv`. Omit irrelevant fields and reject contradictory or missing required data. Group caffeine defaults with their options; author alcohol ABV once, separately from hydration policy. Preserve all saved history and the reviewed coffee values. This remains part of #102.
 
 [Decision details and schema/history boundaries](Coffee-Estimate-Decisions#follow-up-simpler-caffeine-and-alcohol-json).
 
