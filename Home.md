@@ -19,7 +19,7 @@ This wiki records the architecture, research, product decisions and development 
 
 ### Current Work
 
-The next catalogue step is reviewing hydration and caffeine estimates, including alcohol contribution policy. The alcohol research now records a provisional warning and separate supplementary-water recommendation. This is a documented direction, not implemented behaviour; main-goal contribution, serving definitions, accumulation and safety limits remain open. See [[Research: Alcohol And Hydration]] and [[Decision Log]].
+Alcohol goal-credit policy and eight drink definitions were agreed on 10 November 2026: alcoholic preparations give zero goal credit while full volume remains fluid intake; supported non-alcoholic preparations give 95%. [Defaults, evidence and history policy](https://github.com/franksedivy/watered-ios/blob/0761c6cd7ab8c6d4342b7a5676e1c5826b611d04/Docs/Drink-Catalogue-Files.md#alcohol--approved-10-november-2026-99-101-102) are implemented on `feature/101-alcohol` at `0761c6c`, pending hosted unit CI and review; no PR created or release claimed. Older provisional alcohol guidance is historical context. Separate supplementary-water guidance and HealthKit mapping remain outside this batch. See [[Research: Alcohol And Hydration]] and [[Decision Log]].
 
 The remaining 0.5 work covers:
 

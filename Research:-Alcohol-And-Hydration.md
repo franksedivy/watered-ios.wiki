@@ -1,3 +1,5 @@
+> **10 November 2026 Alcohol decision update (#99, #101, #102):** Alcoholic preparations give **0% hydration-goal credit** while their full volume counts as fluid intake. Supported non-alcoholic preparations give **95%**, covering up to **0.5% ABV** with exact ABV unknown. The eight entries, ABV presets, caffeine assumptions, evidence limits and preserved-history contract are owned by the [repository decision record](https://github.com/franksedivy/watered-ios/blob/0761c6cd7ab8c6d4342b7a5676e1c5826b611d04/Docs/Drink-Catalogue-Files.md#alcohol--approved-10-november-2026-99-101-102). Implementation is pushed on `feature/101-alcohol` at `0761c6c`; hosted unit CI is pending and no PR has been created. Earlier formula examples and unresolved goal-credit statements below are historical; saved estimates are not recalculated. Separate supplementary-water guidance and HealthKit mapping are outside this batch.
+
 * **Review date:** 10 October 2026  
 * **Product follow-up:** 11 October 2026.
 * **Status:** Evidence review with an agreed provisional product direction. Not a clinical guideline or a production-ready calculation specification.

@@ -1,5 +1,13 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## 10 November 2026
+
+### Give Alcohol Zero Goal Credit And Preserve Recorded History
+
+**Agreed under #102; implementation pushed under #101, not merged or released.** Use Beer, Cider, Wine, Sparkling wine, Fortified wine, Spirits, Liqueur and Cocktail in that order, with iOS indigo and `wineglass.fill`. Full consumed volume remains fluid intake; alcoholic preparations contribute zero towards the hydration goal. This is a product policy, not a universal physiological dehydration claim. Supported non-alcoholic preparations use 95% credit, an upper bound of 0.5% ABV and unknown exact ABV. Cocktails and liqueurs retain unknown caffeine; the other six entries use 0 mg. Discrete ABV choices and preparation toggles are captured with new entries. Preserve all saved estimates, including historical negative and unknown values; repeats use current rules. No store reset. #149 and HealthKit mapping remain separate.
+
+[Complete approved defaults, scopes, sources and schema/history contract](https://github.com/franksedivy/watered-ios/blob/0761c6cd7ab8c6d4342b7a5676e1c5826b611d04/Docs/Drink-Catalogue-Files.md#alcohol--approved-10-november-2026-99-101-102). Branch `feature/101-alcohol`, commit `0761c6c`; hosted unit CI pending, UI/device review outstanding, no PR created. The 11 October provisional main-goal question is resolved by this decision; separate supplementary-water guidance remains outside this implementation.
+
 ## 8 November 2026
 
 ### Add Four Plain Teas With Shared Serving and Hydration Defaults
