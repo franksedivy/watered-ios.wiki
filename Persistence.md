@@ -114,11 +114,17 @@ Export does not change an entry's manual provenance. Export state and HealthKit 
 
 ### HealthKit Mapping Assumptions
 
-Water and caffeine exports need an agreed quantity and eligibility policy before implementation. Raw liquid volume, estimated water content and hydration effect are not interchangeable; negative hydration estimates must not become water samples.
+**Approved 14 November 2026 under #95.** [HealthKit Export Mapping](HealthKit-Export-Mapping)
+records category eligibility, exclusions, quantities, worked examples and handoffs.
+Export saved estimated water in ml, saved caffeine in mg, and alcohol as fractional
+14 g standard drinks from saved volume/exact ABV. Never export hydration-goal credit
+as water or replace unknown values with zero. Use loggedAt for both sample dates.
+Preserve manual provenance and old snapshots; no current-catalogue reconstruction.
 
-Use saved facts and the logging date, not rounded display values or retry time. Unknown caffeine is not zero.
-
-Water and caffeine samples need independent authorization, identity, retry and deletion handling. Retrying one must not duplicate the other or recalculate an old drink. Health payloads must stay out of product analytics; see [[Analytics And Privacy]].
+Water, caffeine and alcohol require independent authorization and per-type state.
+Lifecycle and durable policy/version context remain #96/#108; sample mapping,
+permissions and HealthKit writes remain integration work. Watered stays the primary
+store; Health payloads stay out of analytics. [Repository policy](https://github.com/franksedivy/watered-ios/blob/569bbd009bac8daba6000542374c03c323f76ea0/Docs/decisions/001-healthkit-export-mapping.md).
 
 ### iCloud Readiness
 
@@ -130,7 +136,7 @@ Schema validation, duplicate settings, concurrent goal changes, deletion propaga
 
 - **Catalogue persistence:** implement immutable estimates and readable history without a current definition. [#103](https://github.com/franksedivy/watered-ios/issues/103).
 - **Save isolation and recovery:** protect unrelated pending edits during drink-insertion rollback; define recovery for unreadable records and failed settings loads.
-- **HealthKit mapping:** settle eligible drinks, quantities, unknown/zero handling and sample dates. [#95](https://github.com/franksedivy/watered-ios/issues/95).
+- **HealthKit mapping:** policy handoff complete under [#95](https://github.com/franksedivy/watered-ios/issues/95); implement sample mapping and durable context under #108/#96.
 - **HealthKit lifecycle:** agree export-state storage, initial-history export, deduplication, partial failures and deletion. [#96](https://github.com/franksedivy/watered-ios/issues/96).
 - **CloudKit readiness:** validate schema, reconciliation, concurrent goals and deletion behaviour before enabling sync. [#97](https://github.com/franksedivy/watered-ios/issues/97).
 

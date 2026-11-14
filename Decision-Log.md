@@ -1,5 +1,30 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## 14 November 2026 — HealthKit mapping handoff completed
+
+**Approved under #95 / #106.** All 60 water estimates and positive saved caffeine
+mapping are reviewed. Alcohol uses fractional 14 g standard drinks from saved
+volume/exact ABV; unknown or bounded-only ABV omits alcohol. Types are independent;
+use loggedAt and preserve manual provenance. No hydration-credit substitution,
+historical recalculation or general read/import access.
+
+[Final matrix, examples, evidence and follow-ups](HealthKit-Export-Mapping).
+This supersedes the pending-review statements in the 10 November entry below.
+Catalogue and alcohol conversion unit CI passed; code is pushed, not merged or
+released. #95 is complete as a policy decision; #96 lifecycle and #107–#112
+integration remain separate. [Owning repository record](https://github.com/franksedivy/watered-ios/blob/569bbd009bac8daba6000542374c03c323f76ea0/Docs/decisions/001-healthkit-export-mapping.md).
+
+## 10 November 2026 — HealthKit water content and saved snapshots
+
+**Direction and structure agreed with Frank under #95 / #106; not merged or released.** HealthKit water should represent estimated water content, separate from beverage volume and hydration-goal credit. This supersedes the earlier narrow Still/Sparkling/Infused-only policy; the suggested full-beverage-volume approximation was also rejected. Beer can contain water despite zero Watered goal credit. The example 330 ml × 90% = 297 ml is illustrative, not an approved beer estimate.
+
+Schema 5 / development-15 adds explicit unknown-or-fraction water content to all 60 definitions. All values remain unknown pending review. Calculation version 4 captures optional water millilitres in snapshots and SwiftData; existing rows remain unknown, and repeats use current rules. No historical recalculation, reset or HealthKit writes.
+
+Positive saved caffeine estimates and point-in-time `loggedAt` semantics remain agreed. Alcohol export is a requested review direction; Apple's standard-drink count requires a separately reviewed conversion and permission scope. #96 lifecycle/backfill/retry/deletion remains undecided.
+
+[Owning decision and implementation handoff](https://github.com/franksedivy/watered-ios/blob/f8531cea1fa2992fbbeb6f1c43d8f7523829538b/Docs/decisions/001-healthkit-export-mapping.md). Structure pushed on `feature/95-healthkit-mapping`; hosted CI pending at this entry. #95 remains open for per-drink water-content review and final mapping. No PR, merge or release authorized.
+
+
 ## 10 November 2026
 
 ### Give Alcohol Zero Goal Credit And Preserve Recorded History
