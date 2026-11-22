@@ -1,4 +1,4 @@
-Approved 22 November 2026 under #96 / #106. This completes the policy handoff; HealthKit runtime implementation remains separate.
+Approved 22 November 2026 under [#96](https://github.com/franksedivy/watered-ios/issues/96) / [#106](https://github.com/franksedivy/watered-ios/issues/060). This completes the policy handoff; HealthKit runtime implementation remains separate.
 
 [Canonical technical decision and verification matrix](https://github.com/franksedivy/watered-ios/blob/e5ce679c188b508c2bceacd10716a25caaf4f888/Docs/decisions/002-healthkit-export-lifecycle.md). That record owns the storage fields, state transitions, crash recovery, schema additions and implementation slices.
 
