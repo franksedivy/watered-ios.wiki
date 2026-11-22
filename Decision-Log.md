@@ -1,5 +1,11 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## 22 November 2026 — HealthKit lifecycle handoff completed
+
+**Approved under #96 / #106.** New entries only, eligibility by creation time and current per-type authorization. Disable pauses uploads without clearing existing Health samples; re-enable resumes eligible pending work without backfill. Persist frozen per-type payloads and retry identity. Soft deletion retains hidden drink details until Health cleanup resolves, then purges them; blocked cleanup has no expiry. Debug reset follows the same policy. No automatic recreation after acknowledged samples are deleted in Health; the unacknowledged-write crash limitation is accepted.
+
+[Technical decision, verification scenarios and implementation slices](HealthKit-Export-Lifecycle). Historical export is deferred to #165. This supersedes earlier undecided lifecycle statements. Documentation is published; #109/#110 and the other integration children still own implementation and device verification.
+
 ## 14 November 2026 — HealthKit mapping handoff completed
 
 **Approved under #95 / #106.** All 60 water estimates and positive saved caffeine
