@@ -6,7 +6,7 @@ Approved 22 November 2026 under #96 / #106. This completes the policy handoff; H
 
 ## Agreed behaviour
 
-- Sync only new entries created while enabled, for water, caffeine and alcohol types currently authorized. Creation time controls eligibility; loggedAt remains the sample time, including backdated drinks.
+- Sync only new entries created while enabled, for water, caffeine and alcohol types currently authorized. Creation time controls eligibility; `loggedAt` remains the sample time, including backdated drinks.
 - Disable pauses eligible pending uploads and stops new ones. In-flight work may finish. Re-enable resumes eligible pending work without filling the disabled gap or backfilling newly granted types.
 - Persist per-type frozen payloads, policy version and stable sync identity. Retry temporary failures without resending successful types. Permission-blocked work waits; invalid payloads stop automatic retries. No background or exactly-once guarantee.
 - Soft deletion immediately hides a drink after the local transaction succeeds. Retain details and cleanup intent until all sent or possibly-sent samples are resolved, then permanently purge. Unresolved cleanup has no expiry, including revoked permission.
