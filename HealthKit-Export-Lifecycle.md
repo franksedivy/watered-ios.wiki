@@ -16,7 +16,7 @@ Approved 22 November 2026 under #96 / #106. This completes the policy handoff; H
 
 ## Implementation handoff
 
-[#107](https://github.com/franksedivy/watered-ios/issues/107) permissions, [#108](https://github.com/franksedivy/watered-ios/issues/108) mapping, [#109](https://github.com/franksedivy/watered-ios/issues/109) durable state/retries, [#110](https://github.com/franksedivy/watered-ios/issues/110) deletion/reset, [#111](https://github.com/franksedivy/watered-ios/issues/111) status and consent copy, [#112]https://github.com/franksedivy/watered-ios/issues/112) integration and controlled-device verification. Device-local state is not a CloudKit design. The canonical record lists required success, partial failure, rollback, crash, relaunch, deletion-race and safe-purge scenarios.
+[#107](https://github.com/franksedivy/watered-ios/issues/107) permissions, [#108](https://github.com/franksedivy/watered-ios/issues/108) mapping, [#109](https://github.com/franksedivy/watered-ios/issues/109) durable state/retries, [#110](https://github.com/franksedivy/watered-ios/issues/110) deletion/reset, [#111](https://github.com/franksedivy/watered-ios/issues/111) status and consent copy, [#112](https://github.com/franksedivy/watered-ios/issues/112) integration and controlled-device verification. Device-local state is not a CloudKit design. The canonical record lists required success, partial failure, rollback, crash, relaunch, deletion-race and safe-purge scenarios.
 
 Documentation reviewed with local-link and whitespace checks. No runtime or device tests were performed for this documentation change. Repository decision is committed and pushed on feature/96-healthkit-lifecycle; it is not yet merged.
 
