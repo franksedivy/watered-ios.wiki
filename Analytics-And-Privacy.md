@@ -44,8 +44,15 @@ Record events at explicit action boundaries, not in model calculations, formatti
 | --- | --- | --- |
 | `addDrinkOpened` | `add_drink_opened` | None |
 | `drinkAdded(method:)` | `drink_added` | `method`: `form` or `recent` |
+| `appleHealthPermissionsOpened` | `apple_health_permissions_opened` | None |
+| `appleHealthPermissionsReviewTapped` | `apple_health_permissions_review_tapped` | None |
+| `appleHealthSyncEnabled` | `apple_health_sync_enabled` | None; approved 24 November 2026, implementation on the #111 feature branch |
 
-These are the only implemented events. Opening measures the button action, not completion of the sheet animation. Submission records success, not an attempt.
+The drink-open event measures the button action, not completion of the sheet animation. Submission records success, not an attempt.
+
+On 24 November 2026 Frank approved the property-free sync-enablement event under [#111](https://github.com/franksedivy/watered-ios/issues/111). Profile reports it only after an off-to-on preference change commits. Failed saves, repeated on, disabling, screen reopening and operational/harness calls do not report enablement. Re-enabling counts as another action, not another unique person. The event says nothing about Health grants or successful exports.
+
+The enablement change is implemented on `feature/111-healthkit-profile`; this is not a merge or release claim. Debug still logs locally and Release discards events. No production adoption reporting is enabled. [Repository privacy review](https://github.com/franksedivy/watered-ios/blob/feature/111-healthkit-profile/Docs/HealthKit-Privacy.md) and [verification](https://github.com/franksedivy/watered-ios/blob/feature/111-healthkit-profile/Docs/TESTING.md) own the current contract/evidence.
 
 Handler tests cover successful event counts and failure suppression. See [Testing Approach](Testing-Approach#analytics-tests).
 
