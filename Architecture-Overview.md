@@ -40,9 +40,9 @@ See [[Persistence]] for transaction behaviour and historical-data rules.
 
 Domain models represent drink entries, amounts, units, goals and contribution rules. Calculations keep raw liquid volume separate from estimated hydration contribution and retain unknown values rather than treating them as zero. Foundation measurements support unit-aware calculations.
 
-Snapshots collect calculated results for consumers without owning UI layout.
+Hydration snapshots summarise calculated results for display. A saved catalogue snapshot has a separate role: preserving the facts captured when a drink was logged.
 
-The catalogue has a bundled JSON contract, validation, lookup and local loader. It is not yet connected to the logging and saved-entry flows, which still use the existing drink types. See [[Hydration Model]] and [[Drink Types And Contributions]] for details.
+The bundled JSON catalogue supplies 60 drinks across ten categories. Add Drink resolves selections into saved snapshots; history uses those snapshots without consulting newer recipes. Recents offers supported preparations and creates new entries using current rules. See [[Hydration Model]] and [[Drink Types And Contributions]] for details.
 
 ### View Data And Formatting
 
@@ -70,15 +70,11 @@ Within a parent SwiftUI view, prefer:
 
 Child views usually need only inputs, a body, small helpers and previews. Keep files focused on a coherent responsibility; the structure is a guide, not a reason to add unnecessary layers.
 
-## Cleanup And Open Questions
+## Optional Apple Health export
 
-- **Catalogue integration:** connect saved entries, Add Drink and Recents to catalogue identities and preserve the estimates recorded at logging. [#103](https://github.com/franksedivy/watered-ios/issues/103), [#104](https://github.com/franksedivy/watered-ios/issues/104).
-- **Add Drink timing:** define date/time editing before implementation. [#69](https://github.com/franksedivy/watered-ios/issues/69) captures the design work.
-- **Volume entry:** are predefined volumes sufficient, or is custom input needed?
-- **Native add-action placement:** evaluate whether system tab placement can replace the custom overlay without compromising the sheet interaction. [#94](https://github.com/franksedivy/watered-ios/issues/94).
-- **Shared styling:** establish app-wide colour, typography and theme tokens.
-- **Save isolation:** a failed drink insertion currently rolls back all pending changes in its shared context. Review how to protect unrelated edits; see [Persistence](Persistence#drink-submission-and-save-failure).
-- **View-data responsibilities:** keep formatting separate from interaction state; revisit a fuller view model only if screen coordination becomes difficult to manage.
+Watered requests write permission for water, caffeine and alcohol, with no Health read access. Local saving captures eligible export work alongside the drink. A separate coordinator processes frozen per-type payloads, retries failures and handles deletion cleanup. Health failure never undoes a saved drink.
+
+Storage remains local. iCloud sync, remote catalogue delivery and Health imports are not implemented.
 
 ## Further Detail
 

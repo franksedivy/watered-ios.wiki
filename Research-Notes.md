@@ -222,7 +222,7 @@ With the current default of 13% ABV, normal servings are likely to produce a neg
 
 ## Implementation And Follow-Up Status
 
-- Hydration impact percentages and the positive, reduced, negative, and unknown/secondary presentation styles are implemented. See [Drink Types And Contributions](Drink-Types-And-Contributions#hydration-impact-display); style names are not medical classifications.
+- Hydration impact percentages and the positive, reduced, negative, and unknown/secondary presentation styles are implemented. See [Drink Types And Contributions](Hydration-Model#hydration-goal-credit); style names are not medical classifications.
 - `DrinkType` remains a fixed nine-case enum in 0.4. Replacing it with a data-driven catalogue is planned under [#99](https://github.com/franksedivy/watered-ios/issues/99), with contract and historical-rule decisions in #100 and contribution evidence review in #102.
 - Overhydration guidance remains research under [#40](https://github.com/franksedivy/watered-ios/issues/40), not an implemented warning feature.
 - Custom ABV, custom drinks, and user-facing explanations of alcohol assumptions remain future work. Completing the basic Add Drink flow did not implement them.

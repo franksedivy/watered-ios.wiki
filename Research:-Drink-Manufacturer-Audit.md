@@ -68,7 +68,7 @@ The five approved water entries are unchanged. All eight calculated rows remain 
 
 ### Alcohol Is A Separate, Unresolved Rule
 
-For the A rows only, retain the [documented existing rule](Drink-Types-And-Contributions#alcohol-contribution) for comparison:
+For the A rows only, retain the [documented existing rule](Hydration-Model#hydration-goal-credit) for comparison:
 
 `contribution percentage = 100 - (10 x ABV percentage)`
 

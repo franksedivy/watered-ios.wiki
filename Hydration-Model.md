@@ -1,144 +1,57 @@
-> **7 November 2026 decision update:** [Coffee estimate decisions](Coffee-Estimate-Decisions) records the approved fixed hydration percentages, regular/decaf caffeine defaults, per-drink shot defaults and saved-history policy. The current seed has 11 drinks. Earlier recipe calculations and pending coffee sign-offs below are historical research context, not dynamic shot-based hydration rules. The decision record takes precedence for those 11 drinks; other proposals remain unapproved. Implementation merged in [PR #146](https://github.com/franksedivy/watered-ios/pull/146) on 7 November 2026; this is not release evidence. Repository documentation owns current implementation details.
+Watered keeps consumed volume, hydration-goal credit, estimated water content and caffeine separate. These are useful accounting estimates, not measurements of an individual's fluid balance or medical safety thresholds.
 
-Watered deliberately separates raw liquid intake from hydration contribution.
-This matters because not every drink contributes to hydration equally.
+## Amounts and units
 
-## Core Concepts
+Amounts use Foundation `Measurement<UnitVolume>`. Calculations use millilitres; presentation supports millilitres, US fluid ounces and Imperial fluid ounces. Changing display units does not change a saved amount or create goal history.
 
-### Total Liquid Volume
+A serving default is a starting suggestion. An explicitly selected amount or restored draft takes precedence. Converted amounts retain their physical value rather than snapping to a picker preset; selecting a different picker value changes the amount.
 
-`totalVolume`
+## Hydration-goal credit
 
-This is the raw amount of liquid consumed.
-
-If the user drinks `1 L` of juice, total liquid volume is still `1 L`.
-
-### Total Hydration Volume
-
-`totalHydrationVolume`
-
-This is the estimated hydration contribution from the drinks logged so far.
-
-If the user drinks `1 L` of juice and juice has a hydration ratio of `0.89`, estimated goal credit is `890 ml`.
-
-### Remaining Hydration Volume
-
-`remainingHydrationVolume`
-
-This is how much estimated hydration is still needed to reach the daily hydration target.
-
-### Hydration Progress
-
-`hydrationProgress`
-
-This is progress toward the daily hydration target.
-
-It is calculated from estimated hydration contribution, not raw liquid volume.
-
-Example:
+For a ratio-based drink:
 
 ```text
-daily goal = 2000 ml
-juice consumed = 1000 ml
-juice hydration contribution = 890 ml
-
-hydration progress = 890 / 2000
-hydration progress = 0.445
-displayed progress = 45%
+hydration credit = consumed volume × contribution ratio
+progress = total hydration credit ÷ daily goal
+remaining = max(daily goal − total hydration credit, 0)
 ```
 
-### Unknown Hydration Contribution
-Some drinks may not have a known hydration contribution.
-For example, `Other` currently returns `nil`.
-This is deliberate.
-`nil` means Watered does not know the hydration contribution.
-It does not mean zero.
+Remaining hydration is floored at zero. Visual progress is clamped separately without changing the saved estimates. Today selects entries for the local calendar day before calculating totals.
 
-### Units
+Contribution percentages display rounded down to at most one decimal; calculations retain their precision.
 
-Watered uses Foundation's `Measurement<UnitVolume>` for volume values.
+For example, 250 ml of Latte at 90.6% contributes 226.5 ml towards the goal. Its estimated water content is 225 ml. Neither value changes when shots or decaf change.
 
-`LiquidUnit` defines the app-supported liquid units.
+Alcoholic preparations receive zero goal credit while their full volume still counts as fluid intake. Supported non-alcoholic preparations receive 95% credit. This is a product policy, not a claim that every alcoholic drink causes a particular amount of dehydration.
 
-Current units:
+Unknown contribution remains unknown, rather than becoming zero. Historical negative and unknown values remain intact; they are not recalculated under today's rules.
+
+## Water content
+
+Most drinks use a fixed estimated water fraction:
 
 ```text
-milliliters
-US fluid ounces
-imperial fluid ounces
+water content = consumed volume × water fraction
 ```
 
-`VolumeCalculation` centralises the internal calculation unit.
+Alcohol drinks use the table for the selected ABV, or a separate non-alcoholic estimate. Water content is not inferred from goal credit or simply calculated as one minus ABV.
 
-Display units are handled separately by `VolumeFormatter`.
+For 330 ml of 5% Beer, estimated water is 306.9 ml and goal credit is zero. All 60 catalogue drinks have reviewed generic water estimates; older snapshots without an estimate remain unknown.
 
-This lets Watered calculate hydration consistently while still displaying values in the user's selected unit.
+## Caffeine
 
-Display-unit switching is surfaced through the Profile sheet.
+Shot-based coffee uses the selected shot count: 60 mg per regular shot or 5 mg per decaf shot, with 0–4 shots supported. Latte, Americano and Iced coffee default to two shots; Espresso and Cappuccino default to one. Shots affect caffeine, not drink volume or hydration credit.
 
-The selected display unit is passed into `TodayView`, then into `HydrationSummaryViewData`, where model values are formatted for display.
-
-The selected display unit is also passed into `AddDrinkView`, where it controls the predefined volume options shown in the Add Drink picker.
-
-Current flow:
+Other caffeine estimates scale with volume:
 
 ```text
-WateredTabView display unit
--> TodayView
--> HydrationSummaryViewData
--> formatted Today values
-
-WateredTabView display unit
--> AddDrinkView
--> predefined Add Drink volume options
+caffeine = consumed millilitres ÷ 100 × milligrams per 100 ml
 ```
 
-The selected unit currently affects:
+A 250 ml Latte with two regular shots records 120 mg; two decaf shots record 10 mg. A 250 ml regular Cold brew records 125 mg. Known zero and unknown are distinct. Decaf is not necessarily caffeine-free.
 
-- total liquid amount
-- daily goal amount
-- drink breakdown consumed volume text
-- Add Drink volume picker options
+## Saved facts and repeated drinks
 
-The selected unit is stored in SwiftData through `PersistentAppSettings` and restored on relaunch. `AppSettings` represents the settings used by the app.
+Logging captures the selected preparation, resolved estimates and catalogue/calculation versions. History displays those captured values even if a definition changes or disappears. Repeating a supported recent drink creates a new entry using current rules; it does not copy old estimates.
 
-On first run, `AppSettings.defaults` selects US fluid ounces for a US measurement system and milliliters otherwise, including the UK. Imperial fluid ounces remain available as a manual selection. Saved preferences take precedence over later locale changes.
-
-Changing the display preference does not rewrite stored drink amounts or the goal's stored unit. Recent-drink shortcuts retain the original drink amount and unit. See [Persistence](Persistence#settings-loading-and-display-unit-saves) for the current save behaviour.
-
-## Add Drink Entry Creation
-
-The 0.3 Add Drink flow creates real `DrinkEntry` values from UI selections.
-
-The normal form path uses `AddDrinkDraft`:
-
-```text
-selected drink type
-selected volume value
-selected display unit
--> AddDrinkDraft
--> DrinkEntry
-```
-
-Recent-drink shortcuts use `RecentDrinkOption`, which carries enough structured data to create a `DrinkEntry` directly.
-
-Both paths feed the same hydration model after submission. The Add Drink UI decides what the user selected, but the model still owns drink amounts, units, and hydration contribution rules.
-
-In `0.4`, both paths are explicitly saved before `WateredStore` and Today update. A failed save leaves the sheet open for retry. Recents is derived from retained drink history, not placeholder data.
-
-## Negative Hydration Contribution
-
-Hydration contribution can now be negative. This is mainly used for alcoholic drinks.
-A negative hydration contribution means the drink increases the remaining hydration target.
-
-Example:
-- daily goal: `500 ml`
-- spirits logged: `25 ml`
-- hydration contribution: `-75 ml`
-- remaining hydration: `575 ml`
-
-The raw liquid total still includes the full drink volume. The hydration target uses the calculated hydration contribution.
-
-## Platform Support
-
-Watered targets iOS 27 as its minimum supported version. The policy is to adopt the latest stable major iOS release as soon as practically possible after validation, rather than supporting the previous major version by default. See [Decision Log](Decision-Log#target-the-latest-stable-ios-release) for the platform policy and separate Swift language-mode setting.
+[[Drink Types And Contributions]] lists every drink and its properties. [[HealthKit Export Mapping]] explains how saved quantities become Health samples. The [catalogue reference](https://github.com/franksedivy/watered-ios/blob/main/Docs/Drink-Catalogue-Files.md) retains detailed recipe scopes, source links and uncertainty. Generic estimates are approved product assumptions, not universal composition or physiological coefficients.

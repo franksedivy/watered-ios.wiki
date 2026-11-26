@@ -1,21 +1,33 @@
-Approved 22 November 2026 under [#96](https://github.com/franksedivy/watered-ios/issues/96) / [#106](https://github.com/franksedivy/watered-ios/issues/060). This completes the policy handoff; HealthKit runtime implementation remains separate.
+Apple Health integration is optional, export-only and independent of local logging. Watered remains the source of truth for its drink history.
 
-[Canonical technical decision and verification matrix](https://github.com/franksedivy/watered-ios/blob/e5ce679c188b508c2bceacd10716a25caaf4f888/Docs/decisions/002-healthkit-export-lifecycle.md). That record owns the storage fields, state transitions, crash recovery, schema additions and implementation slices.
+## Consent and eligibility
 
-## Agreed behaviour
+The sync switch and Health write permissions are separate. Only new entries saved while sync is enabled and the relevant type is authorized become eligible. Water, caffeine and alcohol are handled independently; completing a permission request does not mean every type was granted.
 
-- Sync only new entries created while enabled, for water, caffeine and alcohol types currently authorized. Creation time controls eligibility; `loggedAt` remains the sample time, including backdated drinks.
-- Disable pauses eligible pending uploads and stops new ones. In-flight work may finish. Re-enable resumes eligible pending work without filling the disabled gap or backfilling newly granted types.
-- Persist per-type frozen payloads, policy version and stable sync identity. Retry temporary failures without resending successful types. Permission-blocked work waits; invalid payloads stop automatic retries. No background or exactly-once guarantee.
-- Soft deletion immediately hides a drink after the local transaction succeeds. Retain details and cleanup intent until all sent or possibly-sent samples are resolved, then permanently purge. Unresolved cleanup has no expiry, including revoked permission.
-- Cleanup continues independently of the sync switch. Debug bulk reset follows the same rules and preserves the cleanup queue and settings; never wipe the database file.
-- Samples deleted directly in Health are not recreated after acknowledged export. Accepted limitation: an unacknowledged successful write may be retried after a crash and recreate a manually deleted sample.
-- Historical export is deferred to [#165](https://github.com/franksedivy/watered-ios/issues/165). Apple Health retention is unrelated to this eligibility boundary.
+Creation determines eligibility, while the saved drink time determines both sample dates. A newly entered backdated drink can therefore be eligible. Existing history, entries created while disabled and previously denied types are not automatically backfilled.
 
-## Implementation handoff
+Turning sync off pauses pending uploads and prevents new starts; an in-flight upload may finish. Turning it back on resumes previously eligible work without filling the disabled gap. Permission changes do not create jobs for old entries.
 
-[#107](https://github.com/franksedivy/watered-ios/issues/107) permissions, [#108](https://github.com/franksedivy/watered-ios/issues/108) mapping, [#109](https://github.com/franksedivy/watered-ios/issues/109) durable state/retries, [#110](https://github.com/franksedivy/watered-ios/issues/110) deletion/reset, [#111](https://github.com/franksedivy/watered-ios/issues/111) status and consent copy, [#112](https://github.com/franksedivy/watered-ios/issues/112) integration and controlled-device verification. Device-local state is not a CloudKit design. The canonical record lists required success, partial failure, rollback, crash, relaunch, deletion-race and safe-purge scenarios.
+## Saving and retrying
 
-Documentation reviewed with local-link and whitespace checks. No runtime or device tests were performed for this documentation change. Repository decision is committed and pushed on feature/96-healthkit-lifecycle; it is not yet merged.
+The drink and its export intents are saved together before local success is shown. A local database failure prevents success; a later Health failure does not undo the drink.
 
-[Mapping decision](HealthKit-Export-Mapping) · [Persistence](Persistence) · [Issue #96](https://github.com/franksedivy/watered-ios/issues/96).
+Each type retains its frozen quantity, unit, date, provenance, policy and stable entry/type identity. Retries reuse these values and sync version rather than consulting the current catalogue. Successful types stay complete when another type fails.
+
+Temporary failures retry with bounded delays while execution is available, or through Retry now. Permission-blocked work waits for permission restoration without repeated prompts. Invalid payloads stop automatic retries. There is no guarantee of background completion or an exactly-once transaction across Watered and Health.
+
+## Deleting a drink
+
+After local deletion succeeds, the drink disappears from history, totals and Recents. Uploads that never started are cancelled. Sent or possibly-sent samples receive cleanup work scoped to that drink, type and Watered's source; other apps' data is untouched.
+
+Cleanup continues with sync off. Hidden drink details remain until all required cleanup succeeds, including after relaunch. Blocked cleanup has no automatic expiry; restoring permission allows another attempt. A successful zero-match deletion resolves cleanup, but manually deleting a sample in Health does not itself acknowledge the local job.
+
+Debug Delete all drinks uses the same rules and preserves settings, goal history and pending cleanup. It does not wipe the database.
+
+## Deleting directly in Health
+
+“Sent to Apple Health” records an acknowledged write, not a promise that the sample still exists. Watered does not read Health to check for missing samples or recreate acknowledged samples deleted there.
+
+If Health saves a sample but Watered stops before recording acknowledgement, recovery can recreate a sample deleted in the meantime. Export state and retry ownership are device-local, not a cross-device sync mechanism.
+
+See [[HealthKit Export Mapping]] for quantities and [[Persistence]] for local storage. The [technical lifecycle record](https://github.com/franksedivy/watered-ios/blob/main/Docs/decisions/002-healthkit-export-lifecycle.md) documents transaction and recovery details.
