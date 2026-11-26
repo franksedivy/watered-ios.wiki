@@ -34,12 +34,4 @@ Research proposals are not necessarily implemented. The behaviour pages describe
 
 [Repository guidance](https://github.com/franksedivy/watered-ios#documentation) covers development and release procedures. Delivery status and release acceptance belong in GitHub issues and milestones.
 
-## Working principles
-
-1. Models calculate. Snapshots summarise. View data prepares. Views display.
-2. Keep logging available offline and local saving independent of optional integrations.
-3. Preserve recorded history; new catalogue rules must not silently reinterpret past entries.
-4. Distinguish measured facts, estimates, recommendations and unknown values.
-5. Deliver focused changes through reviewed pull requests, with relevant tests and documentation.
-
 The [project principles](https://github.com/franksedivy/watered-ios/blob/main/Docs/PRINCIPLES.md) explain these foundations and the wider product, design and engineering guidance.
