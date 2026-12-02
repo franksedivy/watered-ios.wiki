@@ -77,7 +77,7 @@ The source-supported App Store privacy answer is Data Not Collected, subject to 
 
 ## iPhone widgets
 
-Widget summaries contain personal aggregate progress, goal and units, without drink history or Health records. After-first-unlock protection allows access on subsequent relock; system privacy controls can redact presentation. Opening a widget does not log a drink. A successfully saved widget-started form uses the existing widget method; resumed drafts retain their original method. Debug remains local and Release discards events. See [Lock Screen privacy](Widgets#lock-screen-privacy).
+Widget summaries contain personal aggregate progress, goal and units, without drink history or Health records. After-first-unlock protection allows access on subsequent relock; system privacy controls can redact presentation. Opening a widget does not log a drink. A successfully saved widget-started form uses the existing widget method; resumed drafts retain their original method. Debug remains local and Release discards events. See [Lock Screen privacy](Watch-app-%26-Widgets#lock-screen-privacy).
 
 ## Debug Health recovery
 
