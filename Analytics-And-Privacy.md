@@ -65,7 +65,7 @@ Production collection must be reviewed against the privacy policy, App Store pri
 
 Optional one-way export writes saved water, caffeine and alcohol estimates. The normal export flow requests no Health read access and sends no drink history or Health payloads to a developer server. Local logging remains available without permission.
 
-Turning sync off pauses uploads; deleting a drink requests scoped cleanup, which can retain hidden local details until confirmed. Apple handles Health data under the person's Health and iCloud settings. See [[HealthKit Export Lifecycle]] for consent and retention behaviour.
+Turning sync off pauses uploads; deleting a drink requests scoped cleanup, which can retain hidden local details until confirmed. Apple handles Health data under the person's Health and iCloud settings. See [Apple Health](Hydration-Data#apple-health) for consent and retention behaviour.
 
 The source-supported App Store privacy answer is Data Not Collected, subject to checking the distributed app and its services. This is not evidence of submitted App Store answers or a published privacy policy. The [privacy review](https://github.com/franksedivy/watered-ios/blob/main/Docs/HealthKit-Privacy.md) owns publication and archive checks.
 
@@ -77,7 +77,7 @@ The source-supported App Store privacy answer is Data Not Collected, subject to 
 
 ## iPhone widgets
 
-Widget summaries contain personal aggregate progress, goal and units, without drink history or Health records. After-first-unlock protection allows access on subsequent relock; system privacy controls can redact presentation. Opening a widget does not log a drink. A successfully saved widget-started form uses the existing widget method; resumed drafts retain their original method. Debug remains local and Release discards events. See [widget architecture](Widgets#privacy-and-recovery).
+Widget summaries contain personal aggregate progress, goal and units, without drink history or Health records. After-first-unlock protection allows access on subsequent relock; system privacy controls can redact presentation. Opening a widget does not log a drink. A successfully saved widget-started form uses the existing widget method; resumed drafts retain their original method. Debug remains local and Release discards events. See [Lock Screen privacy](Widgets#lock-screen-privacy).
 
 ## Debug Health recovery
 

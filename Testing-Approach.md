@@ -30,7 +30,7 @@ The repository [Testing guide](https://github.com/franksedivy/watered-ios/blob/m
 
 ## iPhone widgets
 
-Widget unit tests establish model/storage/timeline contracts, not WidgetKit refresh deadlines or physical file protection. The [integration guide](Widgets#integration-checkpoint-193) owns the matrix; [#193](https://github.com/franksedivy/watered-ios/issues/193) records candidate evidence and [#194](https://github.com/franksedivy/watered-ios/issues/194) owns the internal checkpoint decision.
+Widget unit tests establish model/storage/timeline contracts, not WidgetKit refresh deadlines or physical file protection. The [repository testing guide](https://github.com/franksedivy/watered-ios/blob/main/Docs/TESTING.md#widget-layouts-and-navigation-192) describes the checks; [#193](https://github.com/franksedivy/watered-ios/issues/193) records candidate evidence and [#194](https://github.com/franksedivy/watered-ios/issues/194) owns the internal checkpoint decision.
 
 The 0.6 integration review (#193) is closed. The [release evidence](0.6-Release-Notes#verification-and-checkpoint-status)
 distinguishes 384 hosted unit tests on the pre-merge head, signed Release 136

@@ -13,7 +13,7 @@ Overhydration research (#40) is explicitly deferred beyond 0.5 to the post-launc
 
 **Approved under #96 / #106.** New entries only, eligibility by creation time and current per-type authorization. Disable pauses uploads without clearing existing Health samples; re-enable resumes eligible pending work without backfill. Persist frozen per-type payloads and retry identity. Soft deletion retains hidden drink details until Health cleanup resolves, then purges them; blocked cleanup has no expiry. Debug reset follows the same policy. No automatic recreation after acknowledged samples are deleted in Health; the unacknowledged-write crash limitation is accepted.
 
-[Technical decision, verification scenarios and implementation slices](HealthKit-Export-Lifecycle). Historical export is deferred to #165. This supersedes earlier undecided lifecycle statements. Documentation is published; #109/#110 and the other integration children still own implementation and device verification.
+[Technical decision, verification scenarios and implementation slices](Hydration-Data#consent-and-eligibility). Historical export is deferred to #165. This supersedes earlier undecided lifecycle statements. Documentation is published; #109/#110 and the other integration children still own implementation and device verification.
 
 ## 14 November 2026 — HealthKit mapping handoff completed
 
@@ -23,7 +23,7 @@ volume/exact ABV; unknown or bounded-only ABV omits alcohol. Types are independe
 use loggedAt and preserve manual provenance. No hydration-credit substitution,
 historical recalculation or general read/import access.
 
-[Final matrix, examples, evidence and follow-ups](HealthKit-Export-Mapping).
+[Final matrix, examples, evidence and follow-ups](Hydration-Data#what-watered-sends).
 This supersedes the pending-review statements in the 10 November entry below.
 Catalogue and alcohol conversion unit CI passed; code is pushed, not merged or
 released. #95 is complete as a policy decision; #96 lifecycle and #107–#112
@@ -74,7 +74,7 @@ Positive saved caffeine estimates and point-in-time `loggedAt` semantics remain 
 
 ### Separate Alcohol Guidance From The Base Goal
 
-**Provisional:** keep the base daily goal unchanged and show an alcohol warning with a separate suggested-water target. This makes alcohol visible without presenting an exact dehydration debt. The starting quantity, evidence limits and unresolved calculation rules are recorded in [Alcohol And Hydration Research](./Research:-Alcohol-And-Hydration#provisional-product-direction). Not implemented; numerical guidance requires clinical review before release.
+**Provisional:** keep the base daily goal unchanged and show an alcohol warning with a separate suggested-water target. This makes alcohol visible without presenting an exact dehydration debt. The starting quantity, evidence limits and unresolved calculation rules are recorded in [Alcohol And Hydration Research](https://github.com/franksedivy/watered-ios/blob/main/Docs/Research/Alcohol-And-Hydration.md#provisional-product-direction). Not implemented; numerical guidance requires clinical review before release.
 
 ## 7 October 2026
 
@@ -88,13 +88,13 @@ Use bundled, validated JSON with stable identities and explicit versions so cont
 
 **Agreed; implementation pending:** save the estimates used when logging. New catalogue rules apply to new entries, not historical totals or pending exports. Retired drinks remain readable in history but unavailable for new selection.
 
-[Saved-entry policy](Persistence#history-and-catalogue-changes) | [#103](https://github.com/franksedivy/watered-ios/issues/103)
+[Saved-entry policy](Hydration-Data#history-and-catalogue-changes) | [#103](https://github.com/franksedivy/watered-ios/issues/103)
 
 ### Focus On Hydration And Caffeine
 
 Keep tracking focused on hydration, relevant alcohol content and caffeine, including preparation choices that materially affect estimates. Do not expand into a general nutrition diary. Planned HealthKit integration is optional water/caffeine export, not general reading or import; mapping and lifecycle decisions remain open.
 
-[Catalogue choices](Drink-Types-And-Contributions), [HealthKit mapping](HealthKit-Export-Mapping) | [#99](https://github.com/franksedivy/watered-ios/issues/99), [#95](https://github.com/franksedivy/watered-ios/issues/95), [#96](https://github.com/franksedivy/watered-ios/issues/96), [#106](https://github.com/franksedivy/watered-ios/issues/106)
+[Catalogue choices](Drink-Types-And-Contributions), [HealthKit mapping](Hydration-Data#what-watered-sends) | [#99](https://github.com/franksedivy/watered-ios/issues/99), [#95](https://github.com/franksedivy/watered-ios/issues/95), [#96](https://github.com/franksedivy/watered-ios/issues/96), [#106](https://github.com/franksedivy/watered-ios/issues/106)
 
 ## 4 October 2026
 
@@ -102,7 +102,7 @@ Keep tracking focused on hydration, relevant alcohol content and caffeine, inclu
 
 Save the preference before applying it to the UI; retain the previous selection on failure. This prevents displayed and persisted settings from silently diverging.
 
-[Settings persistence](Persistence#settings) | [#116](https://github.com/franksedivy/watered-ios/issues/116)
+[Settings persistence](Hydration-Data#settings) | [#116](https://github.com/franksedivy/watered-ios/issues/116)
 
 ### Defer Production Custom-Event Collection
 
@@ -124,7 +124,7 @@ Swift language mode is a separate decision: app and test targets use Swift 5 mod
 
 Keep a separate record of committed goal changes so future reporting can use the relevant historical goal. Profile commits the final draft on dismissal, not every intermediate adjustment; goal-change time is independent of later settings updates.
 
-[Goal history](Persistence#settings) | [#93](https://github.com/franksedivy/watered-ios/issues/93)
+[Goal history](Hydration-Data#settings) | [#93](https://github.com/franksedivy/watered-ios/issues/93)
 
 ## Established Decisions
 
@@ -136,13 +136,13 @@ These choices have no decision date recorded here.
 | Use Foundation measurements and separate calculation from display units. | Centralise conversion and formatting rather than scattering conversion constants through views. [Units](Hydration-Model#amounts-and-units). |
 | Put display-unit selection in Profile and persist it. | Use locale-based defaults until the user chooses; saved preferences take precedence without rewriting logged amounts. [Units](Hydration-Model#amounts-and-units), [#78](https://github.com/franksedivy/watered-ios/issues/78). |
 | Separate raw liquid volume from estimated hydration contribution. | Show consumption independently of progress calculations; unknown contribution is not zero. [Hydration model](Hydration-Model#hydration-goal-credit). |
-| Use an alcohol contribution rule rather than a fixed water-content ratio. | **Existing heuristic under review**, not validated fluid loss. [Current rule](Hydration-Model#hydration-goal-credit), [evidence audit](./Research:-Alcohol-And-Hydration#audit-of-the-existing-formula), [#17](https://github.com/franksedivy/watered-ios/issues/17). |
+| Use an alcohol contribution rule rather than a fixed water-content ratio. | **Existing heuristic under review**, not validated fluid loss. [Current rule](Hydration-Model#hydration-goal-credit), [evidence audit](https://github.com/franksedivy/watered-ios/blob/main/Docs/Research/Alcohol-And-Hydration.md#audit-of-the-existing-formula), [#17](https://github.com/franksedivy/watered-ios/issues/17). |
 | Use named root views and native tab navigation. | Make ownership clear and follow platform conventions; keep Add Drink as a separate sheet-opening action. [App and navigation](Architecture-Overview#app-and-navigation). Native placement is being evaluated in [#94](https://github.com/franksedivy/watered-ios/issues/94). |
-| Convert form drafts and structured recent-drink shortcuts into new entries. | Keep model creation outside rendering; a recent shortcut creates a new drink rather than reusing history. [Entry creation](Hydration-Model#saved-facts-and-repeated-drinks), [Recents](Persistence#history-and-catalogue-changes). |
+| Convert form drafts and structured recent-drink shortcuts into new entries. | Keep model creation outside rendering; a recent shortcut creates a new drink rather than reusing history. [Entry creation](Hydration-Model#saved-facts-and-repeated-drinks), [Recents](Hydration-Data#history-and-catalogue-changes). |
 | Give temporary UI clear ownership and separate appearance from coordination. | Let prototypes evolve without accumulating model logic or styling constants in screen coordinators. [Views and appearance](Architecture-Overview#views-and-appearance). |
 | Log meaningful actions and state changes, not routine rendering. | Repeated SwiftUI evaluation makes render-time logs noisy and misleading. [#41](https://github.com/franksedivy/watered-ios/issues/41). |
-| Store drinks and settings locally in SwiftData. | Keep related data in one Apple-native persistence layer rather than separate JSON or UserDefaults stores. Cloud sync remains a separate integration. [Persistence](Persistence#what-is-stored), [#77](https://github.com/franksedivy/watered-ios/issues/77), [#78](https://github.com/franksedivy/watered-ios/issues/78). |
-| Keep HealthKit separate from Watered's primary store. | Local logging must work independently of HealthKit availability or permissions. [Storage ownership](HealthKit-Export-Lifecycle). |
+| Store drinks and settings locally in SwiftData. | Keep related data in one Apple-native persistence layer rather than separate JSON or UserDefaults stores. Cloud sync remains a separate integration. [Persistence](Hydration-Data#what-is-stored), [#77](https://github.com/franksedivy/watered-ios/issues/77), [#78](https://github.com/franksedivy/watered-ios/issues/78). |
+| Keep HealthKit separate from Watered's primary store. | Local logging must work independently of HealthKit availability or permissions. [Storage ownership](Hydration-Data#consent-and-eligibility). |
 | Keep analytics minimal and provider-independent. | Measure product interactions without reconstructing personal drink histories or coupling views to an SDK. [Analytics and privacy](Analytics-And-Privacy), [#36](https://github.com/franksedivy/watered-ios/issues/36), [#85](https://github.com/franksedivy/watered-ios/issues/85), [#86](https://github.com/franksedivy/watered-ios/issues/86). |
 
 ## iCloud readiness

@@ -34,7 +34,7 @@ SwiftData stores drinks, settings and goal-change history. The observable runtim
 
 Persistence components handle loading, saving and deletion. They report results to the caller rather than presenting UI or updating the runtime store themselves. The coordinating layer applies successful changes and handles errors.
 
-See [[Persistence]] for transaction behaviour and historical-data rules.
+See [Local storage](Hydration-Data#local-storage) for transaction behaviour and historical-data rules.
 
 ### Model And Catalogue
 
@@ -78,7 +78,7 @@ Storage remains local. iCloud sync, remote catalogue delivery and Health imports
 
 ## Further Detail
 
-- [[Persistence]] - storage, settings and history.
+- [Local storage](Hydration-Data#local-storage) - storage, settings and history.
 - [[Hydration Model]] - calculations and units.
 - [[Drink Types And Contributions]] - catalogue and contribution rules.
 - [[Analytics And Privacy]] - product events and privacy.
@@ -86,4 +86,4 @@ Storage remains local. iCloud sync, remote catalogue delivery and Health imports
 
 ## iPhone widgets
 
-The app publishes a small daily summary for small/medium Home Screen and circular Lock Screen widgets. The extension reads that cache; it does not open the primary database or export to Health. Current ownership, refresh, navigation and protection contracts belong in the [widget architecture](Widgets#widget-summary-boundary-189).
+The app publishes a small daily summary for small/medium Home Screen and circular Lock Screen widgets. The extension reads that cache; it does not open the primary database or export to Health. Current ownership, refresh, navigation and protection contracts belong in the [widget architecture](https://github.com/franksedivy/watered-ios/blob/main/Docs/ARCHITECTURE.md#widget-summary-boundary-189).
