@@ -83,3 +83,7 @@ Storage remains local. iCloud sync, remote catalogue delivery and Health imports
 - [[Drink Types And Contributions]] - catalogue and contribution rules.
 - [[Analytics And Privacy]] - product events and privacy.
 - [[Testing Approach]] - verification and development test configuration.
+
+## iPhone widgets
+
+The app publishes a small daily summary for small/medium Home Screen and circular Lock Screen widgets. The extension reads that cache; it does not open the primary database or export to Health. Current ownership, refresh, navigation and protection contracts belong in the [widget architecture](Widgets#widget-summary-boundary-189).

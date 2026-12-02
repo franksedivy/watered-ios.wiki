@@ -44,3 +44,7 @@ The reviewed direction is private shared history and new-phone restoration, with
 See [the iCloud design record](Decision-Log#icloud-readiness) for agreed behaviour, source-review findings and planned scenarios.
 
 See the [repository architecture](https://github.com/franksedivy/watered-ios/blob/main/Docs/ARCHITECTURE.md) for source ownership.
+
+## iPhone widgets
+
+Widgets read a regenerable App Group summary. The authoritative SwiftData store stays in the app sandbox; cache recovery must never reset history. See [widget privacy and recovery](Widgets#privacy-and-recovery) for protection and system-held-content limitations.

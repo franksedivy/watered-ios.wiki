@@ -63,7 +63,7 @@ Production collection must be reviewed against the privacy policy, App Store pri
 
 ## Apple Health
 
-Optional one-way export writes saved water, caffeine and alcohol estimates. Watered requests no Health read access and sends no drink history or Health payloads to a developer server. Local logging remains available without permission.
+Optional one-way export writes saved water, caffeine and alcohol estimates. The normal export flow requests no Health read access and sends no drink history or Health payloads to a developer server. Local logging remains available without permission.
 
 Turning sync off pauses uploads; deleting a drink requests scoped cleanup, which can retain hidden local details until confirmed. Apple handles Health data under the person's Health and iCloud settings. See [[HealthKit Export Lifecycle]] for consent and retention behaviour.
 
@@ -74,3 +74,18 @@ The source-supported App Store privacy answer is Data Not Collected, subject to 
 - [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)
 - [Apple App Store Connect Analytics](https://developer.apple.com/help/app-store-connect-analytics/)
 - [Apple Privacy Manifest Documentation](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)
+
+## iPhone widgets
+
+Widget summaries contain personal aggregate progress, goal and units, without drink history or Health records. After-first-unlock protection allows access on subsequent relock; system privacy controls can redact presentation. Opening a widget does not log a drink. A successfully saved widget-started form uses the existing widget method; resumed drafts retain their original method. Debug remains local and Release discards events. See [widget architecture](Widgets#privacy-and-recovery).
+
+## Debug Health recovery
+
+The Debug-only recovery tool in Profile is an explicit exception to the normal
+export-only flow: it checks scoped existing Health samples before restoring selected,
+previously acknowledged exports with their original frozen payloads. It requires
+preview and confirmation, does not run automatically, and is excluded from Release.
+Exact matches are skipped; conflicts or inconclusive checks stop recovery. Explicit
+recovery can recreate samples deliberately removed in Health, and Health iCloud sync
+may propagate changes. It is not a general import or automatic backfill feature.
+See [0.6 evidence and limitations](0.6-Release-Notes#agreed-limitations-and-health-recovery).

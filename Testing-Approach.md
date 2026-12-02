@@ -27,3 +27,13 @@ Review persistence after relaunch, failed-save recovery, repeat semantics, unit 
 Release evidence must distinguish focused tests, full configured selections, Debug/Release builds and physical-device checks. Accepted limitations remain limitations; later changes need candidate-specific assessment.
 
 The repository [Testing guide](https://github.com/franksedivy/watered-ios/blob/main/Docs/TESTING.md) holds detailed scenarios and recorded results. [Continuous Integration](https://github.com/franksedivy/watered-ios/blob/main/Docs/Continuous-Integration.md) owns runner configuration. Release acceptance stays in the release review, not this page.
+
+## iPhone widgets
+
+Widget unit tests establish model/storage/timeline contracts, not WidgetKit refresh deadlines or physical file protection. The [integration guide](Widgets#integration-checkpoint-193) owns the matrix; [#193](https://github.com/franksedivy/watered-ios/issues/193) records candidate evidence and [#194](https://github.com/franksedivy/watered-ios/issues/194) owns the internal checkpoint decision.
+
+The 0.6 integration review (#193) is closed. The [release evidence](0.6-Release-Notes#verification-and-checkpoint-status)
+distinguishes 384 hosted unit tests on the pre-merge head, signed Release 136
+protection checks and earlier device observations. Midnight behavior is accepted;
+all remaining appearance review is deferred to 0.9. Closed Health incident/recovery
+tickets retain the [accepted verification limits](0.6-Release-Notes#agreed-limitations-and-health-recovery).
