@@ -1,5 +1,9 @@
 Watered is a private, offline-first hydration tracker for iOS. It records drinks, estimates their contribution towards a daily goal, and optionally exports saved water, caffeine and alcohol estimates to Apple Health.
 
+## Current focus
+
+For 0.7, we’re planning a Watch app that lets you log any drink in the Watered catalogue and see your daily progress while your iPhone is at home. Logging works offline, and drink history syncs directly between Watch and iPhone through iCloud when connectivity and system scheduling allow. [0.7 Watch App & iCloud sync](https://github.com/franksedivy/watered-ios/milestone/7)
+
 ## Completed Foundations
 
 - Drink logging, recent-drink shortcuts, Today summaries and individual drink deletion.
