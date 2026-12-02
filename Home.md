@@ -17,12 +17,12 @@ For 0.7, we’re planning a Watch app that lets you log any drink in the Watered
 
 ## How Watered works
 
-- [[Widgets]] — daily progress on the Home Screen and Lock Screen.
 - [[Architecture Overview]] — application layers and responsibilities.
 - [[Hydration Model]] — calculations, units, estimates and worked examples.
 - [[Drink Types And Contributions]] — all 60 drinks, serving defaults and preparation options.
 - [[Hydration Data]] — saved drinks, settings, deletion and optional Apple Health export.
 - [[Analytics And Privacy]] — local analytics and data boundaries.
+- [[Watch app & Widgets]] — daily progress on the Home Screen and Lock Screen.
 - [[Testing Approach]] — coverage and verification limits.
 
 ## Research and decisions
