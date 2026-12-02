@@ -88,4 +88,4 @@ preview and confirmation, does not run automatically, and is excluded from Relea
 Exact matches are skipped; conflicts or inconclusive checks stop recovery. Explicit
 recovery can recreate samples deliberately removed in Health, and Health iCloud sync
 may propagate changes. It is not a general import or automatic backfill feature.
-See [0.6 evidence and limitations](0.6-Release-Notes#agreed-limitations-and-health-recovery).
+See [0.6 evidence and limitations](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).

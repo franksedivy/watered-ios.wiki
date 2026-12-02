@@ -32,8 +32,8 @@ The repository [Testing guide](https://github.com/franksedivy/watered-ios/blob/m
 
 Widget unit tests establish model/storage/timeline contracts, not WidgetKit refresh deadlines or physical file protection. The [repository testing guide](https://github.com/franksedivy/watered-ios/blob/main/Docs/TESTING.md#widget-layouts-and-navigation-192) describes the checks; [#193](https://github.com/franksedivy/watered-ios/issues/193) records candidate evidence and [#194](https://github.com/franksedivy/watered-ios/issues/194) owns the internal checkpoint decision.
 
-The 0.6 integration review (#193) is closed. The [release evidence](0.6-Release-Notes#verification-and-checkpoint-status)
+The 0.6 integration review (#193) is closed. The [release evidence](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#verification-and-checkpoint-status)
 distinguishes 384 hosted unit tests on the pre-merge head, signed Release 136
 protection checks and earlier device observations. Midnight behavior is accepted;
 all remaining appearance review is deferred to 0.9. Closed Health incident/recovery
-tickets retain the [accepted verification limits](0.6-Release-Notes#agreed-limitations-and-health-recovery).
+tickets retain the [accepted verification limits](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).

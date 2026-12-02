@@ -133,7 +133,7 @@ and sync identities without changing local history or deleting Health samples.
 This tool never runs automatically and is excluded from Release. Explicit recovery
 can recreate samples deliberately deleted in Health; Health iCloud sync may propagate
 changes. The one-off historical recovery and the reusable tool have different
-verification coverage. See the [recorded limitations](0.6-Release-Notes#agreed-limitations-and-health-recovery).
+verification coverage. See the [recorded limitations](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).
 
 ## Technical detail
 
