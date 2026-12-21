@@ -1,10 +1,82 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## Watered 0.7 — Apple Watch and iCloud
+
+The starting point was a workout with the iPhone left at home. Could someone check progress, log a drink without a connection and find that same drink on the phone later?
+
+Dates below mark the recorded agreement or, where the discussion wasn't dated, the change that put it into practice. The links preserve the evidence for each choice. [Watch app & Widgets](Watch-app-%26-Widgets) describes the current experience. [Testing Approach](Testing-Approach#07-device-evidence) records what has been verified.
+
+### 2 December 2026 — Let the Watch work away from the phone
+
+We chose direct access to private iCloud history because a phone relay would leave the Watch waiting for the person to get home. Each device saves locally. CloudKit can deliver changes when connectivity and system scheduling allow. A replacement phone can only recover history that reached iCloud. This extended the [November recovery decision](#icloud-readiness) to everyday Watch use.
+
+We put logging during a workout first and left workout recording and activity-based goals outside the app. We agreed on 4 December to start with Today while the Add Drink design was still open. [Original scope and subsequent ownership](https://github.com/franksedivy/watered-ios/issues/210)
+
+### 4–5 December — Design Today around a glance
+
+The Depth-inspired design puts the percentage and goal over a moving water level. The ruler gives the level a volume scale and the bottom Add button stays within thumb reach. We used sample levels and the Crown to review the design on the wrist before shared history was ready. This let us check the extremes of the scale without creating real drinks. [Watch foundation and design review](https://github.com/franksedivy/watered-ios/pull/224)
+
+### 6 December — Separate shared history from local Health work
+
+A drink belongs to shared history. Permission to write to Apple Health, outstanding work and sample receipts belong to the device that owns the export. We separated the stores so restoring history cannot transfer authority to export it. Because two stores cannot commit together, the history save determines success and local recovery resumes interrupted Health work.
+
+We also chose a consistent rule for duplicate settings. A person's saved preferences take precedence over untouched first-run defaults, keeping the goal and its unit together. This protects restored choices without adding a conflict screen. [Storage preparation](https://github.com/franksedivy/watered-ios/pull/225)
+
+### 7–8 December — Keep evidence of deletion
+
+An absent drink may still be arriving. Treating absence as deletion could trigger Health cleanup during an incomplete import. Conversely, removing all evidence of a deletion could let an older offline copy bring a drink back.
+
+We therefore retain a deletion marker against the drink ID, even after Health cleanup. It hides every copy of that drink, including a late arrival with a newer edit timestamp. This supersedes the earlier assumption that cleanup could purge the shared row. The trade-off is retaining markers without a scheduled purge. [Deletion trials and limitations](https://github.com/franksedivy/watered-ios/issues/176)
+
+### 9–12 December — Protect existing history during migration
+
+We introduced the shared store in stages, rehearsing interrupted imports and late arrivals before enabling Production sync. Migration preserves the original store, drink IDs, dates and estimates captured at logging. Matching IDs count once, while two separately logged identical drinks still count twice. This lets a phone reopen after interruption without resetting history or recalculating it from today's catalogue. [Existing-install migration](https://github.com/franksedivy/watered-ios/issues/226)
+
+### 12 December — Use one history for progress, the list and offline logging
+
+We first checked the iPhone-to-Watch path with a read-only Watch. Today and Today’s Drinks use the same local day and visible entries so the figures can be checked against the list. We kept the list newest first and left corrections on iPhone. On first setup the Watch waits for preferences so an incomplete import doesn't look like a confirmed empty day. [Today](https://github.com/franksedivy/watered-ios/issues/212) · [Today’s Drinks](https://github.com/franksedivy/watered-ios/issues/214)
+
+We then started with still water to prove the return journey. After setup, logging works offline. A successful local save updates Today and triggers the haptic. A failed save keeps the selection and identity for retry. This makes the confirmation meaningful even when the phone is unreachable. [Quick logging](https://github.com/franksedivy/watered-ios/issues/213)
+
+### By 12 December — Give each Health export one owner
+
+For 0.7, only an eligible new drink logged on an iPhone can start an export on that phone, with consent at creation. Watch drinks, imports and migrated history create no automatic exports. This avoids duplicate samples when a drink appears on several devices. The cost is that a drink logged on Watch counts in Watered without adding a Health sample. [Health ownership](https://github.com/franksedivy/watered-ios/issues/215)
+
+### 12 December — Start with one circular complication
+
+We narrowed the initial set of placements to a single tap target that opens Today. The ring carries precise progress. A central drop replaces the visible percentage and fills in quarter steps with a curved surface. We reserve a full drop for an actual 100% so rounding never signals an early finish. VoiceOver retains the percentage and distinguishes unknown or unavailable progress.
+
+The complication reads a summary published by Watch Today so it shares the app's calculations without maintaining another history store. WidgetKit can display an older summary between refreshes. Other placements and Smart Stack remain separate work. [Agreed design](https://github.com/franksedivy/watered-ios/issues/217)
+
+### By 12 December — Reuse one physical release check
+
+We chose one signed candidate and a physical iPhone and Watch pair for the shared smoke test. The same saved drinks can exercise sync, deletion and opt-in Health behaviour. Fresh installation covers restoration while logging. Reusing the evidence avoids repeating the same checks for several tickets. It leaves cellular routing, account switching and wider device coverage unproven. [Release verification](https://github.com/franksedivy/watered-ios/issues/216)
+
+### 17–20 December — Update the toolchain while retaining OS support
+
+We moved builds to Xcode 27.3 and kept the iOS and watchOS deployment targets at 27.0. This lets us check the latest SDKs without excluding people on earlier 27.x versions. Hosted unit results and device checks record their actual runtimes separately. [Compatibility review](https://github.com/franksedivy/watered-ios/issues/237)
+
+### 18–20 December — Choose drinks on iPhone and keep the Watch list short
+
+The original brief called for the full catalogue. We kept the choice of active drinks on iPhone, where there is room to browse categories, and put the selected subset on the wrist. Still water is always available. Energy, sports and electrolyte drinks start enabled alongside it.
+
+Pairing determines whether the iPhone shows the preference, so it remains accessible when the Watch is away. Stable catalogue IDs travel through iCloud settings. The Watch keeps its last selection offline and changing availability leaves past drinks intact. [Drink availability](https://github.com/franksedivy/watered-ios/issues/234)
+
+### 20 December — Turn for amount, tap for drink
+
+The first picker sat above Amount. The revised inline flow keeps Today in place, gives the Crown one job stepping through serving sizes in the saved unit, and puts drink selection below the amount. With only water enabled, the drink selector disappears. Default preparations keep the wrist interaction short.
+
+We freeze choices while Add is open so a sync cannot change the drink under someone's finger. Reopening picks up new choices. Changing the amount or drink creates a fresh draft identity, while retrying the same failed save keeps its identity. [Logging contract](https://github.com/franksedivy/watered-ios/issues/238) · [Crown and touch revision](https://github.com/franksedivy/watered-ios/pull/243)
+
+### 20 December — Count development builds independently
+
+We initially planned one build number across both apps. Watch-only iterations made independent counters more useful. Both apps share the marketing version, each widget follows its host, and building the embedded pair advances both counters once. The Watch shows its own build below Today’s Drinks so device reports can identify the installed app. Xcode manages distribution numbering separately. [Build numbering](https://github.com/franksedivy/watered-ios/issues/221)
+
 ## 21 December 2026 — 0.7 implementation review
 
-Private CloudKit now shares local history and preferences so Watch logging can continue offline after setup and a replacement iPhone can recover synced data. Retained deletion markers prevent older copies from reappearing. Only the originating iPhone manages its Health jobs, avoiding duplicate exports on import. Watch logs and restored history create none.
+We moved the project navigator to folders synchronised with disk so new files have a predictable home and Xcode no longer needs a Recovered References group. We removed temporary Watch controls and storage diagnostics once real history drove Today. The review also brought Swift documentation and the implementation map into line with the code. [Standards review](https://github.com/franksedivy/watered-ios/issues/240)
 
-This supersedes November’s implementation status and the shared-history purge assumption. The [original review](#icloud-readiness) preserves the design questions. See [current storage](Architecture-Overview#shared-history-in-07) and [candidate checks](Testing-Approach#07-device-evidence).
+We agreed to defer the [Profile goal conflict](https://github.com/franksedivy/watered-ios/issues/245) to 0.8. Inspection found that dismissing an unchanged draft could overwrite a goal imported while Profile was open. Device reproduction was still pending at review. This remains a limitation of the simpler settings approach.
 
 ## 27 November 2026 — Document behaviour separately from delivery
 
