@@ -1,3 +1,17 @@
+## Product Stance
+
+Watered is not a data mine. The app should be as private as reasonably possible while still helping us understand whether the product is working for people.
+
+The goal of analytics is to answer product questions such as:
+
+- Are people logging drinks?
+- Are people reaching their hydration goal?
+- Are key flows, such as Add Drink, being used successfully?
+- Which broad areas of the app are useful enough to keep improving?
+- Can Watered publish fun aggregate stats without exposing personal behaviour?
+
+Analytics should help make the product better. It should not try to build a detailed profile of the user.
+
 ## Analytics behaviour
 
 Analytics events are logged locally in Debug builds and discarded in Release builds. There is no production provider, event upload, queue, user identity or automatic capture. Cross-user usage and aggregate volume are not currently measured.
