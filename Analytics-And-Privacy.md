@@ -61,13 +61,19 @@ The only event property is the submission method. It describes the interaction, 
 
 Production collection must be reviewed against the privacy policy, App Store privacy answers and applicable privacy-manifest requirements. No future provider's App Store privacy classification has been decided.
 
+## Private iCloud storage
+
+When available, Watered automatically syncs drink snapshots, deletion markers, goals, units and Watch drink choices through the person’s private iCloud database. Only data that reached iCloud can return on a new phone. Deletions propagate too. The Watch complication shares a progress summary locally. Analytics events stay outside this sync.
+
 ## Apple Health
+
+Consent, retry jobs and acknowledgements stay on the originating iPhone. A fresh install starts with export off. Enabling it does not backfill restored history or export Watch drinks. The separate Debug recovery tool below requires deliberate action.
 
 Optional one-way export writes saved water, caffeine and alcohol estimates. The normal export flow requests no Health read access and sends no drink history or Health payloads to a developer server. Local logging remains available without permission.
 
 Turning sync off pauses uploads; deleting a drink requests scoped cleanup, which can retain hidden local details until confirmed. Apple handles Health data under the person's Health and iCloud settings. See [Apple Health](Hydration-Data#apple-health) for consent and retention behaviour.
 
-The source-supported App Store privacy answer is Data Not Collected, subject to checking the distributed app and its services. This is not evidence of submitted App Store answers or a published privacy policy. The [privacy review](https://github.com/franksedivy/watered-ios/blob/main/Docs/HealthKit-Privacy.md) owns publication and archive checks.
+Reassess the earlier Data Not Collected position against the signed build and its iCloud services. This is not evidence of submitted App Store answers or a published privacy policy. The [privacy review](https://github.com/franksedivy/watered-ios/blob/main/Docs/HealthKit-Privacy.md) owns publication and archive checks.
 
 ## References
 

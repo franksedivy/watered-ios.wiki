@@ -35,17 +35,13 @@ Old enum-only development rows are not automatically migrated or assigned invent
 
 ### Deletion and recovery
 
-Deletion updates visible history only after persistence succeeds. Drinks with possible Health writes stay hidden with their details until scoped cleanup resolves, then are purged. Debug bulk deletion follows the same policy and preserves settings and goal history. See [deleting a drink](#deleting-a-drink) for Apple Health cleanup.
+After a successful deletion, shared history retains a marker and captured facts. The marker hides all copies of the drink across devices as sync progresses. [Health cleanup](#deleting-a-drink) runs separately and does not purge the shared row.
 
-Ordinary relaunch retains saved data. Reinstall, backup restoration and device transfer are separate recovery paths; Watered does not implement app-managed iCloud restoration or shared history.
+#### Private iCloud recovery
 
-#### Future iCloud design
+A new iPhone on the same account can recover synced history, goal and units. Import can take time. An empty first view may be temporary. Entries saved only on a lost device may be unrecoverable, and synced deletions cannot be undone by reinstalling. Account switching and backup restoration remain unverified.
 
-The following is reviewed design context, not implemented behaviour or passed device verification.
-
-The reviewed direction is private shared history and new-phone restoration, with preserved snapshots, propagated deletion and no exports triggered by restored drinks. Health consent and export jobs remain device-local. Schema validation, conflict handling and device verification remain future work.
-
-See [the iCloud design record](Decision-Log#icloud-readiness) for agreed behaviour, source-review findings and planned scenarios.
+Fresh installs start with Health export off. Restored entries never trigger exports. See [shared history](Architecture-Overview#shared-history-in-07).
 
 #### iPhone widgets
 
@@ -102,7 +98,7 @@ Turning sync off pauses pending uploads and prevents new starts; an in-flight up
 
 ### Saving and retrying
 
-The drink and its export intents are saved together before local success is shown. A local database failure prevents success; a later Health failure does not undo the drink.
+The history commit determines local success. Eligible export work uses a separate iPhone store. A local database failure prevents success; a later Health failure does not undo the drink.
 
 Each type retains its frozen quantity, unit, date, provenance, policy and stable entry/type identity. Retries reuse these values and sync version rather than consulting the current catalogue. Successful types stay complete when another type fails.
 

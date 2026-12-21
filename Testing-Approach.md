@@ -37,3 +37,15 @@ distinguishes 384 hosted unit tests on the pre-merge head, signed Release 136
 protection checks and earlier device observations. Midnight behavior is accepted;
 all remaining appearance review is deferred to 0.9. Closed Health incident/recovery
 tickets retain the [accepted verification limits](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).
+
+## 0.7 device evidence
+
+- [Shared history (#176)](https://github.com/franksedivy/watered-ios/issues/176) records earlier iPhone sync and recovery work. Development fixtures with fake Health clients cannot establish real Health delivery.
+- [Offline water (#213)](https://github.com/franksedivy/watered-ios/issues/213) survived Watch relaunch and eventually appeared once on iPhone. [Drink selection (#238)](https://github.com/franksedivy/watered-ios/issues/238) tracks delayed preference delivery, cooled-device retesting and accessibility.
+- [Circular complication (#217)](https://github.com/franksedivy/watered-ios/issues/217) matched Today and opened it on tap. Midnight, Always On and VoiceOver remain separate review gaps outside the candidate smoke test.
+
+### Pending signed candidate
+
+[Release review #216](https://github.com/franksedivy/watered-ios/issues/216) needs one revision, both builds, hosted unit result and one physical pair with OS versions. Earlier observations lack a confirmed candidate match. Check iPhone creation and deletion on Watch, one offline Watch entry arriving once on iPhone, then fresh-install recovery of history, goal and units with continued logging.
+
+With consent, verify one matching Water sample for the iPhone log and its removal on deletion. Expect none for the Watch log, export off after reinstall and no backfill after opting in again. Skip manual recovery. Record blocked checks, limitations and the release decision in #216.

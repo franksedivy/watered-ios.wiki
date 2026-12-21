@@ -72,9 +72,15 @@ Child views usually need only inputs, a body, small helpers and previews. Keep f
 
 ## Optional Apple Health export
 
-Watered requests write permission for water, caffeine and alcohol, with no Health read access. Local saving captures eligible export work alongside the drink. A separate coordinator processes frozen per-type payloads, retries failures and handles deletion cleanup. Health failure never undoes a saved drink.
+The normal iPhone export flow requests write permission for water, caffeine and alcohol, with no Health read access. Only new eligible iPhone logs create export work on that device. A separate coordinator processes frozen per-type payloads, retries failures and handles deletion cleanup. Health failure never undoes a saved drink.
 
-Storage remains local. iCloud sync, remote catalogue delivery and Health imports are not implemented.
+## Shared history in 0.7
+
+Each device reads and writes a local SwiftData replica. Private CloudKit carries saved drink snapshots, goal history and settings including display units and Watch choices. Release devices use Production. Debug Watch and the iPhone Development replica use Development. WatchConnectivity reports pairing for Profile. CloudKit delivers the choices.
+
+Today and Add share the Watch store. The complication reads a separate summary. On iPhone, imports and foreground refreshes update derived views. Matching drink IDs appear once. A retained deletion marker hides all copies even after Health cleanup. A missing row during import cannot establish deletion.
+
+History and iPhone Health work use separate stores. The history commit determines save success. Reconciliation resumes pending local work without creating jobs for imports. See [recovery limits](Hydration-Data#deletion-and-recovery) and the [implementation map](https://github.com/franksedivy/watered-ios/blob/main/Docs/ARCHITECTURE.md).
 
 ## Further Detail
 

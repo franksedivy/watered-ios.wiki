@@ -1,5 +1,11 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
+## 21 December 2026 — 0.7 implementation review
+
+Private CloudKit now shares local history and preferences so Watch logging can continue offline after setup and a replacement iPhone can recover synced data. Retained deletion markers prevent older copies from reappearing. Only the originating iPhone manages its Health jobs, avoiding duplicate exports on import. Watch logs and restored history create none.
+
+This supersedes November’s implementation status and the shared-history purge assumption. The [original review](#icloud-readiness) preserves the design questions. See [current storage](Architecture-Overview#shared-history-in-07) and [candidate checks](Testing-Approach#07-device-evidence).
+
 ## 27 November 2026 — Document behaviour separately from delivery
 
 Keep wiki behaviour pages focused on how the app works. Consolidate calculations in Hydration Model and drink properties in Drink Types And Contributions. Keep dated rationale here, detailed source evidence in the repository reference, and release status in GitHub.
@@ -146,6 +152,8 @@ These choices have no decision date recorded here.
 | Keep analytics minimal and provider-independent. | Measure product interactions without reconstructing personal drink histories or coupling views to an SDK. [Analytics and privacy](Analytics-And-Privacy), [#36](https://github.com/franksedivy/watered-ios/issues/36), [#85](https://github.com/franksedivy/watered-ios/issues/85), [#86](https://github.com/franksedivy/watered-ios/issues/86). |
 
 ## iCloud readiness
+
+> Historical November review. The schema audit, proposed work and scenarios below describe the starting point.
 
 Reviewed 24 November 2026; retained here as a future design decision, not implemented behaviour.
 
