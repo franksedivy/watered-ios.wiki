@@ -1,4 +1,4 @@
-## Apple Watch in 0.7
+## Apple Watch
 
 Today shows progress towards your daily goal. Scroll down to Today’s Drinks for names, amounts and times, newest first. On first setup, wait for preferences to arrive through iCloud before logging.
 
@@ -10,7 +10,7 @@ A success haptic confirms a local save. Today updates immediately. Private iClou
 
 ### Circular complication
 
-Tap the progress ring to open Today. The complication reads a summary saved by Today on the Watch. WidgetKit schedules refreshes, so the ring can lag behind the app. See [device observations](Testing-Approach#07-device-evidence).
+Tap the progress ring to open Today. The complication reads a summary saved by Today on the Watch. WidgetKit schedules refreshes, so the ring can lag behind the app. See [device observations](Testing-Approach#device-evidence).
 
 ## iPhone widgets
 

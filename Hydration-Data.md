@@ -41,7 +41,7 @@ After a successful deletion, shared history retains a marker and captured facts.
 
 A new iPhone on the same account can recover synced history, goal and units. Import can take time. An empty first view may be temporary. Entries saved only on a lost device may be unrecoverable, and synced deletions cannot be undone by reinstalling. Account switching and backup restoration remain unverified.
 
-Fresh installs start with Health export off. Restored entries never trigger exports. See [shared history](Architecture-Overview#shared-history-in-07).
+Fresh installs start with Health export off. Restored entries never trigger exports. See [shared history](Architecture-Overview#shared-history).
 
 #### iPhone widgets
 

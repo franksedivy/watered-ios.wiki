@@ -74,7 +74,7 @@ Child views usually need only inputs, a body, small helpers and previews. Keep f
 
 The normal iPhone export flow requests write permission for water, caffeine and alcohol, with no Health read access. Only new eligible iPhone logs create export work on that device. A separate coordinator processes frozen per-type payloads, retries failures and handles deletion cleanup. Health failure never undoes a saved drink.
 
-## Shared history in 0.7
+## Shared history
 
 Each device reads and writes a local SwiftData replica. Private CloudKit carries saved drink snapshots, goal history and settings including display units and Watch choices. Release devices use Production. Debug Watch and the iPhone Development replica use Development. WatchConnectivity reports pairing for Profile. CloudKit delivers the choices.
 

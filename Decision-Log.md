@@ -1,10 +1,10 @@
 This log records significant choices and their rationale. Detailed behaviour lives on the linked pages; delivery scope lives in tickets. Dates are included where recorded.
 
-## Watered 0.7 — Apple Watch and iCloud
+## Apple Watch and iCloud
 
 The starting point was a workout with the iPhone left at home. Could someone check progress, log a drink without a connection and find that same drink on the phone later?
 
-Dates below mark the recorded agreement or, where the discussion wasn't dated, the change that put it into practice. The links preserve the evidence for each choice. [Watch app & Widgets](Watch-app-%26-Widgets) describes the current experience. [Testing Approach](Testing-Approach#07-device-evidence) records what has been verified.
+Dates below mark the recorded agreement or, where the discussion wasn't dated, the change that put it into practice. The links preserve the evidence for each choice. [Watch app & Widgets](Watch-app-%26-Widgets) describes the current experience. [Testing Approach](Testing-Approach#device-evidence) records what has been verified.
 
 ### 2 December 2026 — Let the Watch work away from the phone
 
@@ -40,7 +40,7 @@ We then started with still water to prove the return journey. After setup, loggi
 
 ### By 12 December — Give each Health export one owner
 
-For 0.7, only an eligible new drink logged on an iPhone can start an export on that phone, with consent at creation. Watch drinks, imports and migrated history create no automatic exports. This avoids duplicate samples when a drink appears on several devices. The cost is that a drink logged on Watch counts in Watered without adding a Health sample. [Health ownership](https://github.com/franksedivy/watered-ios/issues/215)
+Only an eligible new drink logged on an iPhone can start an export on that phone, with consent at creation. Watch drinks, imports and migrated history create no automatic exports. This avoids duplicate samples when a drink appears on several devices. The cost is that a drink logged on Watch counts in Watered without adding a Health sample. [Health ownership](https://github.com/franksedivy/watered-ios/issues/215)
 
 ### 12 December — Start with one circular complication
 
@@ -72,7 +72,7 @@ We freeze choices while Add is open so a sync cannot change the drink under some
 
 We initially planned one build number across both apps. Watch-only iterations made independent counters more useful. Both apps share the marketing version, each widget follows its host, and building the embedded pair advances both counters once. The Watch shows its own build below Today’s Drinks so device reports can identify the installed app. Xcode manages distribution numbering separately. [Build numbering](https://github.com/franksedivy/watered-ios/issues/221)
 
-## 21 December 2026 — 0.7 implementation review
+## 21 December 2026 — Implementation review
 
 We moved the project navigator to folders synchronised with disk so new files have a predictable home and Xcode no longer needs a Recovered References group. We removed temporary Watch controls and storage diagnostics once real history drove Today. The review also brought Swift documentation and the implementation map into line with the code. [Standards review](https://github.com/franksedivy/watered-ios/issues/240)
 

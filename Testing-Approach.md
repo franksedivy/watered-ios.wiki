@@ -38,7 +38,7 @@ protection checks and earlier device observations. Midnight behavior is accepted
 all remaining appearance review is deferred to 0.9. Closed Health incident/recovery
 tickets retain the [accepted verification limits](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).
 
-## 0.7 device evidence
+## Device evidence
 
 - [Shared history (#176)](https://github.com/franksedivy/watered-ios/issues/176) records earlier iPhone sync and recovery work. Development fixtures with fake Health clients cannot establish real Health delivery.
 - [Offline water (#213)](https://github.com/franksedivy/watered-ios/issues/213) survived Watch relaunch and eventually appeared once on iPhone. [Drink selection (#238)](https://github.com/franksedivy/watered-ios/issues/238) tracks delayed preference delivery, cooled-device retesting and accessibility.
