@@ -6,7 +6,7 @@ Goal credit and water content are separate percentages of consumed volume. Caffe
 
 Coffee with shots supports 0–4; regular preparation is the default. Non-alcoholic options retain unknown exact ABV, bounded at 0.5%, and receive 95% goal credit. All entries are active. History preserves captured facts; catalogue changes apply only to new logs and repeats.
 
-The manifest explicitly names category files. Missing or invalid required content fails the whole load rather than returning a partial catalogue. Content is `development-25`, schema `6`, manifest `1`, calculation `5`. [Detailed recipe scopes and sources](https://github.com/franksedivy/watered-ios/blob/main/Docs/Drink-Catalogue-Files.md) explain the estimates; [[Hydration Model]] explains calculations.
+The manifest explicitly names category files. Missing or invalid required content fails the whole load rather than returning a partial catalogue. [Detailed recipe scopes and sources](https://github.com/franksedivy/watered-ios/blob/main/Docs/Drink-Catalogue-Files.md) explain the estimates; [[Hydration Model]] explains calculations.
 
 ## Water
 
@@ -78,7 +78,7 @@ The manifest explicitly names category files. Missing or invalid required conten
 | --- | ---: | ---: | --- | --- | --- |
 | Energy drink | 250 | 90% | 93% | regular: 32 mg/100 ml | Alcohol 0 |
 | Sports drink | 500 | 95% | 96% | 0 | Alcohol 0 |
-| Electrolyte drink | 500 | 95% | 99% | 0 | Alcohol 0 |
+| Electrolytes | 500 | 95% | 99% | 0 | Alcohol 0 |
 | Protein shake | 300 | 90% | 90% | 0 | Alcohol 0 |
 
 ## Milk & Alternatives
@@ -122,4 +122,4 @@ The manifest explicitly names category files. Missing or invalid required conten
 
 Amounts refer to consumed prepared liquid: exclude unconsumed ice and bubble-tea toppings. Coffee with milk and mixed drinks use fixed recipes; milk preferences, nutrition, CBD dosage and custom recipes are not modelled. Cold brew is ready-to-drink, protein shake is prepared with water, and coconut milk is a carton beverage rather than canned cooking milk.
 
-Catalogue research remains in the research pages and source reference. Retired or missing definitions remain readable in history but cannot be newly selected. Remote catalogue delivery, automatic history recalculation and historical Health export are not implemented.
+Saved entries keep their original estimates. Retired or missing drinks remain readable in history but cannot be selected for new entries. See [[Research]] for the evidence behind the estimates.

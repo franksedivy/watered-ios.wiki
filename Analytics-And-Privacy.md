@@ -1,36 +1,22 @@
-## Product Stance
-
-Watered is not a data mine. The app should be as private as reasonably possible while still helping us understand whether the product is working for people.
-
-The goal of analytics is to answer product questions such as:
-
-- Are people logging drinks?
-- Are people reaching their hydration goal?
-- Are key flows, such as Add Drink, being used successfully?
-- Which broad areas of the app are useful enough to keep improving?
-- Can Watered publish fun aggregate stats without exposing personal behaviour?
-
-Analytics should help make the product better. It should not try to build a detailed profile of the user.
-
 ## Analytics behaviour
 
 Analytics events are logged locally in Debug builds and discarded in Release builds. There is no production provider, event upload, queue, user identity or automatic capture. Cross-user usage and aggregate volume are not currently measured.
 
 ## Architecture
 
-The analytics boundary lives in `Watered/Watered/Analytics/`:
+The analytics boundary lives in `Watered/iPhone/Analytics/`:
 
 - `AnalyticsEvent` defines the events and their allowed properties.
 - `AnalyticsClient` exposes `track(_:)`.
 - `DebugAnalyticsClient` logs events locally; `NoOpAnalyticsClient` discards them.
 
-`WateredApp` supplies the client to `WateredTabView` and `DrinkSubmissionHandler`. Views and models remain independent of provider SDKs; a future provider implements the same protocol.
+`WateredApp` supplies the client to `WateredTabView` and `DrinkSubmissionHandler`. Views and models remain independent of provider SDKs.
 
 ## Event Placement
 
 1. The floating Add Drink button requests sheet presentation and records `addDrinkOpened`.
 2. The form or a recent-drink shortcut supplies an entry and submission method.
-3. `DrinkSubmissionHandler` saves through `DrinkEntryPersistence`.
+3. `DrinkSubmissionHandler` calls the save action supplied by the app.
 4. Only after saving succeeds, the handler updates `WateredStore` and records `drinkAdded(method:)`.
 5. The parent dismisses the sheet.
 
@@ -43,7 +29,7 @@ Record events at explicit action boundaries, not in model calculations, formatti
 | Event | Meaning | Properties |
 | --- | --- | --- |
 | `add_drink_opened` | Add Drink button action | None |
-| `drink_added` | Successful local save | `method`: `form` or `recent` |
+| `drink_added` | Successful local save | `method`: `form`, `widget` or `recent` |
 | `apple_health_permissions_opened` | Apple Health screen opened | None |
 | `apple_health_permissions_review_tapped` | Review permissions action | None |
 | `apple_health_sync_enabled` | Successfully committed off-to-on preference change | None |
@@ -73,7 +59,7 @@ Optional one-way export writes saved water, caffeine and alcohol estimates. The 
 
 Turning sync off pauses uploads; deleting a drink requests scoped cleanup, which can retain hidden local details until confirmed. Apple handles Health data under the person's Health and iCloud settings. See [Apple Health](Hydration-Data#apple-health) for consent and retention behaviour.
 
-Reassess the earlier Data Not Collected position against the signed build and its iCloud services. This is not evidence of submitted App Store answers or a published privacy policy. The [privacy review](https://github.com/franksedivy/watered-ios/blob/main/Docs/HealthKit-Privacy.md) owns publication and archive checks.
+The [privacy review](https://github.com/franksedivy/watered-ios/blob/main/Docs/HealthKit-Privacy.md) covers the signed app, its services and App Store disclosures.
 
 ## References
 
@@ -94,4 +80,4 @@ preview and confirmation, does not run automatically, and is excluded from Relea
 Exact matches are skipped; conflicts or inconclusive checks stop recovery. Explicit
 recovery can recreate samples deliberately removed in Health, and Health iCloud sync
 may propagate changes. It is not a general import or automatic backfill feature.
-See [Health recovery evidence and limitations](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).
+See [Debug recovery checks](https://github.com/franksedivy/watered-ios/blob/main/Docs/TESTING.md#debug-health-recovery-207).

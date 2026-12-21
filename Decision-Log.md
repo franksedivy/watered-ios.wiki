@@ -225,11 +225,9 @@ These choices have no decision date recorded here.
 
 ## iCloud readiness
 
-> Historical November review. The schema audit, proposed work and scenarios below describe the starting point.
+> This review records the starting point agreed on 24 November 2026 in [#97](https://github.com/franksedivy/watered-ios/issues/97). See [Shared history](Architecture-Overview#shared-history) for the current implementation.
 
-Reviewed 24 November 2026; retained here as a future design decision, not implemented behaviour.
-
-**Product decisions agreed with Frank on 24 November 2026 in [#97](https://github.com/franksedivy/watered-ios/issues/97). Not implemented.** The priority is installing Watered on a new phone and recovering drink history. Multi-device editing is a supporting correctness concern, not a reason to build a custom sync engine.
+The priority was installing Watered on a new phone and recovering drink history. Multi-device editing is a supporting correctness concern, not a reason to build a custom sync engine.
 
 | Agreed behaviour | Boundary |
 | --- | --- |

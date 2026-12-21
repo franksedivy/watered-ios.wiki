@@ -1,4 +1,4 @@
-Watered keeps your drink history, settings and goals on your device. Logging works offline. You can choose to send estimates for water, caffeine and alcohol to Apple Health from Profile.
+Watered saves drinks locally and syncs history, goals and settings through private iCloud when available. Apple Health export is a separate choice on each iPhone.
 
 [Local storage](#local-storage) · [Apple Health](#apple-health)
 
@@ -10,14 +10,14 @@ Watered keeps your drink history, settings and goals on your device. Logging wor
 | --- | --- |
 | Drink entries | Stable identity, amount/unit, drink time, record timestamps and manual provenance. |
 | Catalogue snapshots | Captured name, preparation, hydration credit, water, caffeine, alcohol context and versions. |
-| Settings and goal history | Applied display unit, current daily goal and committed goal changes. |
+| Settings and goal history | Display unit, Watch drink selection, daily goal and committed goal changes. |
 | Health export records | Device-local consent, frozen per-type payloads, acknowledgements, retries and cleanup. |
 
 Today totals, progress and Recents are derived. Bundled catalogue definitions are reference data, not the history store.
 
 ### Saving and failure
 
-Persistence saves a drink and eligible export intents before the runtime history and success analytics change. A failed save keeps the form available for retry. Unrelated pending edits are saved before the new transaction; rollback applies to the new operation, not those earlier saves.
+A drink appears in history only after the local save succeeds. On iPhone, the success event follows that save. A failed save keeps the draft available for retry.
 
 Local success is independent of Health delivery. Export failures retain work for retry without removing a saved drink.
 
@@ -31,7 +31,7 @@ Display-unit changes save immediately without rewriting amounts or creating goal
 
 Saved snapshots remain readable when definitions change, retire or disappear. Unknown estimates stay unknown. Recents includes only supported current definitions and preparations; repetition creates a new entry under current rules.
 
-Old enum-only development rows are not automatically migrated or assigned invented estimates. Unreadable rows remain stored until explicitly deleted. The app never silently resets the database. This development decision is not a production migration guarantee.
+Watered keeps unreadable records until explicitly deleted. It never silently resets the database.
 
 ### Deletion and recovery
 
@@ -90,7 +90,7 @@ Samples retain manual-entry provenance and a stable entry/type sync identity. Fr
 
 ### Consent and eligibility
 
-The sync switch and Health write permissions are separate. Only new entries saved while sync is enabled and the relevant type is authorized become eligible. Water, caffeine and alcohol are handled independently; completing a permission request does not mean every type was granted.
+The sync switch and Health write permissions are separate. Only new entries created on this iPhone while sync is enabled and the relevant type is authorized become eligible. Water, caffeine and alcohol are handled independently; completing a permission request does not mean every type was granted.
 
 Creation determines eligibility, while the saved drink time determines both sample dates. A newly entered backdated drink can therefore be eligible. Existing history, entries created while disabled and previously denied types are not automatically backfilled.
 
@@ -128,8 +128,7 @@ and sync identities without changing local history or deleting Health samples.
 
 This tool never runs automatically and is excluded from Release. Explicit recovery
 can recreate samples deliberately deleted in Health; Health iCloud sync may propagate
-changes. The one-off historical recovery and the reusable tool have different
-verification coverage. See the [recorded limitations](https://github.com/franksedivy/watered-ios/blob/main/Docs/releases/0.6-evidence.md#agreed-limitations-and-health-recovery).
+changes. See [Debug recovery checks](https://github.com/franksedivy/watered-ios/blob/main/Docs/TESTING.md#debug-health-recovery-207).
 
 ## Technical detail
 

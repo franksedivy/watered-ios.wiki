@@ -2,7 +2,7 @@
 
 Today shows progress towards your daily goal. Scroll down to Today’s Drinks for names, amounts and times, newest first. On first setup, wait for preferences to arrive through iCloud before logging.
 
-On a paired iPhone, open **Profile → Syncing → Apple Watch → Drink availability**. Choose drinks by category. Still water is always available. Energy drink, sports drink and electrolyte drink start selected too. The Watch uses the last settings it received, even offline.
+On a paired iPhone, open **Profile → Syncing → Apple Watch → Drink availability**. Choose drinks by category. Still water is always available. Energy drink, Sports drink and Electrolytes start selected too. The Watch uses the last settings it received, even offline.
 
 Tap **Add**, turn the Digital Crown to choose a serving in your saved unit and tap to select a drink. With only still water enabled, just choose the amount. The list uses default preparations and stays fixed while Add is open. If saving fails, the draft stays available for retry.
 

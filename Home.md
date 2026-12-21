@@ -1,4 +1,4 @@
-Watered is a private, offline-first hydration tracker for iOS. It records drinks, estimates their contribution towards a daily goal, and optionally exports saved water, caffeine and alcohol estimates to Apple Health.
+Watered is a private, offline-first hydration tracker for iPhone and Apple Watch. It records drinks, estimates their contribution towards a daily goal, and optionally exports saved water, caffeine and alcohol estimates to Apple Health.
 
 ## Apple Watch and iCloud
 
@@ -6,16 +6,11 @@ On Apple Watch, Today shows daily progress and recent entries. Choose drinks on 
 
 Private iCloud sync can restore history and settings that reached the account. Delivery can take time. Only eligible drinks created on the exporting iPhone can start Apple Health exports.
 
-## Completed Foundations
+## On iPhone
 
-- Drink logging, recent-drink shortcuts, Today summaries and individual drink deletion.
-- Local SwiftData persistence for drinks, display units, the daily goal and committed goal-change history.
-- Local calendar-day filtering and Stats views for inspecting saved entries.
-- Local diagnostic analytics in Debug, with events discarded in Release.
-- Persistence responsibilities separated from navigation, including explicit display-unit saves and isolated Debug failure controls.
-- A validated bundled catalogue of 60 drinks across ten categories, integrated with Add Drink and immutable saved snapshots.
-- Optional Apple Health export for water, caffeine and alcohol, with independent permissions, durable retries and scoped deletion cleanup.
-- Small and medium Home Screen widgets and a circular Lock Screen widget for daily hydration progress, with links to Today and Add Drink.
+Log a drink from the catalogue or repeat a recent drink. Today shows progress towards your daily goal. Stats lets you inspect saved entries. When you delete a drink, it disappears from your totals and the deletion syncs to your other devices.
+
+In Profile, set your daily goal, choose display units and manage Apple Health export. Home Screen and Lock Screen widgets show progress at a glance. The medium Home Screen widget also opens Add Drink.
 
 ## How Watered works
 
@@ -32,8 +27,6 @@ Private iCloud sync can restore history and settings that reached the account. D
 - [[Decision Log]] — significant choices and their rationale.
 - [[Research]] — evidence reviews, manufacturer sources and historical research in the repository.
 - [[Design Engineer's Diary]] — reflections on building Watered.
-
-Research proposals are not necessarily implemented. The behaviour pages describe the app; the Decision Log records adopted choices.
 
 [Repository guidance](https://github.com/franksedivy/watered-ios#documentation) covers development and release procedures. Delivery status and release acceptance belong in GitHub issues and milestones.
 

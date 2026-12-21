@@ -2,7 +2,7 @@
 
 Watered is a private, offline-first hydration tracker. Its architecture keeps everyday logging dependable while allowing the drink catalogue, calculations and interface to evolve independently.
 
-- **Local-first:** logging and saved history do not depend on a network connection.
+- **Local-first:** iPhone saves locally. Watch can log offline after receiving its initial settings through iCloud.
 - **Clear responsibilities:** navigation, persistence, calculations and presentation have distinct roles.
 - **Native foundations:** use SwiftUI and system controls by default; introduce custom behaviour for a clear product reason.
 - **Honest estimates:** distinguish recorded drink amounts from estimated hydration effects and unknown values.
@@ -10,7 +10,7 @@ Watered is a private, offline-first hydration tracker. Its architecture keeps ev
 
 The guiding principle is: **models calculate, snapshots summarise, view data prepares, views display.**
 
-## App Flow
+## iPhone app flow
 
 1. The app loads saved drinks and settings into shared runtime state.
 2. Today shows the current local day's progress; Stats exposes saved history; Profile manages preferences.
@@ -58,17 +58,7 @@ Add Drink, Profile and Stats handle their own interactions while leaving persist
 
 ## File Structure
 
-The project groups code by responsibility: app setup, models, catalogue loading, persistence, runtime state, view data, utilities and feature-based views. Tests are grouped around the behaviour they verify.
-
-Within a parent SwiftUI view, prefer:
-
-1. Inputs and owned state.
-2. Derived display data and appearance helpers.
-3. Body.
-4. Actions and child-view helpers.
-5. Previews.
-
-Child views usually need only inputs, a body, small helpers and previews. Keep files focused on a coherent responsibility; the structure is a guide, not a reason to add unnecessary layers.
+`Shared/` contains the catalogue, calculations and persistence models used across devices. `iPhone/` and `Watch/` own their interfaces and storage workflows. `Widgets/` contains the iPhone widgets and Watch complication. The [source map](https://github.com/franksedivy/watered-ios/blob/main/Docs/ARCHITECTURE.md) describes target membership and dependencies.
 
 ## Optional Apple Health export
 
@@ -83,6 +73,8 @@ Today and Add share the Watch store. The complication reads a separate summary. 
 History and iPhone Health work use separate stores. The history commit determines save success. Reconciliation resumes pending local work without creating jobs for imports. See [recovery limits](Hydration-Data#deletion-and-recovery) and the [implementation map](https://github.com/franksedivy/watered-ios/blob/main/Docs/ARCHITECTURE.md).
 
 ## Further Detail
+
+- [[Watch app & Widgets]] — Watch logging, the complication and iPhone widgets.
 
 - [Local storage](Hydration-Data#local-storage) - storage, settings and history.
 - [[Hydration Model]] - calculations and units.
